@@ -117,39 +117,10 @@
   transition: transform 450ms var(--ease-out-expo);
   pointer-events: none;
 }
-/* For screen readers only */
-.pt-spoken {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* Two stacked labels, for "Copy email" and "Copied" */
-.swap {
-  display: inline-grid;
-  overflow: hidden;
-}
-.swap > span {
-  grid-area: 1 / 1;
-  transition: transform 450ms var(--ease-out-expo);
-}
-[data-copied] .swap > span:first-child {
-  transform: translateY(-110%);
-}
-.swap > span:last-child {
-  transform: translateY(110%);
-}
-[data-copied] .swap > span:last-child {
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .button,
   .fill,
   .fill::before,
-  .swap > span,
   .pt-marker,
   .pt-tag,
   [data-press] {

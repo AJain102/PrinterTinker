@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Next from '../../components/Next.astro';
+import Picture from '../../components/Picture.astro';
+import TeamArt from '../../components/TeamArt.astro';
+import { projects, spec, teamProjects } from '../../lib/projects';
+import { url } from '../../lib/site';
+
+// Team machines with a drawing that follows the real CAD. The others show words until there are photos.
+const drawn = ['herc-rover', 'suas-aircraft'];
+const cardColors = ['bg-orange', 'bg-sky', 'bg-ink text-paper', 'bg-blue text-paper'];
+---
+<Base title="Projects" description="A rover, an aircraft, two robots and 17 things Ansh Jain designed and 3D printed.">
+  <div class="wrap pt-8 pb-20 lg:pt-14 lg:pb-28">
+    <h1 class="text-5xl lg:text-7xl" data-enter="0" data-enter-as="mask"><span>Projects</span></h1>
+
+    <h2 class="mt-8 text-2xl lg:mt-12 lg:text-3xl">With my teams</h2>
+    <div class="mt-5 grid gap-4 md:grid-cols-2 lg:gap-6" data-enter="1">
+      {teamProjects.map((p, i) => (
+        <a href={url(`work/${p.slug}/`)} data-cursor="Open" class:list={['flex flex-col justify-between gap-6 overflow-hidden rounded-3xl p-6 lg:p-8', cardColors[i]]}>
+          <span class="flex items-start justify-between gap-6">
+            <span class="font-display text-4xl leading-none font-bold tracking-tight text-balance lg:text-5xl">{p.name}</span>
+            <span class="text-2xl lg:text-3xl"><Arrow /></span>
+          </span>
+          {drawn.includes(p.slug) ? <span class="block h-48 sm:h-64"><TeamArt slug={p.slug} /></span> : <span class="max-w-prose lg:text-lg">{p.body[0]}</span>}
+          <span>
+            <span class="font-display block text-xl leading-snug font-semibold">{p.line}</span>
+            <span class="mt-1 block">{spec(p, 'Role')}, {spec(p, 'When')}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <h2 class="mt-16 text-2xl lg:mt-20 lg:text-3xl">Designed and 3D printed</h2>
+    <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4 lg:gap-x-6 lg:gap-y-9" data-gallery>
+      {projects.map((p, i) => {
+        const sizes = i ? '(min-width: 768px) 25vw, 50vw' : '(min-width: 768px) 50vw, 100vw';
+        return (
+          <li class:list={[i === 0 && 'col-span-2 row-span-2']}>
+            <a href={url(`work/${p.slug}/`)} data-cursor="Open" class="flex h-full flex-col">
+              <span class="relative block aspect-square min-h-0 w-full flex-1 overflow-hidden rounded-2xl bg-sky">
+                <span class="sheet"><Picture photo={i ? p.photos[0] : { ...p.photos[0], pos: '50% 25%' }} sizes={sizes} /></span>
+                {p.photos[1] && <span class="sheet peek" aria-hidden="true"><Picture photo={{ ...p.photos[1], alt: '' }} sizes={sizes} class={p.photos[1].src.includes('-cad') ? 'bg-paper object-contain! p-4' : undefined} /></span>}
+              </span>
+              <span class="font-display mt-2.5 text-lg leading-tight font-semibold">{p.name}</span>
+              <span class="mt-0.5 text-sm max-sm:hidden">{p.line}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+  <Next href={url('experience/')} title="Experience" />
+</Base>

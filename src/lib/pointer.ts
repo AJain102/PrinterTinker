@@ -214,28 +214,6 @@ export function init(root: ParentNode = document) {
     cleanups.push(() => (changed.disconnect(), resized.disconnect(), on?.removeAttribute('data-on')));
   }
 
-  // Copy: the label flips to its second line once the text is on the clipboard.
-  const status = make('pt-spoken');
-  status.removeAttribute('aria-hidden');
-  status.setAttribute('role', 'status');
-  document.addEventListener('click', async (e) => {
-    const el = (e.target as Element).closest<HTMLElement>('[data-copy]');
-    if (!el) return;
-    const text = el.dataset.copy!;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      if (text.includes('@')) location.href = `mailto:${text}`;
-      return;
-    }
-    el.dataset.copied = '';
-    status.textContent = 'Copied';
-    setTimeout(() => {
-      delete el.dataset.copied;
-      status.textContent = '';
-    }, 1800);
-  }, { signal });
-
   return () => {
     ac.abort();
     cancelAnimationFrame(raf);

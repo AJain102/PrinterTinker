@@ -10,7 +10,7 @@ interface Props {
 const { title, description, image = 'temple-print1' } = Astro.props;
 const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | ${siteTagline}`;
 const here = Astro.url.pathname;
-const sections = [['projects', 'Projects'], ['experience', 'Experience'], ['about', 'About']];
+const links = [['work/', 'Projects'], ['experience/', 'Experience'], ['about/', 'About']];
 ---
 <!doctype html>
 <html lang="en">
@@ -32,17 +32,18 @@ const sections = [['projects', 'Projects'], ['experience', 'Experience'], ['abou
       <div class="flex h-16 px-(--edge) items-center justify-between gap-2 min-[360px]:gap-3">
         <a href={url()} class="font-display py-2 text-lg font-bold whitespace-nowrap sm:text-xl">{siteName}</a>
         <nav class="relative isolate -mr-2 flex text-sm font-semibold sm:mr-0 sm:text-base" aria-label="Main" data-marker>
-          {sections.map(([id, label]) => (
-            <a href={`${url()}#${id}`} data-section={id} aria-current={id === 'projects' && here.includes('/work/') ? 'true' : undefined} class="px-2 py-3 min-[360px]:px-2.5 sm:px-4 sm:py-2 pointer-coarse:py-3">{label}</a>
+          {links.map(([path, label]) => (
+            <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined} class="px-2 py-3 min-[360px]:px-2.5 sm:px-4 sm:py-2 pointer-coarse:py-3">{label}</a>
           ))}
         </nav>
-        <Button copy={email} done="Address copied" quiet class="max-md:hidden! py-2! pointer-coarse:py-3!">Copy my email</Button>
+        <Button href={`mailto:${email}`} quiet class="max-md:hidden! py-2! pointer-coarse:py-3!">Email me</Button>
       </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="bg-ink text-paper">
       <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm">
         <a href={`mailto:${email}`} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">{email}</a>
+        <button type="button" data-pause class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline motion-reduce:hidden">Pause animations</button>
         <a href={url('feedback/')} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Feedback{!feedbackOpen && ', coming soon'}</a>
       </div>
     </footer>

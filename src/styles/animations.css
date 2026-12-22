@@ -32,10 +32,10 @@
     overflow: hidden;
   }
   .sheet-print {
-    animation: enter-print 900ms var(--ease-out-expo) var(--wait, 0ms) backwards;
+    animation: enter-print 900ms var(--ease-out-expo) backwards;
   }
   .sheet-print > * {
-    animation: enter-print-content 900ms var(--ease-out-expo) var(--wait, 0ms) backwards;
+    animation: enter-print-content 900ms var(--ease-out-expo) backwards;
   }
   .sheet-print::after {
     content: '';
@@ -44,9 +44,9 @@
     height: 4px;
     background: var(--color-orange);
     opacity: 0;
-    animation: enter-print-line 900ms linear var(--wait, 0ms) backwards;
+    animation: enter-print-line 900ms linear backwards;
   }
-  /* A second photo that prints over the first while you point at a project. On touch, scroll.ts does it mid-screen. */
+  /* A second photo that prints over the first while you point at a project, and every so often by itself, see loops.ts. */
   .peek,
   .peek > * {
     transition: transform 600ms var(--ease-out-expo);
@@ -67,7 +67,7 @@
     }
   }
 
-  /* The three steps next to the model that prints as you scroll. Without scripts all three just show. */
+  /* The three steps next to the model that prints itself. Without scripts all three just show. */
   [data-step] {
     transition: opacity 400ms, transform 600ms var(--ease-out-expo);
   }
@@ -99,26 +99,22 @@
     }
   }
 
-  /* The team machines. They run only while you can see them, and stop with the pause button at the top. */
-  [data-art] [class^='art-'] {
-    animation: 0s linear infinite paused;
-  }
-  .is-seen .art-wheel { animation-name: art-turn; animation-duration: 9s; }
-  .is-seen .art-float { animation: art-float 5s ease-in-out infinite alternate; }
-  .is-seen [class^='art-'] { animation-play-state: running; }
-  [data-paused] [data-art] [class^='art-'] { animation-play-state: paused; }
+  /* What keeps moving on its own. All of it stops with the pause buttons. */
+  .art-wheel { animation: art-turn 9s linear infinite; }
+  .art-float { animation: art-float 5s ease-in-out infinite alternate; }
+  .runner { animation: runner 12s linear infinite; }
+  .drift { animation: drift 7s ease-in-out infinite alternate; }
+  [data-paused] :is(.art-wheel, .art-float, .runner, .drift) { animation-play-state: paused; }
   .art-float { transform-origin: 200px 140px; }
 
-  /* Timeline dots. */
-  .dot {
-    background: var(--color-paper);
-    transition: background-color 300ms, scale 500ms var(--ease-out-expo);
-  }
-  .is-past .dot {
-    background: var(--color-orange);
-    scale: 1.25;
-  }
+  /* The timeline draws itself when the page opens, one dot after the other. */
+  .line { animation: grow 2.4s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+  .dot { animation: pop 500ms var(--ease-out-expo) calc(var(--i) * 400ms + 200ms) backwards; }
 
+  @keyframes grow { from { transform: scaleY(0); } }
+  @keyframes pop { from { transform: scale(0); } }
+  @keyframes runner { from { transform: none; } to { transform: translateY(100%); } }
+  @keyframes drift { to { transform: translateX(6%); } }
   @keyframes art-turn { to { transform: rotate(360deg); } }
   @keyframes art-float { from { transform: translateY(8px) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
   @keyframes enter-fade {

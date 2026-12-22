@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Arrow from '../../components/Arrow.astro';
 import Button from '../../components/Button.astro';
 import MediaSwitcher from '../../components/MediaSwitcher';
+import Next from '../../components/Next.astro';
 import Picture from '../../components/Picture.astro';
 import Specs from '../../components/Specs.astro';
 import { allProjects } from '../../lib/projects';
@@ -24,7 +24,7 @@ const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-of
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
   {p.kind !== 'Team' ? (
     <article class="wrap py-8 lg:py-10">
-      <a href={`${url()}#projects`} class={`${back} text-blue`}>All projects</a>
+      <a href={url('work/')} class={`${back} text-blue`}>All projects</a>
       <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14">
         <header class="lg:col-span-5">
           <h1 class="text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
@@ -44,7 +44,7 @@ const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-of
     <article>
       <header class="bg-orange">
         <div class="wrap pt-8 pb-10 lg:pt-10 lg:pb-16">
-          <a href={`${url()}#projects`} class={back}>All projects</a>
+          <a href={url('work/')} class={back}>All projects</a>
           <h1 class="mt-10 text-5xl lg:mt-24 lg:text-8xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
           <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-3xl" data-enter="1">{p.line}</p>
         </div>
@@ -58,11 +58,5 @@ const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-of
       </div>
     </article>
   )}
-  <a href={url(`work/${next.slug}/`)} class="fill block bg-sky" style="--fill:var(--color-orange);--fill-text:var(--color-ink)">
-    <span class="wrap flex items-center gap-5 py-8 lg:gap-8 lg:py-10">
-      {next.photos.length > 0 && <span class="block size-20 shrink-0 overflow-hidden rounded-2xl lg:size-32"><Picture photo={{ ...next.photos[0], alt: '' }} sizes="8rem" /></span>}
-      <span class="min-w-0 flex-1"><span class="block">Next project</span><span class="font-display mt-1 block text-2xl leading-tight font-bold lg:text-5xl">{next.name}</span></span>
-      <span class="text-3xl lg:text-5xl"><Arrow /></span>
-    </span>
-  </a>
+  <Next href={url(`work/${next.slug}/`)} label="Next project" title={next.name} photo={next.photos[0]} />
 </Base>

@@ -1,7 +1,7 @@
 ---
 /**
  * A simple picture of a team machine, in the site's colors, drawn from the team's CAD. Never add one for a machine without a photo or CAD to follow.
- * data-from="x y turn" is where a part comes from. scroll.ts puts the parts together as the card scrolls in.
+ * data-from="x y turn" is where a part comes from. loops.ts puts the parts together and takes them apart again.
  * .art-* parts keep moving afterwards, see animations.css.
  */
 const { slug } = Astro.props as { slug: string };
@@ -17,8 +17,8 @@ const around = (n: number) => Array.from({ length: n }, (_, i) => (360 / n) * i)
       {[[26, -14, -60, blue, sky], [0, 0, 60, ink, paper]].map(([x, y, turn, color, head]) => (
         <g data-from={`${turn} -180 ${turn}`}>
           <g transform={`translate(${x} ${y})`}>
-            <path d="M106 88 138 164h54l42 24" stroke={color} stroke-width="26" />
-            <circle cx="94" cy="54" r="22" fill={head} />
+            <path d="M106 88 138 164h54l42 24" stroke={String(color)} stroke-width="26" />
+            <circle cx="94" cy="54" r="22" fill={String(head)} />
           </g>
         </g>
       ))}

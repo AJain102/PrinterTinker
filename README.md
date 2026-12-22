@@ -20,7 +20,7 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 | Add or edit a print | `projects` in `src/lib/projects.ts` |
 | Add or edit a team project | `teamProjects` in `src/lib/projects.ts` |
 | Add a team, job, talk or award | `src/lib/resume.ts` |
-| Change the About section, school or skills | `src/components/About.astro` |
+| Change the About page, school or skills | `src/pages/about.astro` |
 | Change the colors or fonts | `@theme` at the top of `src/styles/global.css` |
 
 A print needs its photos in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).

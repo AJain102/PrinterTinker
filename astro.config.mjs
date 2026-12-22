@@ -7,8 +7,6 @@ export default defineConfig({
   site: 'https://ajain102.github.io',
   base: '/PrinterTinker/',
   trailingSlash: 'always',
-  // Pages from the first two versions that are now sections of the home page.
-  redirects: { '/work': '/PrinterTinker/#projects', '/experience': '/PrinterTinker/#experience', '/about': '/PrinterTinker/#about' },
   integrations: [react()],
   vite: { plugins: [tailwindcss()] },
 });

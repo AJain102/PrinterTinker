@@ -1,28 +1,19 @@
 ---
-// <Button href={url('#projects')}>See my projects</Button>
-// <Button copy={email} done="Copied">Copy email</Button>
+// <Button href={url('work/')}>See my projects</Button>
 import Arrow from './Arrow.astro';
 interface Props {
-  href?: string;
-  /** Text to put on the clipboard. Renders a button instead of a link. */
-  copy?: string;
-  done?: string;
+  href: string;
   /** An outline instead of orange. */
   quiet?: boolean;
   class?: string;
 }
-const { href, copy, done = 'Copied', quiet, class: className } = Astro.props;
-const Tag = copy ? 'button' : 'a';
+const { href, quiet, class: className } = Astro.props;
 ---
-<Tag
-  href={copy ? undefined : href}
-  type={copy ? 'button' : undefined}
+<a
+  href={href}
   class:list={['button fill', quiet && 'button-quiet', className]}
   style={quiet && '--fill:var(--color-orange);--fill-text:var(--color-ink)'}
   data-magnetic
-  data-copy={copy}
 >
-  <span data-magnetic-label>
-    {copy ? <span class="swap"><span><slot /></span><span aria-hidden="true">{done}</span></span> : <Fragment><slot /> <Arrow /></Fragment>}
-  </span>
-</Tag>
+  <span data-magnetic-label><slot /> <Arrow /></span>
+</a>

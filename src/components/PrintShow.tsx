@@ -91,6 +91,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
           return update();
         }
         update();
+        if (!slide) document.dispatchEvent(new Event('nextprint')); // the name makes room, see loops.ts
         const next = (index + 1) % models.length;
         if (next !== index) stage.preload(models[next]).catch(() => {});
         run = gsap

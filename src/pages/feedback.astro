@@ -23,7 +23,7 @@ const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
     <section class="wrap grid min-h-[70svh] content-center justify-items-start">
       <h1 class="text-5xl lg:text-7xl" data-enter="0" data-enter-as="mask"><span>Feedback is coming soon.</span></h1>
       <p class="mt-4 max-w-md text-lg" data-enter="1">Until then, have a look around.</p>
-      <div class="mt-6" data-enter="2"><Button href={`${url()}#projects`}>See my projects</Button></div>
+      <div class="mt-6" data-enter="2"><Button href={url('work/')}>See my projects</Button></div>
     </section>
   )}
 </Base>
