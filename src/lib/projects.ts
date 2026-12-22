@@ -5,6 +5,8 @@ export interface Photo {
   alt: string;
   /** CSS object-position, for photos whose subject is off centre. */
   pos?: string;
+  /** Show all of it instead of filling the frame, for things that reach the photo's edges. */
+  whole?: boolean;
 }
 
 export interface Project {
@@ -45,7 +47,7 @@ export const projects: Project[] = [
       ['Material', 'White PLA'],
     ],
     photos: [
-      { src: 'temple-print1', alt: 'White printed temple with a domed roof, four columns and a stepped base', pos: '50% 60%' },
+      { src: 'temple-print1', alt: 'White printed temple with a domed roof, four columns and a stepped base', pos: '50% 25%' },
       { src: 'temple-print2', alt: 'The finished temple at an event, decorated with gold trim and flowers, holding a small deity figurine', pos: '50% 60%' },
       { src: 'temple-cad7', alt: 'The whole temple in Fusion 360, seen from above at an angle' },
       { src: 'temple-cad2', alt: 'The scalloped arch, columns and stepped base in Fusion 360' },
@@ -117,7 +119,7 @@ export const projects: Project[] = [
       ['Print', 'About 4 hours'],
       ['Material', 'Blue, red, yellow and white PLA'],
     ],
-    photos: [{ src: 'momgift-print1', alt: 'The word MOM in blue letters filled with layered flowers, with a mother and child in the O' }],
+    photos: [{ src: 'momgift-print1', alt: 'The word MOM in blue letters filled with layered flowers, with a mother and child in the O', whole: true }],
     model: { color: '#2b87ab' },
   },
   {
@@ -283,9 +285,9 @@ export const projects: Project[] = [
     slug: 'desk-organizer',
     name: 'Desk organizer',
     kind: 'Fixes a problem',
-    line: 'Designed and printed in a single day.',
+    line: 'Pens, pencils and scissors in one six-sided body.',
     body: [
-      'Round holes for pens and pencils, and square sections for scissors and everything else, all inside one compact six-sided body.',
+      'Round holes for pens and pencils, and square sections for scissors and everything else.',
       'I designed it in Fusion 360 and had it finished the same day.',
     ],
     specs: [
@@ -410,9 +412,9 @@ export const teamProjects: Project[] = [
     slug: 'herc-rover',
     name: 'HERC rover',
     kind: 'Team',
-    line: 'I lead the CAD for nearly every part of it.',
+    line: 'A rover for our HERC team, and I run the CAD.',
     body: [
-      'I am the CAD lead on our HERC team, and I lead the design of nearly all of the rover’s components.',
+      'As CAD lead, I lead the design of nearly all of the rover’s components.',
       'I also contribute to most of the team’s request for proposal.',
     ],
     specs: [

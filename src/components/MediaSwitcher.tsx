@@ -26,17 +26,18 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
   const thumb = 'relative size-16 shrink-0 overflow-hidden rounded-xl bg-sky outline-offset-2 aria-pressed:outline-3 aria-pressed:outline-blue lg:size-20';
 
   return (
-    <div>
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-sky lg:aspect-[5/4] lg:rounded-3xl">
+    // Wide screens: thumbnails down the side, and a tall frame because the photos are tall.
+    <div className="lg:flex lg:h-[clamp(28rem,calc(100svh-11rem),42.5rem)] lg:flex-row-reverse lg:gap-4">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sky lg:aspect-auto lg:min-w-0 lg:flex-1 lg:rounded-3xl">
         {visible.map((photo) => (
           <div key={photo.src} className={`sheet bg-sky ${before && photo.src === shown ? 'sheet-print' : ''}`} aria-hidden={photo.src !== shown || undefined}>
             <img
               src={photo.src}
               srcSet={`${photo.small} 640w, ${photo.src} 1400w`}
-              sizes="(min-width: 1024px) 58vw, 100vw"
+              sizes="(min-width: 1024px) 45vw, 100vw"
               alt={photo.alt}
               style={{ objectPosition: photo.pos }}
-              className={`absolute inset-0 h-full w-full ${isDrawing(photo) ? 'bg-paper object-contain p-6 lg:p-16' : 'object-cover'}`}
+              className={`absolute inset-0 h-full w-full ${isDrawing(photo) ? 'bg-paper object-contain p-6 lg:p-10' : photo.whole ? 'object-contain' : 'object-cover'}`}
             />
           </div>
         ))}
@@ -45,9 +46,9 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
         )}
         {shown === 'model' && model && <ModelViewer {...model} name={name} />}
       </div>
-      <div className="-m-1 mt-2 flex gap-2.5 overflow-x-auto p-1.5" role="group" aria-label="Photos and models">
+      <div className="-m-1 mt-2 flex gap-2.5 overflow-x-auto p-1.5 lg:mt-0 lg:-m-1.5 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto" role="group" aria-label="Photos and models">
         {model && (
-          <button className={`${thumb} font-semibold`} aria-pressed={shown === 'model'} onClick={() => show('model')}>
+          <button className={`${thumb} font-semibold`} aria-pressed={shown === 'model'} aria-label="3D model" onClick={() => show('model')}>
             3D
           </button>
         )}

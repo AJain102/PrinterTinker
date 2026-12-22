@@ -1,0 +1,12 @@
+---
+import type { Project } from '../lib/projects';
+const { specs } = Astro.props as { specs: Project['specs'] };
+---
+<dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
+  {specs.map(([label, value]) => (
+    <div>
+      <dt class="text-sm">{label}</dt>
+      <dd class="font-bold">{value}</dd>
+    </div>
+  ))}
+</dl>

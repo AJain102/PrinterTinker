@@ -1,8 +1,0 @@
----
-// Team projects have no photos, so his role fills the space.
-import { spec, type Project } from '../lib/projects';
-const { project } = Astro.props as { project: Project };
----
-<div class="@container aspect-square overflow-hidden rounded-2xl bg-orange lg:aspect-[5/4] lg:rounded-3xl">
-  <p class="font-display flex h-full items-end p-[7cqw] text-[13cqw] leading-[0.95] font-bold tracking-tight">{spec(project, 'Role')}</p>
-</div>

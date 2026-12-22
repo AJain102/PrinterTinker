@@ -8,6 +8,7 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
   const stage = useRef<Stage>(null);
   const print = useRef<() => void>(() => {});
   const stop = useRef<() => void>(() => {});
+  const turn = useRef(0);
   const [progress, setProgress] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
@@ -68,9 +69,17 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
         <canvas
           ref={canvas}
           role="img"
-          aria-label={`3D model of the ${name}. Drag to turn it.`}
-          className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
+          tabIndex={0}
+          aria-label={`3D model of the ${name}. Drag it or use the left and right arrow keys to turn it.`}
+          onKeyDown={(e) => {
+            const step = { ArrowLeft: -0.2, ArrowRight: 0.2 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            stage.current?.setTurn((turn.current += step));
+          }}
+          className="absolute inset-0 h-full w-full cursor-grab -outline-offset-4 active:cursor-grabbing"
         />
+        {state === 'ready' && <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-sm">Drag to turn it</p>}
         {state !== 'ready' && (
           <p className="absolute inset-0 grid place-items-center">
             {state === 'loading' ? 'Loading the model' : 'The 3D view needs WebGL, which is off in this browser'}
@@ -78,10 +87,10 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
         )}
       </div>
       <div className="flex items-center gap-4 px-5 pb-4 text-sm">
-        <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="py-1 underline underline-offset-4">
-          Print it again
+        <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="rounded-full bg-ink px-4 py-2.5 font-semibold text-paper">
+          Print again
         </button>
-        <span>CAD</span>
+        <span className="max-sm:hidden">Drawing</span>
         <input
           type="range"
           min="0"
@@ -99,7 +108,7 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
           }}
           className="slider min-w-0 flex-1"
         />
-        <span>Print</span>
+        <span className="max-sm:hidden">Print</span>
       </div>
     </div>
   );

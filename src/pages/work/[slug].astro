@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import Button from '../../components/Button.astro';
 import MediaSwitcher from '../../components/MediaSwitcher';
-import Panel from '../../components/Panel.astro';
+import Picture from '../../components/Picture.astro';
+import Specs from '../../components/Specs.astro';
 import { allProjects } from '../../lib/projects';
 import { feedbackOpen, url } from '../../lib/site';
 
@@ -18,36 +19,47 @@ const media = {
   video: p.video && { src: url(`media/${p.video.src}.mp4`), poster: url(`media/${p.video.src}.webp`), alt: p.video.alt },
   model: p.model && { ...p.model, src: url(`models/${p.slug}.glb`) },
 };
+const back = 'inline-block py-2 font-semibold underline-offset-4 hover:underline';
 ---
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
-  <article class="wrap py-8 lg:py-12">
-    <a href={`${url()}#projects`} class="inline-block py-2 font-semibold text-blue underline-offset-4 hover:underline">All projects</a>
-    <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14">
-      <header class="lg:col-span-5">
-        <h1 class="text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
-        <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-2xl" data-enter="1">{p.line}</p>
+  {p.photos.length ? (
+    <article class="wrap py-8 lg:py-10">
+      <a href={`${url()}#projects`} class={`${back} text-blue`}>All projects</a>
+      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14">
+        <header class="lg:col-span-5">
+          <h1 class="text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
+          <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-2xl" data-enter="1">{p.line}</p>
+        </header>
+        <div class="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1" data-enter="1">
+          <MediaSwitcher client:load name={p.name} {...media} />
+        </div>
+        <div class="lg:col-span-5" data-enter="2">
+          <div class="max-w-prose space-y-4 text-lg">{p.body.map((text) => <p>{text}</p>)}</div>
+          <Specs specs={p.specs} />
+          {feedbackOpen && <div class="mt-8"><Button href={`${url('feedback/')}?item=${p.slug}`}>Leave feedback</Button></div>}
+        </div>
+      </div>
+    </article>
+  ) : (
+    <article>
+      <header class="bg-orange">
+        <div class="wrap pt-8 pb-10 lg:pt-10 lg:pb-16">
+          <a href={`${url()}#projects`} class={back}>All projects</a>
+          <h1 class="mt-10 text-5xl lg:mt-24 lg:text-8xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
+          <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-3xl" data-enter="1">{p.line}</p>
+        </div>
       </header>
-      <div class="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1" data-enter="1">
-        {p.photos.length ? <MediaSwitcher client:load name={p.name} {...media} /> : <Panel project={p} />}
+      <div class="wrap grid gap-x-14 py-10 lg:grid-cols-12 lg:py-16" data-enter="2">
+        <div class="max-w-prose space-y-4 text-lg lg:col-span-7 lg:text-xl">{p.body.map((text) => <p>{text}</p>)}</div>
+        <div class="lg:col-span-4 lg:col-start-9 lg:-mt-8"><Specs specs={p.specs} /></div>
       </div>
-      <div class="lg:col-span-5" data-enter="2">
-        <div class="max-w-prose space-y-4 text-lg">{p.body.map((text) => <p>{text}</p>)}</div>
-        <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
-          {p.specs.map(([label, value]) => (
-            <div>
-              <dt class="text-sm">{label}</dt>
-              <dd class="font-bold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {feedbackOpen && <div class="mt-8"><Button href={`${url('feedback/')}?item=${p.slug}`}>Leave feedback</Button></div>}
-      </div>
-    </div>
-  </article>
+    </article>
+  )}
   <a href={url(`work/${next.slug}/`)} class="fill block bg-sky" style="--fill:var(--color-orange);--fill-text:var(--color-ink)">
-    <span class="wrap flex items-end justify-between gap-6 py-10 lg:py-16">
-      <span><span class="block">Next project</span><span class="font-display mt-1 block text-3xl leading-tight font-bold lg:text-6xl">{next.name}</span></span>
-      <span class="text-3xl lg:text-6xl"><Arrow /></span>
+    <span class="wrap flex items-center gap-5 py-8 lg:gap-8 lg:py-10">
+      {next.photos.length > 0 && <span class="block size-20 shrink-0 overflow-hidden rounded-2xl lg:size-32"><Picture photo={{ ...next.photos[0], alt: '' }} sizes="8rem" /></span>}
+      <span class="min-w-0 flex-1"><span class="block">Next project</span><span class="font-display mt-1 block text-2xl leading-tight font-bold lg:text-5xl">{next.name}</span></span>
+      <span class="text-3xl lg:text-5xl"><Arrow /></span>
     </span>
   </a>
 </Base>
