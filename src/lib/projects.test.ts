@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { allProjects, projects } from './projects.ts';
 
@@ -12,4 +12,9 @@ test('every project has a unique address and all of its files', () => {
     if (p.model) files.push(`models/${p.slug}.glb`);
     for (const file of files) assert.ok(existsSync(`public/${file}`), `${p.name} is missing public/${file}`);
   }
+});
+
+test('every download is named after a print', () => {
+  const names = new Set(projects.map((p) => p.slug));
+  for (const file of readdirSync('public/files')) assert.ok(names.has(file.replace(/\.(stl|zip)$/, '')), `public/files/${file} does not match a print`);
 });

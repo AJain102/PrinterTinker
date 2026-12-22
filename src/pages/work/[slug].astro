@@ -1,4 +1,5 @@
 ---
+import { existsSync, statSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import MediaSwitcher from '../../components/MediaSwitcher';
@@ -19,6 +20,12 @@ const media = {
   video: p.video && { src: url(`media/${p.video.src}.mp4`), poster: url(`media/${p.video.src}.webp`), alt: p.video.alt },
   model: p.model && { ...p.model, src: url(`models/${p.slug}.glb`) },
 };
+// A print can be downloaded when public/files has a file named after it.
+const kind = p.kind === 'Team' ? undefined : ['stl', 'zip'].find((ext) => existsSync(`public/files/${p.slug}.${ext}`));
+const file = kind && {
+  href: url(`files/${p.slug}.${kind}`),
+  about: `${kind === 'zip' ? 'STL files in a zip' : 'STL'}, ${(statSync(`public/files/${p.slug}.${kind}`).size / 1e6).toFixed(1)} MB`,
+};
 const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-offset-4 hover:underline';
 ---
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
@@ -36,6 +43,12 @@ const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-of
         <div class="lg:col-span-5" data-enter="2">
           <div class="max-w-prose space-y-4 text-lg">{p.body.map((text) => <p>{text}</p>)}</div>
           <Specs specs={p.specs} />
+          {file && (
+            <div class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Button href={file.href} download>Download the 3D file{kind === 'zip' && 's'}</Button>
+              <span>{file.about}</span>
+            </div>
+          )}
           {feedbackOpen && <div class="mt-8"><Button href={`${url('feedback/')}?item=${p.slug}`}>Leave feedback</Button></div>}
         </div>
       </div>

@@ -3,17 +3,20 @@
 import Arrow from './Arrow.astro';
 interface Props {
   href: string;
+  /** Saves the file instead of opening it. The arrow points down. */
+  download?: boolean;
   /** An outline instead of orange. */
   quiet?: boolean;
   class?: string;
 }
-const { href, quiet, class: className } = Astro.props;
+const { href, download, quiet, class: className } = Astro.props;
 ---
 <a
   href={href}
+  download={download}
   class:list={['button fill', quiet && 'button-quiet', className]}
   style={quiet && '--fill:var(--color-orange);--fill-text:var(--color-ink)'}
   data-magnetic
 >
-  <span data-magnetic-label><slot /> <Arrow /></span>
+  <span data-magnetic-label><slot /> <span class:list={['inline-block', download && 'rotate-135']}><Arrow /></span></span>
 </a>
