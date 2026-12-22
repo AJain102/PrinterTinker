@@ -1,6 +1,6 @@
 ---
 /**
- * A simple picture of each team machine, in the site's colors. The rover and the plane follow the team's CAD, the two robots are made up.
+ * A simple picture of a team machine, in the site's colors, drawn from the team's CAD. Never add one for a machine without a photo or CAD to follow.
  * data-from="x y turn" is where a part comes from. scroll.ts puts the parts together as the card scrolls in.
  * .art-* parts keep moving afterwards, see animations.css.
  */
@@ -58,68 +58,5 @@ const around = (n: number) => Array.from({ length: n }, (_, i) => (360 / n) * i)
         </g>
       </g>
     </g>
-  )}
-  {slug === 'vex-iq-robot' && (
-    <>
-      <g data-from="0 -170 0">
-        <rect x="150" y="74" width="26" height="124" rx="7" fill={sky} />
-        {[92, 118, 144, 170].map((y) => <circle cx="163" cy={y} r="5" fill={ink} />)}
-      </g>
-      <g data-from="-190 0 -20">
-        <rect x="66" y="178" width="196" height="42" rx="9" fill={blue} />
-        {[88, 116, 144, 172, 200, 228].map((x) => <circle cx={x} cy="199" r="6" fill={ink} />)}
-      </g>
-      <g data-from="-120 -130 -90"><rect x="78" y="126" width="62" height="46" rx="9" fill={paper} /><rect x="90" y="138" width="38" height="22" rx="4" fill={blue} /></g>
-      <g data-from="180 -140 70">
-        <g transform="translate(163 88)">
-          <g class="art-arm">
-            <rect x="-13" y="-13" width="164" height="26" rx="13" fill={orange} />
-            {[0, 28, 56, 84, 112].map((x) => <circle cx={x} r="5" fill={ink} />)}
-            <path d="M150 0h20M178-26h28M178 26h28M174-26v52" stroke={orange} stroke-width="12" />
-            <rect x="188" y="-17" width="34" height="34" rx="5" fill={paper} />
-          </g>
-        </g>
-      </g>
-      {[[102, -120], [226, 120]].map(([x, from]) => (
-        <g data-from={`${from} 90 ${from * 3}`}>
-          <g transform={`translate(${x} 232)`}>
-            <circle r="34" fill={paper} />
-            <circle r="21" fill={ink} />
-            {around(3).map((a) => <path d="M0 0V-21" stroke={paper} stroke-width="7" transform={`rotate(${a})`} />)}
-          </g>
-        </g>
-      ))}
-    </>
-  )}
-  {slug === 'fll-robot' && (
-    <>
-      <path d="M8 268h384" stroke={sky} stroke-width="6" stroke-dasharray="2 18" />
-      <g class="art-drive">
-        <g data-from="0 -90 0">
-          {[108, 150, 192, 234].map((x) => <rect x={x} y="138" width="26" height="14" rx="4" fill={orange} />)}
-          <rect x="96" y="149" width="178" height="62" rx="8" fill={orange} />
-        </g>
-        <g data-from="0 -210 -12">
-          {[124, 166, 208].map((x) => <rect x={x} y="50" width="26" height="14" rx="4" fill={paper} />)}
-          <rect x="112" y="61" width="134" height="80" rx="10" fill={paper} />
-          <rect x="130" y="77" width="98" height="48" rx="6" fill={ink} />
-          <circle cx="158" cy="101" r="7" fill={sky} /><circle cx="200" cy="101" r="7" fill={sky} />
-        </g>
-        <g data-from="190 -40 60">
-          <path d="M274 180h44v-34h34M318 180v34h34" stroke={sky} stroke-width="14" />
-        </g>
-        {[[132, -150], [238, 150]].map(([x, from]) => (
-          <g data-from={`${from} 60 ${from * 3}`}>
-            <g transform={`translate(${x} 222)`}>
-              <g class="art-roll">
-                <circle r="42" fill={ink} />
-                <circle r="25" fill={sky} />
-                {around(4).map((a) => <circle cy="-14" r="5" fill={ink} transform={`rotate(${a})`} />)}
-              </g>
-            </g>
-          </g>
-        ))}
-      </g>
-    </>
   )}
 </svg>
