@@ -84,7 +84,7 @@ const cardColors = ['bg-orange', 'bg-sky', 'bg-ink text-paper', 'bg-blue text-pa
         <li class:list={[i === 0 && 'col-span-2 row-span-2']}>
           <a href={url(`work/${p.slug}/`)} data-cursor="Open" class="flex h-full flex-col">
             <span class="relative block aspect-square min-h-0 w-full flex-1 overflow-hidden rounded-2xl bg-sky">
-              <span class="sheet" data-print><Picture photo={p.photos[0]} sizes={i ? '(min-width: 768px) 25vw, 50vw' : '(min-width: 768px) 50vw, 100vw'} /></span>
+              <span class="sheet" data-print><Picture photo={i ? p.photos[0] : { ...p.photos[0], pos: '50% 25%' }} sizes={i ? '(min-width: 768px) 25vw, 50vw' : '(min-width: 768px) 50vw, 100vw'} /></span>
               {p.photos[1] && <span class="sheet peek" aria-hidden="true"><Picture photo={{ ...p.photos[1], alt: '' }} sizes={i ? '(min-width: 768px) 25vw, 50vw' : '(min-width: 768px) 50vw, 100vw'} class={p.photos[1].src.includes('-cad') ? 'bg-paper object-contain! p-4' : undefined} /></span>}
             </span>
             <span class="font-display mt-2.5 text-lg leading-tight font-semibold">{p.name}</span>

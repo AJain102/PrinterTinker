@@ -17,5 +17,5 @@ const { photo, sizes, eager, class: className } = Astro.props;
   loading={eager ? 'eager' : 'lazy'}
   decoding="async"
   style={photo.pos && `object-position:${photo.pos}`}
-  class:list={['h-full w-full object-cover', className]}
+  class:list={['h-full w-full', photo.whole ? 'object-contain' : 'object-cover', className]}
 />
