@@ -1,9 +1,11 @@
 export interface ResumeEntry {
-  title: string;
-  org?: string;
+  /** The team, job or club. */
+  name: string;
+  role?: string;
   when: string;
-  summary: string;
-  points: string[];
+  /** The one thing to read if you only skim. */
+  best: string;
+  more?: string;
 }
 
 export interface ResumeGroup {
@@ -16,25 +18,22 @@ export const resume: ResumeGroup[] = [
     name: 'Engineering teams',
     entries: [
       {
-        title: 'CAD Lead',
-        org: 'HERC rover team',
+        name: 'HERC rover team',
+        role: 'CAD Lead',
         when: '2026 to now',
-        summary: 'I lead the design of nearly all the rover’s parts.',
-        points: ['I also contribute to most of the team’s request for proposal.'],
+        best: 'I lead the design of nearly all the rover’s parts.',
+        more: 'I also contribute to most of the team’s request for proposal.',
       },
       {
-        title: 'Flight Member and Secondary Pilot',
-        org: 'SUAS@STEM',
+        name: 'SUAS@STEM',
+        role: 'Flight Member and Secondary Pilot',
         when: '2026 to now',
-        summary: 'I model parts for the team’s aircraft, and I’m its second pilot.',
-        points: ['I also make design updates to the aircraft.'],
+        best: 'I model parts and design updates for the team’s aircraft.',
       },
       {
-        title: 'Participant',
-        org: 'ACE Mentor Program',
+        name: 'ACE Mentor Program',
         when: '2026 to now',
-        summary: 'Architecture, construction and engineering, in sessions led by mentors.',
-        points: [],
+        best: 'Architecture, construction and engineering, in sessions led by mentors.',
       },
     ],
   },
@@ -42,25 +41,18 @@ export const resume: ResumeGroup[] = [
     name: 'Robotics',
     entries: [
       {
-        title: 'Team Captain, Lead Programmer and Builder',
-        org: 'VEX IQ',
+        name: 'VEX IQ',
+        role: 'Team Captain, Lead Programmer and Builder',
         when: '2022 to 2024',
-        summary: 'Top 20 in Washington State.',
-        points: [
-          'Wrote all of the robot’s code, including the autonomous routines and navigation.',
-          'Designed and built most of the robot.',
-          'Ran strategy, team roles and competition prep.',
-        ],
+        best: 'Top 20 in Washington State.',
+        more: 'I wrote all of the code, including autonomous routines and navigation. I also built most of the robot and ran strategy, roles and competition prep.',
       },
       {
-        title: 'Lead Programmer',
-        org: 'FIRST LEGO League',
+        name: 'FIRST LEGO League',
+        role: 'Lead Programmer',
         when: '2019 to 2022',
-        summary: 'Main coder for two seasons in a row.',
-        points: [
-          'Programmed the autonomous missions with motor and sensor control.',
-          'Worked on the team’s research projects and Core Values presentations.',
-        ],
+        best: 'Main coder for two seasons in a row.',
+        more: 'I programmed the autonomous missions, and worked on our research projects and Core Values presentations.',
       },
     ],
   },
@@ -68,107 +60,70 @@ export const resume: ResumeGroup[] = [
     name: 'Teaching and mentoring',
     entries: [
       {
-        title: 'Mentor',
-        org: 'Crimson Comets, FIRST LEGO League',
-        when: '2026 to now',
-        summary: 'They finished in the top 5 and won the Best Innovation Project Award.',
-        points: ['They also advanced to semifinals.'],
-      },
-      {
-        title: 'Code Sensei',
-        org: 'Code Ninjas',
+        name: 'Code Ninjas',
+        role: 'Code Sensei',
         when: '2025 to now',
-        summary: 'I taught 49+ students in one year.',
-        points: [
-          'Robotics, 3D printing and CAD.',
-          'Block coding, JavaScript and Unity.',
-          'I also develop camp curricula.',
-        ],
+        best: '49+ students taught in one year.',
+        more: 'Robotics, 3D printing, CAD, block coding, JavaScript and Unity. I also develop camp curricula.',
       },
       {
-        title: 'Mentor',
-        org: 'Gurukul Toastmasters',
+        name: 'Crimson Comets, FIRST LEGO League',
+        role: 'Mentor',
+        when: '2026 to now',
+        best: 'Top 5 finish and the Best Innovation Project Award.',
+        more: 'The team also advanced to semifinals.',
+      },
+      {
+        name: 'Knight Crew, Inglewood Middle School',
+        role: 'Student mentor',
+        when: '2025 to 2026',
+        best: 'I helped 10+ new sixth graders settle into middle school.',
+      },
+    ],
+  },
+  {
+    name: 'Competitions and speaking',
+    entries: [
+      {
+        name: 'Science Olympiad',
+        when: '2025 to 2026',
+        best: 'Top 15 in Washington State, in the Machines event.',
+      },
+      {
+        name: 'Speech and Debate',
+        when: '2026 to now',
+        best: '7th in Original Oratory at the Bear Creek Invitational.',
+      },
+      {
+        name: 'Gurukul Toastmasters',
+        role: 'Member and mentor',
         when: '2024 to fall 2026',
-        summary: 'I helped younger students with communication and public speaking.',
-        points: [],
+        best: 'Advanced Communicator Bronze, and 2nd place in the club speech contest.',
+        more: 'I also earned Competent Communicator, finished the Entertaining Speaker and Speaking to Inform manuals, and mentored younger students.',
       },
       {
-        title: 'Student mentor',
-        org: 'Knight Crew, Inglewood Middle School',
-        when: '2025 to 2026',
-        summary: 'I helped 10+ new sixth graders settle into middle school.',
-        points: [],
+        name: 'Technology Student Association',
+        when: '2026 to now',
+        best: 'Architectural Design, Structural Design and Vlogging.',
       },
     ],
   },
   {
-    name: 'Leadership and service',
+    name: 'Community',
     entries: [
       {
-        title: 'Scout, former Patrol Leader',
-        org: 'Boy Scouts of America',
+        name: 'Boy Scouts of America',
+        role: 'Scout, former Patrol Leader',
         when: '2022 to now',
-        summary: 'About nine months as Patrol Leader, with 15+ outings and activities.',
-        points: [
-          'Completed 30+ volunteer hours.',
-          'I mentor younger scouts in outdoor skills, teamwork and leadership.',
-          'I volunteer on service projects with fellow scouts.',
-        ],
+        best: 'Led 15+ outings and activities in about nine months as Patrol Leader.',
+        more: 'I have 30+ volunteer hours here, and mentor younger scouts in outdoor skills, teamwork and leadership.',
       },
       {
-        title: 'Volunteer',
-        org: 'Jain Society of Seattle',
+        name: 'Jain Society of Seattle',
+        role: 'Volunteer',
         when: '2021 to now',
-        summary: 'I help at cultural and service events, and design 3D models for community projects.',
-        points: ['Modeled in Fusion 360 and TinkerCAD, including the miniature temple.'],
-      },
-    ],
-  },
-  {
-    name: 'Speaking',
-    entries: [
-      {
-        title: 'Competitor',
-        org: 'Speech and Debate',
-        when: '2026 to now',
-        summary: '7th in Original Oratory at the Bear Creek Invitational.',
-        points: [],
-      },
-      {
-        title: 'Member',
-        org: 'Toastmasters',
-        when: '2024 to now',
-        summary: 'Advanced Communicator Bronze, earned in 2026.',
-        points: [
-          'Competent Communicator certificate, 2025.',
-          '2nd place in the club speech contest.',
-          'Finished the Entertaining Speaker and Speaking to Inform manuals.',
-          'I give both prepared and impromptu speeches.',
-        ],
-      },
-    ],
-  },
-  {
-    name: 'Competitions and awards',
-    entries: [
-      {
-        title: 'Science Olympiad',
-        when: '2025 to 2026',
-        summary: 'Top 15 in Washington State.',
-        points: ['Placed in the Machines event.'],
-      },
-      {
-        title: 'Technology Student Association',
-        when: '2026 to now',
-        summary: 'I compete in Architectural Design, Structural Design and Vlogging.',
-        points: [],
-      },
-      {
-        title: 'Seal of Biliteracy, Hindi',
-        org: 'Washington State',
-        when: 'Middle school',
-        summary: 'Recognized as bilingual in English and Hindi.',
-        points: [],
+        best: 'I design 3D models for community projects, including the miniature temple.',
+        more: 'I also help at cultural and service events. With Scouts and Toastmasters, that adds up to 50+ volunteer hours.',
       },
     ],
   },
