@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Button from '../components/Button.astro';
-import { email, feedbackOpen, siteName, siteTagline, url } from '../lib/site';
+import { email, feedbackOpen, resumeFile, siteName, siteTagline, url } from '../lib/site';
 interface Props {
   title?: string;
   description: string;
@@ -44,6 +44,7 @@ const links = [['work/', 'Projects'], ['experience/', 'Experience'], ['about/', 
       <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm">
         <a href={`mailto:${email}`} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">{email}</a>
         <button type="button" data-pause class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline motion-reduce:hidden">Pause animations</button>
+        <a href={url(resumeFile)} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Resume (PDF)</a>
         <a href={url('feedback/')} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Feedback{!feedbackOpen && ', coming soon'}</a>
       </div>
     </footer>

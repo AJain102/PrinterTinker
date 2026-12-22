@@ -14,7 +14,7 @@ export default function ReviewWall({ item, names }: { item?: string; names: Reco
   if (!reviews) return <p >Loading feedback</p>;
   if (reviews === 'failed') return <p className="max-w-md text-lg">The feedback did not load. Refresh the page to try again.</p>;
   if (!reviews.length)
-    return <p className="max-w-md text-lg">No photos here yet.</p>;
+    return <p className="max-w-md text-lg">No feedback yet.</p>;
 
   return (
     <ul className="columns-1 gap-6 sm:columns-2 ">

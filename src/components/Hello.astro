@@ -1,5 +1,5 @@
 ---
-import { email } from '../lib/site';
+import { email, feedbackOpen, url } from '../lib/site';
 import Button from './Button.astro';
 ---
 <section class="overflow-hidden bg-orange py-20 lg:py-28">
@@ -7,6 +7,7 @@ import Button from './Button.astro';
     <h2 class="text-[clamp(3.25rem,13vw,11rem)] leading-[0.9] drift">Say hello.</h2>
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
       <Button href={`mailto:${email}`} class="bg-ink! text-paper!">Email me</Button>
+      {feedbackOpen && <Button href={url('feedback/')} quiet>Leave feedback</Button>}
       <a href={`mailto:${email}`} class="py-2 text-lg font-semibold underline-offset-4 hover:underline">{email}</a>
     </div>
   </div>

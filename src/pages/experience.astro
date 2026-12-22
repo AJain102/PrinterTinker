@@ -1,13 +1,17 @@
 ---
+import Button from '../components/Button.astro';
 import Next from '../components/Next.astro';
 import Base from '../layouts/Base.astro';
 import { resume } from '../lib/resume';
-import { url } from '../lib/site';
+import { resumeFile, url } from '../lib/site';
 ---
 <Base title="Experience" description="Engineering teams, robotics, teaching, competitions and community work by Ansh Jain.">
   <section class="bg-sky pt-8 pb-20 lg:pt-14 lg:pb-28">
     <div class="wrap">
-      <h1 class="text-5xl lg:text-7xl" data-enter="0" data-enter-as="mask"><span>Experience</span></h1>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <h1 class="text-5xl lg:text-7xl" data-enter="0" data-enter-as="mask"><span>Experience</span></h1>
+        <div data-enter="1"><Button href={url(resumeFile)}>My resume (PDF)</Button></div>
+      </div>
       <div class="relative mt-10 pl-8 lg:pl-12">
         <div class="absolute top-2 bottom-0 left-1.5 w-1 rounded-full bg-paper"></div>
         <div class="absolute top-2 bottom-0 left-1.5 w-1 origin-top rounded-full bg-orange line"></div>

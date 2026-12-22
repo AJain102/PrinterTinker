@@ -14,8 +14,9 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 
 | To do this | Change this |
 | --- | --- |
-| Open the feedback form (it says "Coming soon" now) | Set `feedbackOpen` to `true` in `src/lib/site.ts` |
+| Open the feedback form  or close it ("Coming soon") | Set `feedbackOpen` to `true` or `false` in `src/lib/site.ts` |
 | Change the site name | `siteName` in `src/lib/site.ts` |
+| Change the resume | Replace `public/ansh-jain-resume.pdf`. Take the home address and phone number out first |
 | Change the email address | `email` in `src/lib/site.ts` |
 | Add or edit a print | `projects` in `src/lib/projects.ts` |
 | Take a print's download off the site | Delete its file from `public/files` |
