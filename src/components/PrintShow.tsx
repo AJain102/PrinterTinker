@@ -9,17 +9,18 @@ export interface Model extends ModelOptions {
 }
 
 /** Seconds a finished print stays on the plate before the next one starts. */
-const HOLD = 3.5;
+const HOLD = 3;
 /** How far it swings while idle, in radians, and how long a full swing takes. */
 const SWING = 0.55;
 const SWING_TIME = 26;
 
 /**
- * Draws a model in CAD lines, prints it layer by layer, turns it slowly, then moves on to the next.
+ * Draws a model in CAD lines, prints it layer by layer, turns it slowly, then rolls it off like a conveyor belt as the next one arrives.
  * Starts by itself. Click the model to run it again, drag to look around, or pick another by name.
  */
 export default function PrintShow({ models }: { models: Model[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const play = useRef<(index: number) => void>(() => {});
   const [current, setCurrent] = useState(0);
@@ -32,7 +33,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
     (async () => {
       const [{ createStage }, { gsap }] = await Promise.all([import('../lib/stage'), import('gsap')]);
       if (gone) return;
-      const stage: Stage = await createStage(canvas.current!, { ...models[0], drag: true });
+      const stage: Stage = await createStage(canvas.current!, { ...models[0], drag: true, frame: frame.current! });
       if (gone) return stage.dispose();
 
       let run: gsap.core.Timeline | undefined;
@@ -54,14 +55,12 @@ export default function PrintShow({ models }: { models: Model[] }) {
       // Start facing the camera, not at the end of a swing.
       swing.progress(0.5);
 
-      const state = { draw: 0, print: 0, lift: 0 };
-      const redraw = () => {
+      const state = { draw: 0, print: 0, lift: 0, slide: 1 };
+      const update = () => {
         stage.setDraw(state.draw);
         stage.setProgress(state.print);
         stage.setLift(state.lift);
-      };
-      const update = () => {
-        redraw();
+        stage.setSlide(state.slide);
         readout.current!.textContent = `${Math.round(state.print * 100)}%`;
       };
       const obey = () => {
@@ -70,26 +69,22 @@ export default function PrintShow({ models }: { models: Model[] }) {
         run?.paused(wait);
       };
 
-      const show = async (index: number) => {
+      const show = async (index: number, side: 1 | -1 = 1) => {
         const turn = ++request;
+        const again = index === shown;
         shown = index;
         setCurrent(index);
-        if (!first) {
-          run?.kill();
-          if (!still() && !stopped) {
-            // Unprint what is on the plate, then rub out its lines.
-            readout.current!.textContent = 'Clearing the plate';
-            run = gsap.timeline({ onUpdate: redraw }).to(state, { print: 0, duration: 0.7, ease: 'power3.inOut' }).to(state, { draw: 0, duration: 0.45, ease: 'power2.in' }, '-=0.15');
-            await run;
-            if (gone || turn !== request) return;
-          }
-          await stage.show(models[index]);
+        const calm = still() || stopped;
+        if (!first && !again) {
+          await stage.show(models[index], calm ? 0 : side);
           if (gone || turn !== request) return;
         }
+        run?.kill();
+        const slide = first || again || calm ? 1 : 0;
         first = false;
         setState('ready');
-        Object.assign(state, { draw: 0, print: 0, lift: 0 });
-        if (still() || stopped) {
+        Object.assign(state, { draw: 0, print: 0, lift: 0, slide });
+        if (calm) {
           // Nothing moves by itself, so show the finished print.
           Object.assign(state, { draw: 1, print: 1 });
           run = undefined;
@@ -100,15 +95,17 @@ export default function PrintShow({ models }: { models: Model[] }) {
         if (next !== index) stage.preload(models[next]).catch(() => {});
         run = gsap
           .timeline({ onUpdate: update })
-          .to(state, { draw: 1, duration: 1.6, ease: 'power1.inOut' })
-          .to(state, { print: 1, duration: 5, ease: 'sine.inOut' }, '-=0.3')
+          .to(state, { slide: 1, duration: slide ? 0 : 1.5, ease: 'power3.inOut' })
+          // The drawing starts while the plate is still rolling in.
+          .to(state, { draw: 1, duration: 1.5, ease: 'power1.inOut' }, slide ? 0 : 0.75)
+          .to(state, { print: 1, duration: 4, ease: 'sine.inOut' }, '-=0.3')
           // Pop it off the plate.
           .to(state, { lift: 0.06, duration: 0.35, ease: 'power3.out' })
           .to(state, { lift: 0, duration: 0.5, ease: 'bounce.out' })
           .call(() => void (models.length > 1 && show(next)), undefined, `+=${HOLD}`);
         obey();
       };
-      play.current = (index) => void show(index).catch(() => setState('failed'));
+      play.current = (index) => void show(index, index < shown ? -1 : 1).catch(() => setState('failed'));
 
       // Off screen it waits. No point drawing what nobody sees.
       const observer = new IntersectionObserver(([entry]) => ((visible = entry.isIntersecting), obey()));
@@ -148,14 +145,16 @@ export default function PrintShow({ models }: { models: Model[] }) {
   return (
     <div className="flex h-full flex-col">
       <div className="relative min-h-0 flex-1">
-        <canvas
-          ref={canvas}
+        {/* As wide as the window, so models roll in from one edge and out at the other. Only the middle can be dragged. */}
+        <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 h-full w-screen max-w-none -translate-x-1/2" />
+        <div
+          ref={frame}
           role="img"
           data-cursor="Drag me"
           aria-label={`3D model of the ${model.name}, printing itself layer by layer. Drag to turn it.`}
           onPointerDown={(e) => (press.current = [e.clientX, e.clientY])}
           onClick={(e) => Math.hypot(e.clientX - press.current[0], e.clientY - press.current[1]) < 6 && play.current(current)}
-          className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
+          className="absolute inset-0 cursor-grab active:cursor-grabbing"
         />
         {state === 'failed' && <p className="absolute inset-0 grid place-items-center p-8">The 3D view needs WebGL, which is off in this browser.</p>}
       </div>

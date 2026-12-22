@@ -5,8 +5,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const ACCENT = '#ff7a1a';
-const onPale = { line: '#101b52', ghost: 0.5, grid: 0.18 };
-const onBlue = { line: '#ffffff', ghost: 0.14, grid: 0.35 };
+const INK = '#101b52';
+const GHOST = 0.5;
 
 export interface ModelOptions {
   src: string;
@@ -16,8 +16,8 @@ export interface ModelOptions {
 }
 export interface StageOptions extends ModelOptions {
   drag?: boolean;
-  /** The canvas sits on the blue background. */
-  blue?: boolean;
+  /** The element people drag on, which is also the space the model has to fit in. Normally the canvas itself. */
+  frame?: HTMLElement;
 }
 export type Stage = Awaited<ReturnType<typeof createStage>>;
 
@@ -91,11 +91,11 @@ const free = (root: THREE.Object3D) =>
   });
 
 /** Everything that belongs to one model: the solid, its CAD lines, the plate and the nozzle. */
-function build({ geometry, size }: Loaded, color: string, { line, ghost: ghostOpacity, grid: gridOpacity }: typeof onPale) {
+function build({ geometry, size }: Loaded, color: string) {
   const printed = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   const unprinted = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-  const ghost = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: ghostOpacity, clippingPlanes: [unprinted], polygonOffset: true, polygonOffsetFactor: 1 });
+  const ghost = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: GHOST, clippingPlanes: [unprinted], polygonOffset: true, polygonOffsetFactor: 1 });
   const edges = orderedEdges(geometry, size.y);
   const edgePoints = edges.attributes.position.count;
 
@@ -120,14 +120,14 @@ function build({ geometry, size }: Loaded, color: string, { line, ghost: ghostOp
     solid,
     // Above the cut: a pale body with its CAD edges.
     new THREE.Mesh(geometry, ghost),
-    new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: 0.5, clippingPlanes: [unprinted] })),
+    new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.5, clippingPlanes: [unprinted] })),
   );
 
   const footprint = Math.max(size.x, size.z);
-  const grid = new THREE.GridHelper(footprint * 1.5, 12, line, line);
+  const grid = new THREE.GridHelper(footprint * 1.5, 12, INK, INK);
   grid.position.y = -size.y * 0.002 - 0.05;
   grid.material.transparent = true;
-  grid.material.opacity = gridOpacity;
+  grid.material.opacity = 0.18;
 
   const half = footprint * 0.62;
   const layer = new THREE.LineLoop(
@@ -143,14 +143,14 @@ function build({ geometry, size }: Loaded, color: string, { line, ghost: ghostOp
   // The real outline of the layer being printed, and a nozzle that follows it.
   const triangles = geometry.attributes.position.array;
   const outline = new THREE.BufferAttribute(new Float32Array((triangles.length / 9) * 6), 3).setUsage(THREE.DynamicDrawUsage);
-  const path = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', outline), new THREE.LineBasicMaterial({ color: line }));
+  const path = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', outline), new THREE.LineBasicMaterial({ color: INK }));
   path.frustumCulled = false;
 
   const tip = footprint * 0.038;
   const nozzle = new THREE.Group();
   const metal = { depthTest: false, transparent: true }; // always in front, so the model never hides it
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.6, tip * 0.12, tip, 20).translate(0, tip / 2, 0), new THREE.MeshBasicMaterial({ color: ACCENT, ...metal }));
-  const block = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.75, tip * 0.75, tip * 1.1, 20).translate(0, tip * 1.55, 0), new THREE.MeshBasicMaterial({ color: line, ...metal }));
+  const block = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.75, tip * 0.75, tip * 1.1, 20).translate(0, tip * 1.55, 0), new THREE.MeshBasicMaterial({ color: INK, ...metal }));
   cone.renderOrder = 2;
   block.renderOrder = 3;
   nozzle.add(cone, block);
@@ -159,19 +159,33 @@ function build({ geometry, size }: Loaded, color: string, { line, ghost: ghostOp
   root.add(body, grid, layer, path, nozzle);
 
   const aim = new THREE.Vector2();
+  let printing = 1;
+  /** The cut is made in the scene, so it has to follow the model's own place and scale. */
+  const cut = () => {
+    // A finished print is not cut at all, or lifting it would shave off its top.
+    const y = printing < 1 ? root.position.y + size.y * printing * root.scale.y : 1e9;
+    printed.constant = y + 0.01;
+    unprinted.constant = -y;
+  };
   return {
     root,
     size,
+    /** Scales the model and puts its middle in the middle of the scene, or its plate at `floor` if that is lower. */
+    place(scale: number, floor: number) {
+      root.scale.setScalar(scale);
+      root.position.y = Math.min((-size.y / 2) * scale, floor);
+      cut();
+    },
     draw(amount: number) {
       edges.setDrawRange(0, Math.round((edgePoints / 2) * amount) * 2);
-      ghost.opacity = ghostOpacity * amount;
+      ghost.opacity = GHOST * amount;
     },
     print(progress: number) {
       const y = size.y * progress;
       solid.visible = progress > 0; // otherwise the underside shows before the first layer
       const busy = progress > 0.002 && progress < 0.998;
-      printed.constant = y + 0.01;
-      unprinted.constant = -y;
+      printing = progress;
+      cut();
       layer.position.y = y;
       layer.visible = path.visible = nozzle.visible = busy;
       if (!busy) return;
@@ -196,6 +210,14 @@ function build({ geometry, size }: Loaded, color: string, { line, ghost: ghostOp
         nozzle.position.z += (aim.y - nozzle.position.z) * 0.3;
       }
       nozzle.position.y = y;
+    },
+    /** Tips the finished print over, still resting on the plate. The angle is in radians. */
+    tip(angle: number) {
+      body.rotation.x = angle;
+      const middle = new THREE.Vector3(0, size.y / 2, 0).applyEuler(body.rotation);
+      const box = new THREE.Box3(new THREE.Vector3(-size.x / 2, 0, -size.z / 2), new THREE.Vector3(size.x / 2, size.y, size.z / 2));
+      const low = box.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(body.rotation)).min.y;
+      body.position.set(-middle.x, -low, -middle.z);
     },
     /** How far the finished print is held above the plate, as a share of its height. */
     lift(amount: number) {
@@ -225,11 +247,17 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
   sun.position.set(-1, 1.6, 1.4);
   scene.add(sun, new THREE.HemisphereLight('#fff', '#8d938f', 1.7));
 
-  const look = options.blue ? onBlue : onPale;
-  let model = build(first, options.color, look);
+  let model = build(first, options.color);
   scene.add(model.root);
+  /** The model on its way out while the next one arrives. */
+  let leaving: { model: typeof model; from: number } | undefined;
+  /** Where the current model is between the edge and the middle, in half screens. */
+  let offset = 0;
+  let side = 1;
 
-  const target = new THREE.Vector3(0, model.size.y / 2, 0);
+  const frame = options.frame ?? canvas;
+  const target = new THREE.Vector3();
+  const right = new THREE.Vector3();
   const view = new THREE.Vector3(0.55, 0.38, 1).normalize();
 
   let gone = false;
@@ -244,36 +272,52 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
 
   let controls: OrbitControls | undefined;
   if (options.drag) {
-    controls = new OrbitControls(camera, canvas);
+    controls = new OrbitControls(camera, frame);
     controls.enableZoom = controls.enablePan = false;
-    controls.target.copy(target);
     controls.addEventListener('change', render);
-    canvas.style.touchAction = 'pan-y'; // keep the page scrollable on phones
+    frame.style.touchAction = 'pan-y'; // keep the page scrollable on phones
   }
 
+  /** Every model is scaled to be seen from the same distance, so two of them can share the scene. */
+  const DISTANCE = 1000;
+  const tan = Math.tan((camera.fov * Math.PI) / 360);
+  const place = (which: typeof model) => {
+    const { size } = which;
+    const radius = Math.hypot(size.x, size.z) / 2;
+    const tall = size.y / 2 + radius * 0.38;
+    const wide = (radius * (options.frame ? 1.15 : 1.35) * frame.clientHeight) / frame.clientWidth;
+    // Models that follow each other all ride at the same height, like parcels on a belt.
+    const floor = options.frame ? -0.5 * tan * DISTANCE : 0;
+    which.place(DISTANCE / ((Math.max(tall, wide) / tan) * 1.04 + radius * 0.6), floor);
+  };
+  /** Puts a model a number of half screens to the side, whichever way the camera has been turned. */
+  const shift = (which: typeof model, amount: number) => {
+    right.setFromMatrixColumn(camera.matrix, 0).multiplyScalar(amount * tan * DISTANCE * camera.aspect * 1.7);
+    which.root.position.x = right.x;
+    which.root.position.z = right.z;
+  };
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
-    if (!w || !h) return;
-    const { size } = model;
-    const radius = Math.hypot(size.x, size.z) / 2;
+    if (!w || !h || !frame.clientWidth) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const tall = size.y / 2 + radius * 0.38;
-    const distance = Math.max(tall / tan, (radius * 1.35) / (tan * camera.aspect)) * 1.04 + radius * 0.6;
-    const direction = controls ? camera.position.clone().sub(target) : view.clone();
-    if (direction.lengthSq() < 1) direction.copy(view);
-    target.y = size.y / 2;
-    controls?.target.copy(target);
-    camera.position.copy(target).addScaledVector(direction.normalize(), distance);
-    camera.lookAt(target);
     camera.updateProjectionMatrix();
+    place(model);
+    if (leaving) place(leaving.model);
     render();
   };
-  camera.position.copy(target).addScaledVector(view, 10);
+  camera.position.copy(view).multiplyScalar(DISTANCE);
+  camera.lookAt(target);
+  camera.updateMatrix();
   const observer = new ResizeObserver(fit);
   observer.observe(canvas);
+  const drop = () => {
+    if (!leaving) return;
+    scene.remove(leaving.model.root);
+    free(leaving.model.root);
+    leaving = undefined;
+  };
 
   return {
     /** 0 is an empty plate with only CAD lines, 1 is the finished print. */
@@ -290,25 +334,44 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
       model.root.rotation.y = radians;
       render();
     },
+    setTip(angle: number) {
+      model.tip(angle);
+      render();
+    },
     setLift(amount: number) {
       model.lift(amount);
       render();
     },
     /** Fetch a model early, so that showing it later does not wait. */
     preload: (next: ModelOptions) => fetchModel(next).then(() => {}),
-    /** Put another model on the plate. It starts undrawn and unprinted. */
-    async show(next: ModelOptions) {
+    /**
+     * Bring in another model, undrawn and unprinted, from the right (1) or the left (-1).
+     * Move the two with setSlide. Without a side the new one simply takes the place of the old.
+     */
+    async show(next: ModelOptions, from: 1 | -1 | 0 = 0) {
       const loaded = await fetchModel(next);
       if (gone) return;
+      drop(); // somebody chose again before the last one was out of sight
+      leaving = { model, from: offset };
+      side = from;
+      offset = from;
       const { y } = model.root.rotation;
-      scene.remove(model.root);
-      free(model.root);
-      model = build(loaded, next.color, look);
+      model = build(loaded, next.color);
       model.root.rotation.y = y;
       model.draw(0);
       model.print(0);
       scene.add(model.root);
       fit();
+      shift(model, offset);
+      if (!from) drop();
+    },
+    /** 0 is the old model in the middle, 1 is the new one. */
+    setSlide(amount: number) {
+      offset = side * (1 - amount);
+      shift(model, offset);
+      if (leaving) shift(leaving.model, leaving.from + (-side - leaving.from) * amount);
+      if (amount >= 1) drop();
+      render();
     },
     dispose() {
       gone = true;
