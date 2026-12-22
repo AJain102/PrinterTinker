@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import Arrow from '../components/Arrow.astro';
+import { email, siteName, siteTagline, url } from '../lib/site';
+interface Props {
+  title?: string;
+  description: string;
+  image?: string;
+}
+const { title, description, image = 'temple-print1' } = Astro.props;
+const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | ${siteTagline}`;
+const links = [
+  ['work/', 'Work'],
+  ['about/', 'About'],
+  ['feedback/', 'Feedback'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(url(`media/${image}.webp`), Astro.site)} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#e4e6e3" />
+  </head>
+  <body class="font-sans">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-paper">Skip to content</a>
+    <header class="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-3 md:px-8">
+      <a href={url()} class="py-2 text-lg font-bold tracking-tight">{siteName}</a>
+      <nav class="flex gap-5 md:gap-8" aria-label="Main">
+        {links.map(([path, label]) => (
+          <a
+            href={url(path)}
+            aria-current={Astro.url.pathname.startsWith(url(path)) ? 'page' : undefined}
+            class="py-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+          >{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="border-t border-ink px-5 py-10 md:px-8">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <a href={`mailto:${email}`} class="flex items-baseline gap-3 text-2xl font-semibold tracking-tight md:text-4xl">
+          Email me <Arrow />
+        </a>
+        <p class="label">{siteName}, {siteTagline}<br />Washington State, {new Date().getFullYear()}</p>
+      </div>
+    </footer>
+    <script>
+      import '../lib/motion';
+    </script>
+  </body>
+</html>

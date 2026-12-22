@@ -1,0 +1,21 @@
+---
+import type { Photo } from '../lib/projects';
+import { url } from '../lib/site';
+interface Props {
+  photo: Photo;
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+}
+const { photo, sizes, eager, class: className } = Astro.props;
+---
+<img
+  src={url(`media/${photo.src}.webp`)}
+  srcset={`${url(`media/${photo.src}-s.webp`)} 640w, ${url(`media/${photo.src}.webp`)} 1400w`}
+  sizes={sizes}
+  alt={photo.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  style={photo.pos && `object-position:${photo.pos}`}
+  class:list={['h-full w-full object-cover', className]}
+/>

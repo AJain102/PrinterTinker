@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import Picture from '../components/Picture.astro';
+import HeroPrint from '../components/HeroPrint';
+import { bySlug, projects, spec } from '../lib/projects';
+import { url } from '../lib/site';
+
+// Uneven on purpose: each panel gets its own width and drop.
+const strip = [
+  { p: bySlug('cable-winder'), size: 'md:w-[30vw]', drop: 'md:pt-[14vh]' },
+  { p: bySlug('airpods-case'), size: 'md:w-[44vw]', drop: '' },
+  { p: bySlug('key-holder'), size: 'md:w-[34vw]', drop: 'md:pt-[8vh]' },
+  { p: bySlug('laptop-stand'), size: 'md:w-[50vw]', drop: 'md:pt-[18vh]' },
+  { p: bySlug('mom-gift'), size: 'md:w-[46vw]', drop: 'md:pt-[4vh]' },
+  { p: bySlug('spiral-fidget'), size: 'md:w-[28vw]', drop: 'md:pt-[12vh]' },
+];
+const [v1, v2] = [bySlug('phone-stand-v1'), bySlug('phone-stand-v2')];
+---
+<Base description="Ansh Jain is a high school student who designs things in CAD and 3D prints them: stands, clips, gifts, fidgets and one small temple.">
+  <section class="relative h-[190svh]">
+    <div class="sticky top-0 h-svh overflow-hidden">
+      <div class="absolute inset-x-0 top-14 bottom-[34svh] md:inset-y-0 md:right-0 md:left-[46vw]">
+        <HeroPrint client:load src={url('models/jss-temple.glb')} color={bySlug('jss-temple').model!.color} />
+      </div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-8 md:px-8 md:pb-10">
+        <h1 class="display text-[clamp(3.2rem,10.2vw,12rem)]">
+          <span class="mask"><span>I draw it.</span></span>
+          <span class="mask"><span style="--i:1">I print it.</span></span>
+        </h1>
+        <p class="mt-9 max-w-sm text-lg leading-snug md:max-w-md md:text-xl">
+          I’m Ansh, a freshman at Tesla STEM High School. If something is broken, missing or needs a present, I model it in CAD and print it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="overflow-hidden border-t border-ink bg-paper">
+    <div
+      data-track
+      class="flex scroll-pl-5 snap-x snap-mandatory gap-5 overflow-x-auto px-5 py-16 md:h-svh md:w-max md:snap-none md:gap-[7vw] md:overflow-visible md:px-8 md:py-[9vh] motion-reduce:md:w-auto motion-reduce:md:overflow-x-auto"
+    >
+      <div class="w-[78vw] shrink-0 snap-start md:flex md:w-[34vw] md:flex-col md:justify-end">
+        <h2 class="display text-5xl md:text-[5.6vw]">Made for a reason</h2>
+        <p class="mt-6 max-w-sm text-lg leading-snug">
+          A cable that kept tangling. Friends moving into a new house. Most of these started as somebody’s small problem.
+        </p>
+      </div>
+      {strip.map(({ p, size, drop }) => (
+        <a href={url(`work/${p.slug}/`)} class:list={['flex w-[78vw] shrink-0 snap-start flex-col', size, drop]}>
+          <div class="zoom h-[96vw] min-h-0 border border-ink md:h-auto md:flex-1">
+            <Picture photo={p.photos[0]} sizes="(min-width: 768px) 50vw, 78vw" />
+          </div>
+          <h3 class="mt-4 flex items-baseline justify-between gap-4 text-2xl font-semibold tracking-tight">{p.name} <Arrow /></h3>
+          <p class="mt-1">{p.line}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-t border-ink px-5 py-24 md:px-8 md:py-40">
+    <h2 class="display text-[clamp(2.6rem,8vw,8.5rem)]" data-rise>Version one is a question.</h2>
+    <div class="mt-16 grid gap-10 md:mt-28 md:grid-cols-12 md:gap-x-8">
+      <a href={url(`work/${v1.slug}/`)} class="md:col-span-4">
+        <div class="aspect-[4/5] overflow-hidden border border-ink" data-drift>
+          <Picture photo={v1.photos[0]} sizes="(min-width: 768px) 33vw, 90vw" />
+        </div>
+        <p class="mt-4 flex items-baseline justify-between font-semibold">V1, {spec(v1, 'Design')?.toLowerCase()} to design <Arrow /></p>
+      </a>
+      <div class="self-end text-xl leading-snug md:col-span-3" data-rise>
+        <p>My first phone stand worked, but it only had one angle.</p>
+        <p class="mt-5">So I started over in Fusion 360 and gave it a ratchet. It took more than twice as long, and it is the one I would show you first.</p>
+      </div>
+      <a href={url(`work/${v2.slug}/`)} class="md:col-span-5 md:mt-40">
+        <div class="aspect-[4/5] overflow-hidden border border-ink" data-drift>
+          <Picture photo={v2.photos[0]} sizes="(min-width: 768px) 42vw, 90vw" />
+        </div>
+        <p class="mt-4 flex items-baseline justify-between font-semibold">V2, {spec(v2, 'Design')?.toLowerCase()} to design <Arrow /></p>
+      </a>
+    </div>
+  </section>
+
+  <section class="border-t border-ink pt-24 md:pt-36">
+    <h2 class="display px-5 pb-12 text-4xl md:px-8 md:text-6xl">The full list</h2>
+    <ul>
+      {projects.map((p) => (
+        <li class="border-t border-ink">
+          <a href={url(`work/${p.slug}/`)} class="fill grid grid-cols-[1fr_auto] items-center gap-x-6 px-5 py-4 md:grid-cols-12 md:px-8 md:py-5">
+            <span class="text-2xl font-semibold tracking-tight md:col-span-5 md:text-4xl">{p.name}</span>
+            <span class="hidden md:col-span-3 md:block">{p.kind}</span>
+            <span class="hidden md:col-span-3 md:block">{spec(p, 'Software')}</span>
+            <span class="justify-self-end text-2xl"><Arrow /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="border-t border-ink bg-pla px-5 py-24 md:px-8 md:py-40">
+    <h2 class="display text-[clamp(2.6rem,9vw,9.5rem)]">Got one of my prints?</h2>
+    <div class="mt-12 flex flex-col gap-10 md:mt-20 md:flex-row md:items-end md:justify-between">
+      <p class="max-w-md text-xl leading-snug">I forgot to photograph a lot of them before they left. Send me a picture of yours and tell me how it is holding up.</p>
+      <a href={url('feedback/')} class="fill button self-start bg-paper text-lg" data-magnetic>Send a photo <Arrow /></a>
+    </div>
+  </section>
+</Base>

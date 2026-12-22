@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import Picture from '../../components/Picture.astro';
+import { projects } from '../../lib/projects';
+import { url } from '../../lib/site';
+const kinds = [...new Set(projects.map((p) => p.kind))];
+---
+<Base title="Work" description="Everything Ansh Jain has designed in CAD and 3D printed so far, with photos and 3D models.">
+  <section class="px-5 pt-32 md:px-8 md:pt-44">
+    <h1 class="display text-[clamp(3.2rem,12vw,13rem)]"><span class="mask"><span>Work</span></span></h1>
+    <div class="mt-12 flex flex-wrap md:mt-20" id="filters" role="group" aria-label="Show">
+      {['Everything', ...kinds].map((kind, i) => (
+        <button
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          data-kind={i ? kind : ''}
+          class="fill -mt-px -ml-px border border-ink px-4 py-3 font-semibold aria-pressed:bg-ink aria-pressed:text-paper"
+        >{kind}</button>
+      ))}
+    </div>
+  </section>
+  <ul id="grid" class="grid gap-x-6 gap-y-14 px-5 py-14 md:grid-cols-12 md:gap-y-20 md:px-8 md:py-20">
+    {projects.map((p) => (
+      <li data-kind={p.kind}>
+        <a href={url(`work/${p.slug}/`)} class="block">
+          <div class="zoom frame border border-ink">
+            <Picture photo={p.photos[0]} sizes="(min-width: 768px) 58vw, 90vw" />
+          </div>
+          <h2 class="mt-4 flex items-baseline justify-between gap-4 text-2xl font-semibold tracking-tight md:text-3xl">{p.name} <Arrow /></h2>
+          <p class="mt-1 max-w-md">{p.line}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+<style>
+  li {
+    min-width: 0;
+  }
+  li[hidden] {
+    display: none;
+  }
+  .frame {
+    aspect-ratio: 4 / 5;
+  }
+  @media (min-width: 768px) {
+    /* Rows alternate 7 + 5 and 5 + 7. Counting only visible items keeps that true while filtering. */
+    li {
+      grid-column: span 7;
+    }
+    li:nth-child(4n + 2 of :not([hidden])),
+    li:nth-child(4n + 3 of :not([hidden])) {
+      grid-column: span 5;
+    }
+    .frame {
+      aspect-ratio: auto;
+      height: 46vw;
+    }
+  }
+</style>
+<script>
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#filters button');
+  const items = document.querySelectorAll<HTMLElement>('#grid > li');
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+      const { kind } = button.dataset;
+      for (const item of items) item.hidden = !!kind && item.dataset.kind !== kind;
+      ScrollTrigger.refresh();
+    });
+</script>

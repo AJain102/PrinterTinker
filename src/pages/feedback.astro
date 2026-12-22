@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import ReviewForm from '../components/ReviewForm';
+import ReviewWall from '../components/ReviewWall';
+import { projects } from '../lib/projects';
+import { email, feedbackOpen } from '../lib/site';
+const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
+---
+<Base title="Feedback" description="Did Ansh Jain print something for you? Send a photo of it and say how it is holding up.">
+  <section class="px-5 pt-32 md:px-8 md:pt-44">
+    <h1 class="display text-[clamp(2.6rem,9vw,9rem)]">
+      <span class="mask"><span>Did I make</span></span>
+      <span class="mask"><span style="--i:1">you something?</span></span>
+    </h1>
+    <div class="mt-16 grid gap-12 md:mt-24 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <p class="text-xl leading-snug">
+          A lot of my prints left the house before I took a picture of them. If one lives with you now, please send me a photo.
+        </p>
+        <p class="mt-5 text-xl leading-snug">Tell me what broke, too. That is how a V2 happens.</p>
+      </div>
+      <div class="md:col-span-7 md:col-start-6">
+        {feedbackOpen ? (
+          <ReviewForm client:load names={names} email={email} />
+        ) : (
+          <div class="border border-ink p-8 md:p-12">
+            <p class="display text-4xl md:text-6xl">Coming soon.</p>
+            <p class="mt-6 max-w-md text-lg">The form isn’t open yet. Keep your print, and take a picture of it while it still looks good.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+  <section class="px-5 py-24 md:px-8 md:py-36">
+    <h2 class="display mb-12 text-4xl md:text-6xl">Out in the world</h2>
+    <ReviewWall client:visible names={names} />
+  </section>
+</Base>

@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import Picture from '../components/Picture.astro';
+import { bySlug } from '../lib/projects';
+import { url } from '../lib/site';
+
+const groups: [string, [what: string, detail: string, when: string][]][] = [
+  ['Designing and building', [
+    ['HERC rover team', 'CAD lead. I design nearly all of the rover’s parts.', '2026 to now'],
+    ['SUAS@STEM', 'I model parts for the team’s aircraft and I am its second pilot.', '2026 to now'],
+    ['ACE Mentor Program', 'Architecture, construction and engineering, taught by people who do it.', '2026 to now'],
+    ['Technology Student Association', 'Architectural design, structural design and vlogging.', '2026 to now'],
+    ['Science Olympiad', 'Top 15 in Washington State in two events.', '2025 to 2026'],
+    ['VEX IQ', 'Team captain, only programmer and main builder. Top 20 in Washington State.', '2022 to 2024'],
+    ['FIRST LEGO League', 'Lead programmer.', '2019 to 2022'],
+  ]],
+  ['Teaching', [
+    ['Code Ninjas', 'I have taught 49+ students robotics, CAD, 3D printing, JavaScript and Unity, and I help write the camps.', '2025 to now'],
+    ['Crimson Comets, FLL', 'Mentor. They finished in the top 5 and won Best Innovation Project.', '2026 to now'],
+    ['Gurukul Toastmasters', 'I help younger speakers get ready for the stage.', '2024 to now'],
+  ]],
+  ['Everything else', [
+    ['Speech and debate', '7th in Original Oratory at the Bear Creek Invitational.', '2026 to now'],
+    ['Scouts', 'Patrol leader for nine months, with more than 15 outings.', '2022 to now'],
+    ['Jain Society of Seattle', 'Volunteer, and the reason the temple exists.', '2021 to now'],
+    ['Hindi', 'Washington State Seal of Biliteracy.', ''],
+  ]],
+];
+---
+<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School. He leads CAD for a rover team, teaches at Code Ninjas and 3D prints things for people.">
+  <section class="px-5 pt-32 md:px-8 md:pt-44">
+    <h1 class="display text-[clamp(2.6rem,9vw,9.5rem)]">
+      <span class="mask"><span>It never fits</span></span>
+      <span class="mask"><span style="--i:1">the first time.</span></span>
+    </h1>
+    <div class="mt-16 grid gap-12 md:mt-28 md:grid-cols-12">
+      <div class="aspect-[4/5] overflow-hidden border border-ink md:col-span-5" data-drift>
+        <Picture photo={bySlug('worm-fidget').photos[0]} sizes="(min-width: 768px) 42vw, 90vw" eager />
+      </div>
+      <div class="space-y-6 text-xl leading-snug md:col-span-6 md:col-start-7 md:self-end md:text-3xl md:leading-[1.2]">
+        <p>I’m Ansh Jain. I started with LEGO robots, then VEX, and robotics taught me the part I still like most: try it, watch it fail, fix it, try again.</p>
+        <p>CAD and a 3D printer let me do that with anything. A messy desk or a tangled cable is enough to start.</p>
+        <p>I work in Fusion 360 and TinkerCAD, and I write code in Python.</p>
+      </div>
+    </div>
+  </section>
+  <div class="mt-24 md:mt-40">
+    {groups.map(([title, rows]) => (
+      <section class="grid gap-8 border-t border-ink px-5 py-14 md:grid-cols-12 md:px-8 md:py-20">
+        <h2 class="text-3xl font-semibold tracking-tight md:col-span-4 md:text-4xl">{title}</h2>
+        <ul class="md:col-span-8">
+          {rows.map(([what, detail, when]) => (
+            <li class="grid gap-x-6 gap-y-1 border-t border-ink/30 py-4 first:border-0 first:pt-0 sm:grid-cols-[12rem_1fr_auto]">
+              <h3 class="font-semibold">{what}</h3>
+              <p>{detail}</p>
+              <p class="label pt-1">{when}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <a href={url('work/')} class="fill block border-t border-ink px-5 py-16 md:px-8 md:py-24" style="--fill:var(--color-pla);--fill-text:var(--color-ink)">
+    <span class="display flex items-baseline justify-between gap-6 text-[clamp(2.2rem,7vw,7.5rem)]">See the work <Arrow /></span>
+  </a>
+</Base>
