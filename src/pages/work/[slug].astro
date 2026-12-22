@@ -19,7 +19,7 @@ const media = {
   video: p.video && { src: url(`media/${p.video.src}.mp4`), poster: url(`media/${p.video.src}.webp`), alt: p.video.alt },
   model: p.model && { ...p.model, src: url(`models/${p.slug}.glb`) },
 };
-const back = 'inline-block py-2 font-semibold underline-offset-4 hover:underline';
+const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-offset-4 hover:underline';
 ---
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
   {p.photos.length ? (

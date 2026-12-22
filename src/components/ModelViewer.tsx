@@ -86,8 +86,8 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
           </p>
         )}
       </div>
-      <div className="flex items-center gap-4 px-5 pb-4 text-sm">
-        <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="rounded-full bg-ink px-4 py-2.5 font-semibold text-paper">
+      <div className="flex items-center gap-4 px-4 pb-4 text-sm pointer-coarse:pb-2 sm:px-5">
+        <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="rounded-full bg-ink shrink-0 px-4 py-2.5 font-semibold pointer-coarse:py-3 text-paper">
           Print again
         </button>
         <span className="max-sm:hidden">Drawing</span>

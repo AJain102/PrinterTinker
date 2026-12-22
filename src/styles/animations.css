@@ -46,25 +46,24 @@
     opacity: 0;
     animation: enter-print-line 900ms linear var(--wait, 0ms) backwards;
   }
-  /* A second photo that prints over the first while you point at a project. */
-  @media (hover: hover) {
-    .peek,
-    .peek > * {
-      transition: transform 600ms var(--ease-out-expo);
-    }
-    .peek {
-      transform: translateY(101%);
-    }
-    .peek > * {
-      transform: translateY(-101%);
-    }
-    a:is(:hover, :focus-visible) :is(.peek, .peek > *) {
-      transform: none;
-    }
+  /* A second photo that prints over the first while you point at a project. On touch, scroll.ts does it mid-screen. */
+  .peek,
+  .peek > * {
+    transition: transform 600ms var(--ease-out-expo);
   }
-  @media (hover: none) {
-    .peek {
-      display: none;
+  .peek {
+    transform: translateY(101%);
+  }
+  .peek > * {
+    transform: translateY(-101%);
+  }
+  a:focus-visible :is(.peek, .peek > *),
+  [data-peek] :is(.peek, .peek > *) {
+    transform: none;
+  }
+  @media (hover: hover) {
+    a:hover :is(.peek, .peek > *) {
+      transform: none;
     }
   }
 

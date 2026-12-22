@@ -5,3 +5,5 @@ import { init as slides } from './slides';
 pointer();
 slides();
 scroll();
+// Safari on iPhone only shows pressed (:active) styles when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });

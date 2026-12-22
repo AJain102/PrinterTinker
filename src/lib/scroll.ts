@@ -28,7 +28,7 @@ function build(section: HTMLElement) {
     stage?.setTip(up);
     stage?.setTurn(-0.7 + progress * 1.5);
   };
-  // The 3D code is only fetched when the section is getting close.
+  // The 3D code is only fetched when the section is getting close. Phones wait for the first scroll, so two models never load at once.
   const near = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
@@ -41,7 +41,7 @@ function build(section: HTMLElement) {
     } catch (error) {
       console.error(error); // no WebGL: the words and the photo still tell the story
     }
-  }, { rootMargin: '100% 0px' });
+  }, { rootMargin: matchMedia('(max-width: 1023px)').matches ? '-1px 0px' : '100% 0px' });
   near.observe(section);
 
   ScrollTrigger.create({
@@ -118,11 +118,16 @@ export function init() {
     });
     all('[data-print]').forEach((el) => print.observe(el));
 
+    // Touch has no pointing, so a project shows its second photo while it crosses the middle of the screen.
+    const peek = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-peek', e.isIntersecting)), { rootMargin: '-48% 0px -48% 0px' });
+    if (matchMedia('(hover: none)').matches) all('.peek').forEach((el) => peek.observe(el.closest('a')!));
+
     const undo = all('[data-build]').map(build);
     return () => {
       print.disconnect();
       seen.disconnect();
       unpause();
+      peek.disconnect();
       undo.forEach((run) => run());
     };
   });

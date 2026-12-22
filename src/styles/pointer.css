@@ -60,6 +60,14 @@
     color: var(--fill-text, var(--color-paper));
   }
 }
+@media (hover: none) {
+  .fill:active::before {
+    transform: none;
+  }
+  .fill:active {
+    color: var(--fill-text, var(--color-paper));
+  }
+}
 .fill[data-cut]::before {
   transform: translate(var(--fx), var(--fy));
   transition: none;

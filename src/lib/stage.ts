@@ -275,7 +275,7 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
     controls = new OrbitControls(camera, frame);
     controls.enableZoom = controls.enablePan = false;
     controls.addEventListener('change', render);
-    frame.style.touchAction = 'pan-y'; // keep the page scrollable on phones
+    frame.style.touchAction = 'pan-y pinch-zoom'; // up and down scrolls the page, sideways turns the model
   }
 
   /** Every model is scaled to be seen from the same distance, so two of them can share the scene. */

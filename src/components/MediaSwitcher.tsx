@@ -28,7 +28,7 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
   return (
     // Wide screens: thumbnails down the side, and a tall frame because the photos are tall.
     <div className="lg:flex lg:h-[clamp(28rem,calc(100svh-11rem),42.5rem)] lg:flex-row-reverse lg:gap-4">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sky lg:aspect-auto lg:min-w-0 lg:flex-1 lg:rounded-3xl">
+      <div className="relative aspect-[4/5] w-full max-lg:max-h-[calc(100svh-9rem)] max-lg:min-h-56 overflow-hidden rounded-2xl bg-sky lg:aspect-auto lg:min-w-0 lg:flex-1 lg:rounded-3xl">
         {visible.map((photo) => (
           <div key={photo.src} className={`sheet bg-sky ${before && photo.src === shown ? 'sheet-print' : ''}`} aria-hidden={photo.src !== shown || undefined}>
             <img

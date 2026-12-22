@@ -158,17 +158,17 @@ export default function PrintShow({ models }: { models: Model[] }) {
         />
         {state === 'failed' && <p className="absolute inset-0 grid place-items-center p-8">The 3D view needs WebGL, which is off in this browser.</p>}
       </div>
-      <div className="flex items-center justify-between gap-4 text-sm">
-        <a href={model.href} className="min-w-0 truncate py-2 underline-offset-4 hover:underline">
+      <div className="flex items-center justify-between gap-2 text-sm sm:gap-4">
+        <a href={model.href} className="min-w-0 py-2 leading-tight underline-offset-4 hover:underline max-sm:flex max-sm:min-h-11 max-sm:flex-col max-sm:justify-center max-sm:py-0 pointer-coarse:py-3 max-sm:pointer-coarse:py-0">
           <span className="font-semibold">{model.name}</span> <span ref={readout} className="tabular-nums" />
         </a>
         <div className="flex shrink-0 items-center" role="group" aria-label="Choose a model">
           {models.map((m, i) => (
-            <button key={m.src} aria-pressed={i === current} aria-label={m.name} title={m.name} onClick={() => play.current(i)} className="group grid size-8 place-items-center">
+            <button key={m.src} aria-pressed={i === current} aria-label={m.name} title={m.name} onClick={() => play.current(i)} className="group grid size-8 place-items-center pointer-coarse:h-11 min-[360px]:pointer-coarse:w-9 sm:pointer-coarse:w-11">
               <span className="size-3 rounded-full bg-ink/30 transition-transform group-hover:scale-125 group-aria-pressed:bg-orange group-aria-pressed:scale-125" />
             </button>
           ))}
-          <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPaused(!paused())} className="ml-1 grid size-8 place-items-center">
+          <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPaused(!paused())} className="grid size-8 place-items-center sm:ml-1 pointer-coarse:size-11">
             <svg viewBox="0 0 10 10" className="size-3 fill-current">
               <path d={playing ? 'M1 0h3v10H1zM6 0h3v10H6z' : 'M1 0v10l9-5z'} />
             </svg>
