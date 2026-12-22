@@ -9,21 +9,21 @@ const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
 ---
 <Base title="Feedback" description="Feedback on things Ansh Jain has made.">
   {feedbackOpen ? (
-    <div class="grid h-full lg:grid-cols-2 screen:overflow-y-auto">
-      <section class="p-4 py-8 lg:p-6">
-        <h1 class="display mb-6 text-3xl lg:text-4xl" data-enter="0" data-enter-as="mask"><span>Did I make you something?</span></h1>
+    <div class="wrap grid gap-12 py-12 lg:grid-cols-2 lg:py-16">
+      <section>
+        <h1 class="mb-6 text-4xl lg:text-5xl" data-enter="0" data-enter-as="mask"><span>Did I make you something?</span></h1>
         <ReviewForm client:load names={names} email={email} />
       </section>
-      <section class="border-ink p-4 py-8 max-lg:border-t lg:border-l lg:p-6">
-        <h2 class="mb-6 text-xl font-semibold">What people say</h2>
+      <section>
+        <h2 class="mb-6 text-2xl">What people say</h2>
         <ReviewWall client:load names={names} />
       </section>
     </div>
   ) : (
-    <section class="grid h-full min-h-[60svh] content-center justify-items-start p-4 lg:p-6">
-      <h1 class="display text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>Feedback is coming soon.</span></h1>
+    <section class="wrap grid min-h-[70svh] content-center justify-items-start">
+      <h1 class="text-5xl lg:text-7xl" data-enter="0" data-enter-as="mask"><span>Feedback is coming soon.</span></h1>
       <p class="mt-4 max-w-md text-lg" data-enter="1">Until then, have a look around.</p>
-      <div class="mt-6" data-enter="2"><Button href={url('work/')}>See my projects</Button></div>
+      <div class="mt-6" data-enter="2"><Button href={`${url()}#projects`}>See my projects</Button></div>
     </section>
   )}
 </Base>

@@ -88,14 +88,14 @@ export const resume: ResumeGroup[] = [
       {
         title: 'Mentor',
         org: 'Gurukul Toastmasters',
-        when: '2024 to now',
-        summary: 'I help younger students with communication and public speaking.',
+        when: '2024 to fall 2026',
+        summary: 'I helped younger students with communication and public speaking.',
         points: [],
       },
       {
         title: 'Student mentor',
         org: 'Knight Crew, Inglewood Middle School',
-        when: '2023 to 2026',
+        when: '2025 to 2026',
         summary: 'I helped 10+ new sixth graders settle into middle school.',
         points: [],
       },
@@ -154,7 +154,7 @@ export const resume: ResumeGroup[] = [
       {
         title: 'Science Olympiad',
         when: '2025 to 2026',
-        summary: 'Top 15 in Washington State in 2025 and 2026.',
+        summary: 'Top 15 in Washington State.',
         points: ['Placed in the Machines event.'],
       },
       {

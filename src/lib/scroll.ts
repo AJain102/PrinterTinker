@@ -1,0 +1,113 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { Stage } from './stage';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const all = (selector: string, root: ParentNode = document) => [...root.querySelectorAll<HTMLElement>(selector)];
+const part = gsap.utils.clamp(0, 1);
+
+/** The section where one model is drawn, printed and then put to use while you scroll past. */
+function build(section: HTMLElement) {
+  const canvas = section.querySelector('canvas')!;
+  const steps = all('[data-step]', section);
+  const photo = section.querySelector<HTMLElement>('[data-photo]')!;
+  let stage: Stage | undefined;
+  let gone = false;
+  let progress = 0;
+
+  const show = () => {
+    const step = progress < 0.3 ? 0 : progress < 0.74 ? 1 : 2;
+    steps.forEach((el, i) => (el.dataset.step = i === step ? 'now' : i < step ? 'done' : 'next'));
+    photo.toggleAttribute('data-on', step === 2);
+    stage?.setDraw(part(progress / 0.26));
+    stage?.setProgress(part((progress - 0.3) / 0.4));
+    stage?.setTurn(-0.7 + progress * 1.5);
+  };
+  // The 3D code is only fetched when the section is getting close.
+  const near = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    try {
+      const { createStage } = await import('./stage');
+      const made = await createStage(canvas, { src: canvas.dataset.src!, color: canvas.dataset.color! });
+      if (gone) return made.dispose();
+      stage = made;
+      show();
+    } catch (error) {
+      console.error(error); // no WebGL: the words and the photo still tell the story
+    }
+  }, { rootMargin: '100% 0px' });
+  near.observe(section);
+
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 0.6,
+    animation: gsap.to({}, { duration: 1, onUpdate() { progress = this.progress(); show(); } }),
+  });
+  show();
+  return () => {
+    gone = true;
+    near.disconnect();
+    stage?.dispose();
+  };
+}
+
+/** Everything tied to scrolling. Nothing runs for visitors who ask for less motion; the page is complete without it. */
+export function init() {
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    // data-slide="-30": moves sideways by that share of its own width while its section goes by.
+    for (const el of all('[data-slide]')) {
+      const x = Number(el.dataset.slide);
+      const top = el.closest('[data-hero]');
+      gsap.fromTo(el, { xPercent: top ? 0 : x }, {
+        xPercent: top ? x : 0,
+        ease: 'none',
+        scrollTrigger: top ? { trigger: top, start: 'top top+=64', end: 'bottom top', scrub: true } : { trigger: el, start: 'top bottom', end: 'top 55%', scrub: 0.4 },
+      });
+    }
+
+    // Cards that pile up: the one below shrinks back a little as the next covers it.
+    const cards = all('[data-card]');
+    cards.slice(0, -1).forEach((card, i) =>
+      gsap.to(card.firstElementChild, {
+        scale: 0.93,
+        ease: 'none',
+        scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top top+=100', scrub: true },
+      }),
+    );
+
+    // A line that grows down the list, and dots that fill as it reaches them.
+    for (const line of all('[data-line]'))
+      gsap.from(line, { scaleY: 0, ease: 'none', scrollTrigger: { trigger: line.parentElement, start: 'top 60%', end: 'bottom 60%', scrub: 0.3 } });
+    for (const el of all('[data-stop]')) ScrollTrigger.create({ trigger: el, start: 'top 60%', toggleClass: 'is-past', end: 'max' });
+
+    // Photos print themselves the first time they come into view.
+    const print = new IntersectionObserver((entries) => {
+      let i = 0;
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        print.unobserve(target);
+        (target as HTMLElement).style.setProperty('--wait', `${i++ * 90}ms`);
+        target.classList.add('sheet-print');
+      }
+    });
+    all('[data-print]').forEach((el) => print.observe(el));
+
+    const undo = all('[data-build]').map(build);
+    return () => {
+      print.disconnect();
+      undo.forEach((run) => run());
+    };
+  });
+
+  // The menu marks the section you are in.
+  const links = all('header a[data-section]');
+  for (const link of links) {
+    const section = document.getElementById(link.dataset.section!);
+    if (section) ScrollTrigger.create({ trigger: section, start: 'top 50%', end: 'bottom 50%', onToggle: ({ isActive }) => (isActive ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')) });
+  }
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+}

@@ -72,12 +72,12 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
           className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
         />
         {state !== 'ready' && (
-          <p className="label absolute inset-0 grid place-items-center">
+          <p className="absolute inset-0 grid place-items-center">
             {state === 'loading' ? 'Loading the model' : 'The 3D view needs WebGL, which is off in this browser'}
           </p>
         )}
       </div>
-      <div className="label flex items-center gap-4 border-t border-ink px-4 py-3">
+      <div className="flex items-center gap-4 px-5 pb-4 text-sm">
         <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="py-1 underline underline-offset-4">
           Print it again
         </button>

@@ -5,7 +5,7 @@ const OTHER = 'other';
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="label">{label}</span>
+      <span className="font-semibold">{label}</span>
       {children}
     </label>
   );
@@ -53,14 +53,14 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
 
   if (state === 'sent')
     return (
-      <div role="status" className="border border-ink p-8 md:p-12">
-        <p className="display text-4xl md:text-6xl">Got it. Thank you.</p>
+      <div role="status" className="rounded-2xl bg-sky p-8 md:p-12">
+        <p className="font-display text-3xl font-semibold">Got it. Thank you.</p>
         <p className="mt-6 max-w-md text-lg">Your photo gets checked first, then it shows up on this page.</p>
       </div>
     );
 
   return (
-    <form onSubmit={submit} className="grid gap-9 border border-ink p-6 md:p-10">
+    <form onSubmit={submit} className="grid gap-7 rounded-2xl bg-sky p-5 md:p-8">
       <Field label="What did I make you?">
         <select required value={item} onChange={(e) => setItem(e.target.value)} className="field">
           <option value="" disabled>
@@ -88,20 +88,20 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
             required
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => setPreview(e.target.files?.[0] && URL.createObjectURL(e.target.files[0]))}
-            className="field file:mr-4 file:border file:border-ink file:bg-transparent file:px-4 file:py-2 file:font-semibold"
+            className="field file:mr-4 file:rounded-full file:bg-ink file:px-4 file:py-2 file:text-paper file:font-semibold"
           />
         </Field>
-        {preview && <img src={preview} alt="The photo you picked" className="mt-4 max-h-64 border border-ink" />}
+        {preview && <img src={preview} alt="The photo you picked" className="mt-4 max-h-64 rounded-xl" />}
         <p className="mt-3 text-sm">Just the item, please, no faces. The photo’s location is removed before it is sent.</p>
       </div>
 
       <fieldset>
-        <legend className="label">How is it holding up, out of 5?</legend>
+        <legend className="font-semibold">How is it holding up, out of 5?</legend>
         <div className="mt-3 flex">
           {[1, 2, 3, 4, 5].map((n) => (
             <label
               key={n}
-              className="-ml-px grid size-12 cursor-pointer place-items-center border border-ink font-semibold first:ml-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="-ml-px grid size-12 cursor-pointer place-items-center border border-ink bg-paper first:rounded-l-xl last:rounded-r-xl font-semibold first:ml-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <input type="radio" name="rating" value={n} required className="sr-only" />
               {n}
@@ -119,12 +119,12 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
       <label className="flex items-start gap-3">
-        <input type="checkbox" required className="mt-1 size-5 shrink-0 accent-pla" />
+        <input type="checkbox" required className="mt-1 size-5 shrink-0 " />
         <span>My photo, first name and comment can be shown on this website.</span>
       </label>
 
       {error && (
-        <p role="alert" className="border-l-4 border-ink pl-4 font-semibold">
+        <p role="alert" className="rounded-xl bg-ink px-4 py-3 text-paper">
           {error}
         </p>
       )}

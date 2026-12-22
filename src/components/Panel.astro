@@ -1,18 +1,8 @@
 ---
-// The large picture for a project. Team projects have no photos, so his role fills the space.
-import type { Project } from '../lib/projects';
-import Picture from './Picture.astro';
-interface Props {
-  project: Project;
-  eager?: boolean;
-}
-const { project: p, eager } = Astro.props;
-const role = p.specs.find(([l]) => l === 'Role')?.[1];
+// Team projects have no photos, so his role fills the space.
+import { spec, type Project } from '../lib/projects';
+const { project } = Astro.props as { project: Project };
 ---
-{p.photos.length ? (
-  <Picture photo={p.photos[0]} sizes="(min-width: 1024px) 58vw, 100vw" eager={eager} />
-) : (
-  <div class="@container h-full bg-pla text-ink">
-    <p class="display flex h-full items-end p-[5cqw] text-[11cqw] leading-none">{role}</p>
-  </div>
-)}
+<div class="@container aspect-square overflow-hidden rounded-2xl bg-orange lg:aspect-[5/4] lg:rounded-3xl">
+  <p class="font-display flex h-full items-end p-[7cqw] text-[13cqw] leading-[0.95] font-bold tracking-tight">{spec(project, 'Role')}</p>
+</div>

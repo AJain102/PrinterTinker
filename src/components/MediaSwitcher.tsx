@@ -23,20 +23,20 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
   };
   const isPhoto = photos.some((p) => p.src === shown);
   const visible = photos.filter((p) => p.src === shown || (isPhoto && p.src === before)).sort((a) => (a.src === shown ? 1 : -1));
-  const thumb = 'relative h-14 w-14 shrink-0 overflow-hidden border border-ink aria-pressed:border-4 aria-pressed:border-pla lg:h-16 lg:w-16';
+  const thumb = 'relative size-16 shrink-0 overflow-hidden rounded-xl bg-sky outline-offset-2 aria-pressed:outline-3 aria-pressed:outline-blue lg:size-20';
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+    <div>
+      <div className="relative aspect-square overflow-hidden rounded-2xl bg-sky lg:aspect-[5/4] lg:rounded-3xl">
         {visible.map((photo) => (
-          <div key={photo.src} className={`sheet bg-paper ${before && photo.src === shown ? 'sheet-print' : ''}`} aria-hidden={photo.src !== shown || undefined}>
+          <div key={photo.src} className={`sheet bg-sky ${before && photo.src === shown ? 'sheet-print' : ''}`} aria-hidden={photo.src !== shown || undefined}>
             <img
               src={photo.src}
               srcSet={`${photo.small} 640w, ${photo.src} 1400w`}
               sizes="(min-width: 1024px) 58vw, 100vw"
               alt={photo.alt}
               style={{ objectPosition: photo.pos }}
-              className={`absolute inset-0 h-full w-full ${isDrawing(photo) ? 'object-contain p-6 lg:p-16' : 'object-cover'}`}
+              className={`absolute inset-0 h-full w-full ${isDrawing(photo) ? 'bg-paper object-contain p-6 lg:p-16' : 'object-cover'}`}
             />
           </div>
         ))}
@@ -45,16 +45,16 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
         )}
         {shown === 'model' && model && <ModelViewer {...model} name={name} />}
       </div>
-      <div className="flex gap-2 overflow-x-auto border-t border-ink p-3" role="group" aria-label="Photos and models">
+      <div className="-m-1 mt-2 flex gap-2.5 overflow-x-auto p-1.5" role="group" aria-label="Photos and models">
         {model && (
-          <button className={`${thumb} fill text-sm font-semibold`} aria-pressed={shown === 'model'} onClick={() => show('model')}>
+          <button className={`${thumb} font-semibold`} aria-pressed={shown === 'model'} onClick={() => show('model')}>
             3D
           </button>
         )}
         {video && (
           <button className={thumb} aria-pressed={shown === 'video'} aria-label="Play the video" onClick={() => show('video')}>
             <img src={video.poster} alt="" className="h-full w-full object-cover" />
-            <span className="absolute inset-0 m-auto grid size-6 place-items-center bg-paper"><svg viewBox="0 0 10 10" className="size-2.5"><path d="M2 0v10l8-5z" /></svg></span>
+            <span className="absolute inset-0 m-auto grid size-7 place-items-center rounded-full bg-paper"><svg viewBox="0 0 10 10" className="size-2.5"><path d="M2 0v10l8-5z" /></svg></span>
           </button>
         )}
         {photos.map((p, i) => (

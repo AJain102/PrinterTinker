@@ -151,39 +151,8 @@ export function init(root: ParentNode = document) {
     },
   });
 
-  // Frame: four corner brackets that glide between things and select them, like picking a part in CAD.
-  const frame = make('pt-frame');
-  const corners = [0, 1, 2, 3].map(() => make('pt-corner', frame));
-  const edges = [0, 1, 2, 3].map(() => new Spring(0, 420, 36)); // left, top, right, bottom
-  let framed: HTMLElement | null = null;
-  const stepFrame = (dt: number) => {
-    if (framed && !framed.isConnected) unframe();
-    if (framed) {
-      const b = framed.getBoundingClientRect();
-      [b.left - 6, b.top - 6, b.right + 6, b.bottom + 6].forEach((n, i) => (edges[i].to = n));
-    }
-    const moving = edges.map((e) => e.step(dt)).some(Boolean);
-    const [l, t, r, b] = edges.map((e) => e.x);
-    [[l, t], [r, t], [r, b], [l, b]].forEach(([x, y], i) => (corners[i].style.transform = `translate(${x}px, ${y}px) rotate(${i * 90}deg)`));
-    return moving || !!framed; // keep following while something is selected, because it may move
-  };
-  const unframe = () => {
-    framed = null;
-    frame.classList.remove('is-on');
-  };
-  hover('[data-frame]', {
-    enter(el) {
-      if (!frame.classList.contains('is-on')) edges.forEach((e, i) => e.jump(i % 2 ? mouse.y : mouse.x));
-      framed = el;
-      frame.style.color = getComputedStyle(el).getPropertyValue('--frame');
-      frame.classList.add('is-on');
-      wake(stepFrame);
-    },
-    leave: unframe,
-  });
-
   // Tag: a short word that trails the cursor. The normal cursor always stays.
-  const tag = make('pt-tag label');
+  const tag = make('pt-tag');
   const tagX = new Spring(0, 320, 30);
   const tagY = new Spring(0, 320, 30);
   const stepTag = (dt: number) => {
@@ -243,26 +212,6 @@ export function init(root: ParentNode = document) {
     const resized = new ResizeObserver(() => go()); // also places it the first time, and again once fonts load
     resized.observe(menu);
     cleanups.push(() => (changed.disconnect(), resized.disconnect(), on?.removeAttribute('data-on')));
-  }
-
-  // Roll: letters step up one after another and a second copy follows.
-  for (const el of root.querySelectorAll<HTMLElement>('[data-roll]')) {
-    const text = el.textContent!.trim();
-    const letters = [...text].map((c, i) => {
-      const s = document.createElement('span');
-      s.dataset.c = s.textContent = c === ' ' ? '\u00a0' : c;
-      s.style.setProperty('--i', `${i}`);
-      return s;
-    });
-    const shown = document.createElement('span');
-    shown.className = 'pt-roll';
-    shown.setAttribute('aria-hidden', 'true');
-    shown.append(...letters);
-    const spoken = document.createElement('span');
-    spoken.className = 'pt-spoken';
-    spoken.textContent = text;
-    el.replaceChildren(spoken, shown);
-    cleanups.push(() => (el.textContent = text));
   }
 
   // Copy: the label flips to its second line once the text is on the clipboard.

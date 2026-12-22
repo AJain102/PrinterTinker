@@ -32,7 +32,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
     (async () => {
       const [{ createStage }, { gsap }] = await Promise.all([import('../lib/stage'), import('gsap')]);
       if (gone) return;
-      const stage: Stage = await createStage(canvas.current!, { ...models[0], drag: true });
+      const stage: Stage = await createStage(canvas.current!, { ...models[0], drag: true, blue: true });
       if (gone) return stage.dispose();
 
       let run: gsap.core.Timeline | undefined;
@@ -62,7 +62,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
       };
       const update = () => {
         redraw();
-        readout.current!.textContent = `${Math.round(state.print * 100)}% printed`;
+        readout.current!.textContent = `${Math.round(state.print * 100)}%`;
       };
       const obey = () => {
         const wait = stopped || !visible;
@@ -151,33 +151,30 @@ export default function PrintShow({ models }: { models: Model[] }) {
         <canvas
           ref={canvas}
           role="img"
-          data-cursor="Drag, or click to reprint"
+          data-cursor="Drag me"
           aria-label={`3D model of the ${model.name}, printing itself layer by layer. Drag to turn it.`}
           onPointerDown={(e) => (press.current = [e.clientX, e.clientY])}
           onClick={(e) => Math.hypot(e.clientX - press.current[0], e.clientY - press.current[1]) < 6 && play.current(current)}
           className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
         />
         {state === 'failed' && <p className="absolute inset-0 grid place-items-center p-8">The 3D view needs WebGL, which is off in this browser.</p>}
-        <p className="label pointer-events-none absolute top-4 left-4 [@media(hover:hover)]:hidden">Drag to turn it, tap to print it again</p>
-        <button className="label absolute top-2 right-2 p-2 underline-offset-4 hover:underline" onClick={() => setPaused(!paused())}>
-          {playing ? 'Pause' : 'Play'}
-        </button>
-        <a href={model.href} className="absolute bottom-4 left-4 font-semibold underline-offset-4 hover:underline">
-          {model.name}
-          <span ref={readout} className="block text-sm font-normal tabular-nums">&nbsp;</span>
-        </a>
       </div>
-      <div className="flex border-t border-ink" role="group" aria-label="Choose a model">
-        {models.map((m, i) => (
-          <button
-            key={m.src}
-            aria-pressed={i === current}
-            onClick={() => play.current(i)}
-            className="fill min-w-0 flex-1 truncate border-r border-ink px-2 py-3 text-sm last:border-r-0 aria-pressed:bg-ink aria-pressed:text-paper"
-          >
-            {m.name}
+      <div className="flex items-center justify-between gap-4 text-sm">
+        <a href={model.href} className="min-w-0 truncate py-2 underline-offset-4 hover:underline">
+          <span className="font-semibold">{model.name}</span> <span ref={readout} className="tabular-nums" />
+        </a>
+        <div className="flex shrink-0 items-center" role="group" aria-label="Choose a model">
+          {models.map((m, i) => (
+            <button key={m.src} aria-pressed={i === current} aria-label={m.name} title={m.name} onClick={() => play.current(i)} className="group grid size-8 place-items-center">
+              <span className="size-3 rounded-full bg-paper/40 transition-transform group-hover:scale-125 group-aria-pressed:bg-orange group-aria-pressed:scale-125" />
+            </button>
+          ))}
+          <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPaused(!paused())} className="ml-1 grid size-8 place-items-center">
+            <svg viewBox="0 0 10 10" className="size-3 fill-current">
+              <path d={playing ? 'M1 0h3v10H1zM6 0h3v10H6z' : 'M1 0v10l9-5z'} />
+            </svg>
           </button>
-        ))}
+        </div>
       </div>
     </div>
   );

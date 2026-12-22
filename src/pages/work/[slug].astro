@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
 import Button from '../../components/Button.astro';
 import MediaSwitcher from '../../components/MediaSwitcher';
 import Panel from '../../components/Panel.astro';
@@ -9,13 +10,9 @@ import { feedbackOpen, url } from '../../lib/site';
 export const getStaticPaths = () =>
   allProjects.map((project, i) => ({
     params: { slug: project.slug },
-    props: {
-      project,
-      previous: allProjects[(i - 1 + allProjects.length) % allProjects.length],
-      next: allProjects[(i + 1) % allProjects.length],
-    },
+    props: { project, next: allProjects[(i + 1) % allProjects.length] },
   }));
-const { project: p, previous, next } = Astro.props;
+const { project: p, next } = Astro.props;
 const media = {
   photos: p.photos.map((photo) => ({ ...photo, src: url(`media/${photo.src}.webp`), small: url(`media/${photo.src}-s.webp`) })),
   video: p.video && { src: url(`media/${p.video.src}.mp4`), poster: url(`media/${p.video.src}.webp`), alt: p.video.alt },
@@ -23,55 +20,34 @@ const media = {
 };
 ---
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
-  <article class="flex h-full flex-col lg:grid lg:grid-cols-12">
-    <div class="order-last flex min-h-0 flex-col lg:order-none lg:col-span-5 lg:border-r lg:border-ink">
-      <div class="min-h-0 flex-1 p-4 py-8 lg:p-6 screen:overflow-y-auto">
-        <h1 class="display text-3xl lg:text-4xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
-        <p class="mt-3 text-lg leading-snug" data-enter="1">{p.line}</p>
-        <div class="mt-5 max-w-prose space-y-3 leading-normal" data-enter="2">{p.body.map((text) => <p>{text}</p>)}</div>
-        <dl class="mt-6" data-enter="3">
+  <article class="wrap py-8 lg:py-12">
+    <a href={`${url()}#projects`} class="inline-block py-2 font-semibold text-blue underline-offset-4 hover:underline">All projects</a>
+    <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14">
+      <header class="lg:col-span-5">
+        <h1 class="text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
+        <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-2xl" data-enter="1">{p.line}</p>
+      </header>
+      <div class="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1" data-enter="1">
+        {p.photos.length ? <MediaSwitcher client:load name={p.name} {...media} /> : <Panel project={p} />}
+      </div>
+      <div class="lg:col-span-5" data-enter="2">
+        <div class="max-w-prose space-y-4 text-lg">{p.body.map((text) => <p>{text}</p>)}</div>
+        <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
           {p.specs.map(([label, value]) => (
-            <div class="flex items-baseline justify-between gap-6 border-t border-ink py-2 last:border-b">
-              <dt class="label">{label}</dt>
-              <dd class="text-right">{value}</dd>
+            <div>
+              <dt class="text-sm">{label}</dt>
+              <dd class="font-bold">{value}</dd>
             </div>
           ))}
         </dl>
-        {feedbackOpen && <div class="mt-6"><Button href={`${url('feedback/')}?item=${p.slug}`}>Leave feedback</Button></div>}
+        {feedbackOpen && <div class="mt-8"><Button href={`${url('feedback/')}?item=${p.slug}`}>Leave feedback</Button></div>}
       </div>
-      <nav class="grid grid-cols-2 border-t border-ink" aria-label="Other projects">
-        <a href={url(`work/${previous.slug}/`)} data-key="ArrowLeft" class="fill border-r border-ink px-4 py-3 lg:px-6"><span class="label block">Previous</span>{previous.name}</a>
-        <a href={url(`work/${next.slug}/`)} data-key="ArrowRight" class="fill px-4 py-3 text-right lg:px-6"><span class="label block">Next</span>{next.name}</a>
-      </nav>
-    </div>
-    <div class:list={[p.photos.length ? 'h-[125vw]' : 'h-[60vw]', 'min-h-0 border-b border-ink sm:h-[36rem] lg:col-span-7 lg:h-auto lg:border-b-0']} data-morph={p.slug}>
-      {p.photos.length ? <MediaSwitcher client:load name={p.name} {...media} /> : <Panel project={p} />}
     </div>
   </article>
-  <div slot="footer" class="hidden items-center gap-4 lg:flex">
-    <span>Use the arrow keys</span>
-    <!-- One tick per project. The nav above already has the links for keyboards and screen readers. -->
-    <div class="flex h-6 items-center" aria-hidden="true">
-      {allProjects.map((other) => (
-        <a href={url(`work/${other.slug}/`)} tabindex="-1" title={other.name} class="tick grid h-6 w-2.5 place-items-center">
-          <span class:list={['block w-0.5', other === p ? 'h-5 bg-pla' : 'h-2.5 bg-ink']}></span>
-        </a>
-      ))}
-    </div>
-  </div>
+  <a href={url(`work/${next.slug}/`)} class="fill block bg-sky" style="--fill:var(--color-orange);--fill-text:var(--color-ink)">
+    <span class="wrap flex items-end justify-between gap-6 py-10 lg:py-16">
+      <span><span class="block">Next project</span><span class="font-display mt-1 block text-3xl leading-tight font-bold lg:text-6xl">{next.name}</span></span>
+      <span class="text-3xl lg:text-6xl"><Arrow /></span>
+    </span>
+  </a>
 </Base>
-<script>
-  addEventListener('keydown', (e) => {
-    // Sliders and other controls use the arrow keys themselves.
-    if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).matches('input, video')) return;
-    document.querySelector<HTMLAnchorElement>(`[data-key="${e.key}"]`)?.click();
-  });
-</script>
-<style>
-  .tick span {
-    transition: transform 400ms var(--ease-out-expo);
-  }
-  .tick:hover span {
-    transform: scaleY(2);
-  }
-</style>

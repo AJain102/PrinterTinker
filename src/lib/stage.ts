@@ -4,8 +4,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-const INK = '#000000';
-const ACCENT = '#17b052';
+const ACCENT = '#ff7a1a';
+const onPale = { line: '#101b52', ghost: 0.5, grid: 0.18 };
+const onBlue = { line: '#ffffff', ghost: 0.14, grid: 0.35 };
 
 export interface ModelOptions {
   src: string;
@@ -15,6 +16,8 @@ export interface ModelOptions {
 }
 export interface StageOptions extends ModelOptions {
   drag?: boolean;
+  /** The canvas sits on the blue background. */
+  blue?: boolean;
 }
 export type Stage = Awaited<ReturnType<typeof createStage>>;
 
@@ -88,11 +91,11 @@ const free = (root: THREE.Object3D) =>
   });
 
 /** Everything that belongs to one model: the solid, its CAD lines, the plate and the nozzle. */
-function build({ geometry, size }: Loaded, color: string) {
+function build({ geometry, size }: Loaded, color: string, { line, ghost: ghostOpacity, grid: gridOpacity }: typeof onPale) {
   const printed = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   const unprinted = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-  const ghost = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.4, clippingPlanes: [unprinted], polygonOffset: true, polygonOffsetFactor: 1 });
+  const ghost = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: ghostOpacity, clippingPlanes: [unprinted], polygonOffset: true, polygonOffsetFactor: 1 });
   const edges = orderedEdges(geometry, size.y);
   const edgePoints = edges.attributes.position.count;
 
@@ -103,7 +106,7 @@ function build({ geometry, size }: Loaded, color: string) {
     new THREE.Mesh(
       geometry,
       new THREE.MeshBasicMaterial({
-        color: color === ACCENT ? INK : ACCENT,
+        color: ACCENT,
         side: THREE.BackSide,
         clippingPlanes: [printed],
         polygonOffset: true,
@@ -117,14 +120,14 @@ function build({ geometry, size }: Loaded, color: string) {
     solid,
     // Above the cut: a pale body with its CAD edges.
     new THREE.Mesh(geometry, ghost),
-    new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.5, clippingPlanes: [unprinted] })),
+    new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: 0.5, clippingPlanes: [unprinted] })),
   );
 
   const footprint = Math.max(size.x, size.z);
-  const grid = new THREE.GridHelper(footprint * 1.5, 12, INK, INK);
+  const grid = new THREE.GridHelper(footprint * 1.5, 12, line, line);
   grid.position.y = -size.y * 0.002 - 0.05;
   grid.material.transparent = true;
-  grid.material.opacity = 0.16;
+  grid.material.opacity = gridOpacity;
 
   const half = footprint * 0.62;
   const layer = new THREE.LineLoop(
@@ -140,14 +143,14 @@ function build({ geometry, size }: Loaded, color: string) {
   // The real outline of the layer being printed, and a nozzle that follows it.
   const triangles = geometry.attributes.position.array;
   const outline = new THREE.BufferAttribute(new Float32Array((triangles.length / 9) * 6), 3).setUsage(THREE.DynamicDrawUsage);
-  const path = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', outline), new THREE.LineBasicMaterial({ color: INK }));
+  const path = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', outline), new THREE.LineBasicMaterial({ color: line }));
   path.frustumCulled = false;
 
   const tip = footprint * 0.038;
   const nozzle = new THREE.Group();
   const metal = { depthTest: false, transparent: true }; // always in front, so the model never hides it
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.6, tip * 0.12, tip, 20).translate(0, tip / 2, 0), new THREE.MeshBasicMaterial({ color: ACCENT, ...metal }));
-  const block = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.75, tip * 0.75, tip * 1.1, 20).translate(0, tip * 1.55, 0), new THREE.MeshBasicMaterial({ color: INK, ...metal }));
+  const block = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.75, tip * 0.75, tip * 1.1, 20).translate(0, tip * 1.55, 0), new THREE.MeshBasicMaterial({ color: line, ...metal }));
   cone.renderOrder = 2;
   block.renderOrder = 3;
   nozzle.add(cone, block);
@@ -161,7 +164,7 @@ function build({ geometry, size }: Loaded, color: string) {
     size,
     draw(amount: number) {
       edges.setDrawRange(0, Math.round((edgePoints / 2) * amount) * 2);
-      ghost.opacity = 0.4 * amount;
+      ghost.opacity = ghostOpacity * amount;
     },
     print(progress: number) {
       const y = size.y * progress;
@@ -222,7 +225,8 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
   sun.position.set(-1, 1.6, 1.4);
   scene.add(sun, new THREE.HemisphereLight('#fff', '#8d938f', 1.7));
 
-  let model = build(first, options.color);
+  const look = options.blue ? onBlue : onPale;
+  let model = build(first, options.color, look);
   scene.add(model.root);
 
   const target = new THREE.Vector3(0, model.size.y / 2, 0);
@@ -299,7 +303,7 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
       const { y } = model.root.rotation;
       scene.remove(model.root);
       free(model.root);
-      model = build(loaded, next.color);
+      model = build(loaded, next.color, look);
       model.root.rotation.y = y;
       model.draw(0);
       model.print(0);

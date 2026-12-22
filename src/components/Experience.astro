@@ -1,0 +1,30 @@
+---
+import { resume } from '../lib/resume';
+---
+<section id="experience" class="bg-sky py-20 lg:py-32">
+  <div class="wrap">
+    <h2 class="text-5xl lg:text-7xl" data-slide="-8">Experience</h2>
+    <div class="relative mt-14 pl-8 lg:pl-12">
+      <div class="absolute top-2 bottom-0 left-1.5 w-1 rounded-full bg-paper"></div>
+      <div class="absolute top-2 bottom-0 left-1.5 w-1 origin-top rounded-full bg-orange" data-line></div>
+      {resume.map((group) => (
+        <section class="relative pb-14 last:pb-0 lg:grid lg:grid-cols-12 lg:gap-8" data-stop>
+          <span class="dot absolute top-1.5 -left-8 size-4 rounded-full lg:-left-12"></span>
+          <h3 class="text-2xl lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:text-3xl">{group.name}</h3>
+          <ul class="mt-6 space-y-9 lg:col-span-8 lg:mt-0">
+            {group.entries.map((e) => (
+              <li>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+                  <h4 class="text-lg font-bold">{e.title}{e.org && <span class="font-normal">, {e.org}</span>}</h4>
+                  <p class="text-sm">{e.when}</p>
+                </div>
+                <p class="mt-1 max-w-prose">{e.summary}</p>
+                {e.points.length > 0 && <ul class="mt-2 max-w-prose list-disc space-y-1 pl-5 marker:text-blue">{e.points.map((point) => <li>{point}</li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>

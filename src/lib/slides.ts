@@ -1,7 +1,7 @@
 import { onPause } from './idle';
 
 /**
- * Puts a new picture in a frame by printing it over the old one, bottom to top, behind a green line.
+ * Puts a new picture in a frame by printing it over the old one, bottom to top, behind an orange line.
  * The frame needs a size of its own. Call it again at any time, even halfway through.
  */
 export async function printSwap(frame: HTMLElement, next: HTMLElement) {

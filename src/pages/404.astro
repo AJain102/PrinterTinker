@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 import { url } from '../lib/site';
 ---
 <Base title="Page not found" description="This page does not exist.">
-  <section class="grid h-full min-h-[60svh] content-center px-5 md:px-8">
-    <h1 class="display text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>Failed print.</span></h1>
-    <p class="mt-8 max-w-md text-xl">There is nothing at this address.</p>
-    <div class="mt-10"><Button href={url('work/')}>See my projects</Button></div>
+  <section class="wrap grid min-h-[70svh] content-center">
+    <h1 class="text-5xl lg:text-7xl" data-enter="0" data-enter-as="mask"><span>Failed print.</span></h1>
+    <p class="mt-4 max-w-md text-lg">There is nothing at this address.</p>
+    <div class="mt-6"><Button href={`${url()}#projects`}>See my projects</Button></div>
   </section>
 </Base>
