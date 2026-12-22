@@ -1,6 +1,6 @@
 ---
 /**
- * A simple picture of each team machine, in the site's colors. These are illustrations, not the team's own designs.
+ * A simple picture of each team machine, in the site's colors. The rover and the plane follow the team's CAD, the two robots are made up.
  * data-from="x y turn" is where a part comes from. scroll.ts puts the parts together as the card scrolls in.
  * .art-* parts keep moving afterwards, see animations.css.
  */
@@ -12,23 +12,24 @@ const around = (n: number) => Array.from({ length: n }, (_, i) => (360 / n) * i)
   {slug === 'herc-rover' && (
     <>
       <g data-from="0 -150 -14">
-        <path d="M92 196 150 128h104l54 68M150 128l34 68h48l22-68M92 196h216" stroke={ink} stroke-width="11" />
+        <path d="M84 196H316M84 196V84M84 150l60 46M236 196l22-62M258 134l58 62" stroke={ink} stroke-width="8" />
       </g>
-      <g data-from="-90 -170 -50"><path d="M136 66 146 116h44" stroke={blue} stroke-width="17" /></g>
-      <g data-from="90 -170 50"><path d="M226 66 236 116h44" stroke={blue} stroke-width="17" /></g>
-      <g data-from="150 -120 80">
-        <path d="M322 186V54" stroke={ink} stroke-width="5" />
-        <path class="art-flag" d="M322 54h50l-14 16 14 16h-50z" fill={paper} />
-      </g>
-      {[[92, -190], [308, 190]].map(([x, from]) => (
+      {[[26, -14, -60, blue, sky], [0, 0, 60, ink, paper]].map(([x, y, turn, color, head]) => (
+        <g data-from={`${turn} -180 ${turn}`}>
+          <g transform={`translate(${x} ${y})`}>
+            <path d="M106 88 138 164h54l42 24" stroke={color} stroke-width="26" />
+            <circle cx="94" cy="54" r="22" fill={head} />
+          </g>
+        </g>
+      ))}
+      <g data-from="150 -120 80"><path d="M244 150 214 118M200 132l28-28" stroke={paper} stroke-width="8" /></g>
+      {[[84, -190], [316, 190]].map(([x, from]) => (
         <g data-from={`${from} 30 ${from * 2}`}>
-          <g transform={`translate(${x} 208)`}>
+          <g transform={`translate(${x} 210)`}>
             <g class="art-wheel">
-              {around(12).map((a) => <rect x="-7" y="-64" width="14" height="14" rx="3" fill={ink} transform={`rotate(${a})`} />)}
-              <circle r="54" fill={ink} />
-              <circle r="39" fill={paper} />
-              {around(5).map((a) => <path d="M0 0V-41" stroke={ink} stroke-width="9" transform={`rotate(${a})`} />)}
-              <circle r="12" fill={ink} />
+              <circle r="56" stroke={paper} stroke-width="9" />
+              {around(9).map((a) => <path d="M0 0V-52" stroke={ink} stroke-width="6" transform={`rotate(${a})`} />)}
+              <circle r="13" fill={ink} />
             </g>
           </g>
         </g>
@@ -37,20 +38,23 @@ const around = (n: number) => Array.from({ length: n }, (_, i) => (360 / n) * i)
   )}
   {slug === 'suas-aircraft' && (
     <g class="art-float">
-      <g transform="rotate(-24 200 140)">
-        <g data-from="0 -190 -30"><path d="M206 128 174 14q-3-10 8-10h22q8 0 11 8l37 116z" fill={blue} /></g>
-        <g data-from="0 190 30"><path d="M206 152 174 266q-3 10 8 10h22q8 0 11-8l37-116z" fill={blue} /></g>
-        <g data-from="-170 -60 40"><path d="M76 134 58 88q-2-7 5-7h12q6 0 9 6l25 47z" fill={orange} /></g>
-        <g data-from="-170 60 -40"><path d="M76 146 58 192q-2 7 5 7h12q6 0 9-6l25-47z" fill={orange} /></g>
-        <g data-from="-220 0 0">
-          <path d="M44 140q0-10 14-11l110-11h112q52 0 52 22t-52 22H168L58 151q-14-1-14-11z" fill={ink} />
-          <path d="M256 126h22q30 2 30 14t-30 14h-22q8-14 0-28z" fill={sky} />
+      <g transform="rotate(14 200 140)">
+        <g data-from="-190 0 -30">
+          <path d="M196 66 34 92v50l162 10z" fill={blue} />
+          <path d="M52 126l66 4v17l-66-4z" fill={orange} />
+          <path d="M22 88q0-16 12-16t12 16l-6 58H28z" fill={orange} />
         </g>
-        <g data-from="150 0 180">
-          <g transform="translate(340 140)">
-            <g class="art-prop"><rect x="-5" y="-50" width="10" height="100" rx="5" fill={orange} /></g>
-            <circle r="10" fill={ink} />
-          </g>
+        <g data-from="190 0 30">
+          <path d="M204 66l162 26v50l-162 10z" fill={blue} />
+          <path d="M348 126l-66 4v17l66-4z" fill={orange} />
+          <path d="M378 88q0-16-12-16t-12 16l6 58h12z" fill={orange} />
+        </g>
+        <g data-from="0 170 0"><path d="M200 140v112" stroke={ink} stroke-width="10" /></g>
+        <g data-from="-150 90 -60"><path d="M198 262 104 226v-22l94 32z" fill={blue} /><path d="M198 262 104 226v-9l94 34z" fill={orange} /></g>
+        <g data-from="150 90 60"><path d="M202 262l94-36v-22l-94 32z" fill={blue} /><path d="M202 262l94-36v-9l-94 34z" fill={orange} /></g>
+        <g data-from="0 -60 0">
+          <path d="M200 26q30 0 32 48l-10 78q-22 14-44 0l-10-78q2-48 32-48z" fill={ink} />
+          <path d="M200 40q16 0 18 26-18 8-36 0 2-26 18-26z" fill={paper} />
         </g>
       </g>
     </g>
