@@ -1,0 +1,150 @@
+/* Entrances, idle motion and page changes. Only transform and opacity move. */
+@layer components {
+  /*
+   * data-enter="1" to "12": the order things arrive in when a page loads or a hidden tab opens.
+   * data-enter-as="line" | "mask" changes how. The default is a quiet fade, so that printing stays the one loud effect.
+   * Nothing holds on after it ends, so hover effects on the same element keep working.
+   */
+  [data-enter] {
+    --step: 0;
+    animation: enter-fade 500ms linear backwards;
+    animation-delay: calc(var(--step) * 60ms + 80ms);
+  }
+  [data-enter='1'] { --step: 1; }
+  [data-enter='2'] { --step: 2; }
+  [data-enter='3'] { --step: 3; }
+  [data-enter='4'] { --step: 4; }
+  [data-enter='5'] { --step: 5; }
+  [data-enter='6'] { --step: 6; }
+  [data-enter='7'] { --step: 7; }
+  [data-enter='8'] { --step: 8; }
+  [data-enter='9'] { --step: 9; }
+  [data-enter='10'] { --step: 10; }
+  [data-enter='11'] { --step: 11; }
+  [data-enter='12'] { --step: 12; }
+
+  [data-enter-as='line'] {
+    animation: enter-line 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--step) * 60ms + 80ms);
+    transform-origin: left;
+  }
+  /* A headline comes up out of a slot. Wrap its text in one <span>. */
+  [data-enter-as='mask'] {
+    overflow: hidden;
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+    animation: none;
+  }
+  [data-enter-as='mask'] > span {
+    display: block;
+    animation: enter-print 1000ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .sheet-print::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--color-pla);
+    opacity: 0;
+    animation: enter-print-line 900ms linear backwards;
+  }
+  /* A sheet that prints when it is added or stops being hidden. */
+  .sheet-print {
+    animation: enter-print 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .sheet-print > * {
+    animation: enter-print-content 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes enter-fade {
+    from { opacity: 0; }
+  }
+  @keyframes enter-line {
+    from { transform: scaleX(0); }
+  }
+  @keyframes enter-print {
+    from { transform: translateY(101%); }
+  }
+  @keyframes enter-print-content {
+    from { transform: translateY(-101%); }
+  }
+  @keyframes enter-print-line {
+    0%, 60% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Pieces the scripts build. */
+  .reel {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    height: 1lh;
+    vertical-align: bottom;
+  }
+  .reel::before {
+    content: attr(data-digit);
+    visibility: hidden;
+  }
+  .reel > span {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .reel > span > span {
+    display: block;
+    height: 1lh;
+    text-align: center;
+  }
+  .print-frame {
+    position: relative;
+    overflow: hidden;
+  }
+  .sheet {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+}
+
+/*
+ * Page changes. The old page lifts off like a finished print and the next one is underneath.
+ * Going back, the old page drops away instead. The bars at the top and bottom stay where they are.
+ * PageChange.astro turns them on.
+ */
+.site-header {
+  view-transition-name: site-header;
+}
+.site-footer {
+  view-transition-name: site-footer;
+}
+::view-transition-group(*) {
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+  outline: 3px solid var(--color-pla);
+  animation: page-lift 650ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+html:active-view-transition-type(back)::view-transition-old(root) {
+  animation-name: page-drop;
+}
+@keyframes page-lift {
+  to { transform: translateY(calc(-100% - 3px)); }
+}
+@keyframes page-drop {
+  to { transform: translateY(calc(100% + 3px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

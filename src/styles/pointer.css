@@ -1,0 +1,226 @@
+/* Pairs with pointer.ts. Uses the site's --color-* and --ease-out-expo tokens. */
+
+:root {
+  --frame: var(--color-pla); /* set --frame: var(--color-ink) on green sections */
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-ink);
+  padding: 0.7rem 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: scale 350ms var(--ease-out-expo);
+}
+.button [data-magnetic-label] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+:is(.button, [data-press]):active {
+  scale: 0.95;
+}
+[data-press] {
+  transition: scale 350ms var(--ease-out-expo);
+}
+
+/* A block of color behind the content. The script sets --fx and --fy to the side the cursor used. */
+.fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fill::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--fill, var(--color-ink));
+  transform: translate(var(--fx, 0%), var(--fy, 102%));
+  transition: transform 500ms var(--ease-out-expo);
+}
+.fill {
+  transition: color 0s 70ms, scale 350ms var(--ease-out-expo); /* text flips once the block is behind it */
+}
+.fill:focus-visible::before {
+  transform: none;
+}
+.fill:focus-visible {
+  color: var(--fill-text, var(--color-paper));
+}
+@media (hover: hover) {
+  .fill:hover::before {
+    transform: none;
+  }
+  .fill:hover {
+    color: var(--fill-text, var(--color-paper));
+  }
+}
+.fill[data-cut]::before {
+  transform: translate(var(--fx), var(--fy));
+  transition: none;
+}
+
+/* Text links: the line leaves to the right and comes back from the left. */
+.link {
+  position: relative;
+  display: inline-block;
+}
+.link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  transition: transform 500ms var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .link:hover::after {
+    animation: pt-redraw 700ms var(--ease-out-expo);
+  }
+}
+@keyframes pt-redraw {
+  0% {
+    transform: none;
+    transform-origin: right;
+  }
+  40% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  40.01% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  100% {
+    transform: none;
+    transform-origin: left;
+  }
+}
+
+/* Selection brackets and cursor tag */
+.pt-frame,
+.pt-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms, scale 400ms var(--ease-out-expo);
+}
+:is(.pt-frame, .pt-tag).is-on {
+  opacity: 1;
+  scale: 1;
+}
+.pt-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 2px 0 0 2px;
+  transform-origin: 0 0;
+}
+.pt-tag {
+  z-index: 41;
+  padding: 0.3rem 0.5rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  white-space: nowrap;
+  scale: 0.6;
+  transform-origin: 0 0;
+}
+/* Menu marker */
+[data-marker] {
+  position: relative;
+  isolation: isolate;
+}
+.pt-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  list-style: none;
+  background: var(--color-ink);
+  transform-origin: 0 0;
+  transform: translate(var(--x, 0), calc(var(--y, 0px) + var(--h, 0) * 1px - 2px)) scale(var(--w, 0), 2);
+  transition: transform 450ms var(--ease-out-expo);
+  pointer-events: none;
+}
+[data-marker='block'] .pt-marker {
+  transform: translate(var(--x, 0), var(--y, 0)) scale(var(--w, 0), var(--h, 0));
+}
+[data-marker='block'] [data-on] {
+  color: var(--color-paper);
+}
+
+/* Rolling letters */
+.pt-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pt-roll {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.2;
+}
+.pt-roll span {
+  position: relative;
+  transition: transform 500ms var(--ease-out-expo) calc(var(--i) * 18ms);
+}
+.pt-roll span::after {
+  content: attr(data-c);
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+:is(a, button):focus-visible .pt-roll span {
+  transform: translateY(-100%);
+}
+@media (hover: hover) {
+  :is(a, button):hover .pt-roll span {
+    transform: translateY(-100%);
+  }
+}
+
+/* Two stacked labels, for "Copy email" and "Copied" */
+.swap {
+  display: inline-grid;
+  overflow: hidden;
+}
+.swap > span {
+  grid-area: 1 / 1;
+  transition: transform 450ms var(--ease-out-expo);
+}
+[data-copied] .swap > span:first-child {
+  transform: translateY(-110%);
+}
+.swap > span:last-child {
+  transform: translateY(110%);
+}
+[data-copied] .swap > span:last-child {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .fill,
+  .fill::before,
+  .link::after,
+  .swap > span,
+  .pt-marker,
+  .pt-roll span,
+  .pt-frame,
+  .pt-tag,
+  [data-press] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

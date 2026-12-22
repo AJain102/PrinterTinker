@@ -1,11 +1,12 @@
 ---
+import Button from '../components/Button.astro';
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/site';
 ---
 <Base title="Page not found" description="This page does not exist.">
-  <section class="grid min-h-svh content-center px-5 md:px-8">
-    <h1 class="display text-[clamp(3rem,12vw,12rem)]">Failed print.</h1>
+  <section class="grid h-full min-h-[60svh] content-center px-5 md:px-8">
+    <h1 class="display text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>Failed print.</span></h1>
     <p class="mt-8 max-w-md text-xl">There is nothing at this address.</p>
-    <a href={url('work/')} class="fill button mt-10 justify-self-start">See the work</a>
+    <div class="mt-10"><Button href={url('work/')}>See my projects</Button></div>
   </section>
 </Base>

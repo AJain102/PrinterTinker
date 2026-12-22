@@ -1,0 +1,55 @@
+---
+/**
+ * Goes in <head>. What page changes need besides animations.css:
+ * 1. A picture marked data-morph="<slug>" grows into the same picture on the next page.
+ * 2. Going to an earlier page in the menu, or pressing Back, plays the change the other way.
+ * The style rule is inline because the browser may decide on the change before a stylesheet has arrived.
+ * Browsers without page transitions skip all of it and just load the page.
+ */
+---
+<style is:inline>
+  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+</style>
+<script is:inline>
+  {
+    const name = 'morph';
+    const mark = (slug) => {
+      const picture = slug && document.querySelector(`[data-morph="${CSS.escape(slug)}"]`);
+      if (picture) picture.style.viewTransitionName = name;
+      return picture;
+    };
+    const slugIn = (address) => address && new URL(address).pathname.match(/\/work\/([^/]+)\/$/)?.[1];
+    // Only one end of the trip is a project page. The other end holds the small picture.
+    const slugFor = (activation) => slugIn(activation?.entry?.url) ?? slugIn(activation?.from?.url);
+    const place = (address) => {
+      const path = new URL(address).pathname;
+      const links = [...document.querySelectorAll('.site-header a')].map((a) => a.pathname);
+      let best = 0;
+      links.forEach((link, i) => path.startsWith(link) && link.length > links[best].length && (best = i));
+      return best;
+    };
+
+    addEventListener('pageswap', (e) => {
+      if (e.viewTransition) mark(slugFor(e.activation));
+    });
+    addEventListener('pagereveal', async (e) => {
+      if (!e.viewTransition) return;
+      const { activation } = navigation;
+      const from = activation?.from;
+      if (from?.url) {
+        const later = place(activation.entry.url) - place(from.url);
+        const deeper = activation.entry.url.length - from.url.length;
+        const back = activation.navigationType === 'traverse' ? activation.entry.index < from.index : later < 0 || (later === 0 && deeper < 0);
+        if (back) e.viewTransition.types.add('back');
+      }
+      const picture = mark(slugFor(activation));
+      await e.viewTransition.finished.catch(() => {});
+      if (picture) picture.style.viewTransitionName = '';
+    });
+    // A page restored from memory must not keep the name it left with.
+    addEventListener('pageshow', (e) => {
+      if (e.persisted) for (const el of document.querySelectorAll('[data-morph]')) el.style.viewTransitionName = '';
+    });
+  }
+</script>

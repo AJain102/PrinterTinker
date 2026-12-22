@@ -1,72 +1,89 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Arrow from '../../components/Arrow.astro';
-import Picture from '../../components/Picture.astro';
-import { projects } from '../../lib/projects';
+import Panel from '../../components/Panel.astro';
+import { allProjects as projects } from '../../lib/projects';
 import { url } from '../../lib/site';
 const kinds = [...new Set(projects.map((p) => p.kind))];
 ---
-<Base title="Work" description="Everything Ansh Jain has designed in CAD and 3D printed so far, with photos and 3D models.">
-  <section class="px-5 pt-32 md:px-8 md:pt-44">
-    <h1 class="display text-[clamp(3.2rem,12vw,13rem)]"><span class="mask"><span>Work</span></span></h1>
-    <div class="mt-12 flex flex-wrap md:mt-20" id="filters" role="group" aria-label="Show">
-      {['Everything', ...kinds].map((kind, i) => (
-        <button
-          aria-pressed={i === 0 ? 'true' : 'false'}
-          data-kind={i ? kind : ''}
-          class="fill -mt-px -ml-px border border-ink px-4 py-3 font-semibold aria-pressed:bg-ink aria-pressed:text-paper"
-        >{kind}</button>
+<Base title="Projects" description="Things Ansh Jain has designed in CAD and made, with photos and 3D models.">
+  <div class="grid h-full lg:grid-cols-12">
+    <div class="flex min-h-0 flex-col lg:col-span-5 lg:border-r lg:border-ink">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink p-4 pt-8 lg:px-6 lg:py-4">
+        <h1 class="display text-3xl" data-enter="0" data-enter-as="mask"><span>Projects</span></h1>
+        <div class="relative isolate flex flex-wrap" id="filters" role="group" aria-label="Show" data-marker="block">
+          {['All', ...kinds].map((kind, i) => (
+            <button aria-pressed={i === 0 ? 'true' : 'false'} data-kind={i ? kind : ''} class="px-2 py-1.5 text-sm pointer-coarse:py-3">{kind}</button>
+          ))}
+          <button id="with" aria-pressed="false" class="px-2 py-1.5 text-sm pointer-coarse:py-3" hidden></button>
+        </div>
+      </div>
+      <ul id="list" class="grid grid-cols-2 gap-4 p-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-0 lg:p-0 screen:overflow-y-auto" data-enter="1">
+        {projects.map((p, i) => (
+          <li data-kind={p.kind} data-software={p.specs.find(([l]) => l === 'Software')?.[1]} class="lg:flex lg:min-h-[1.9rem] lg:max-h-16 lg:flex-1">
+            <a href={url(`work/${p.slug}/`)} data-preview={i} data-frame class="fill block w-full items-center gap-4 lg:flex lg:border-b lg:border-ink lg:px-6">
+              <span class="block aspect-square overflow-hidden border border-ink lg:hidden"><Panel project={p} /></span>
+              <span class="mt-2 block flex-1 font-semibold lg:mt-0">{p.name}</span>
+              <span class="hidden text-sm lg:block">{p.kind}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="relative hidden overflow-hidden lg:col-span-7 lg:block" id="previews" aria-hidden="true">
+      {projects.map((p, i) => (
+        <div data-panel hidden={i !== 0} class="sheet sheet-print bg-paper">
+          <div class="flex h-full flex-col">
+            <div data-morph={p.slug} class="min-h-0 flex-1 overflow-hidden"><Panel project={p} eager={i === 0} /></div>
+            <p class="border-t border-ink px-6 py-4 text-lg">{p.line}</p>
+          </div>
+        </div>
       ))}
     </div>
-  </section>
-  <ul id="grid" class="grid gap-x-6 gap-y-14 px-5 py-14 md:grid-cols-12 md:gap-y-20 md:px-8 md:py-20">
-    {projects.map((p) => (
-      <li data-kind={p.kind}>
-        <a href={url(`work/${p.slug}/`)} class="block">
-          <div class="zoom frame border border-ink">
-            <Picture photo={p.photos[0]} sizes="(min-width: 768px) 58vw, 90vw" />
-          </div>
-          <h2 class="mt-4 flex items-baseline justify-between gap-4 text-2xl font-semibold tracking-tight md:text-3xl">{p.name} <Arrow /></h2>
-          <p class="mt-1 max-w-md">{p.line}</p>
-        </a>
-      </li>
-    ))}
-  </ul>
+  </div>
 </Base>
-<style>
-  li {
-    min-width: 0;
-  }
-  li[hidden] {
-    display: none;
-  }
-  .frame {
-    aspect-ratio: 4 / 5;
-  }
-  @media (min-width: 768px) {
-    /* Rows alternate 7 + 5 and 5 + 7. Counting only visible items keeps that true while filtering. */
-    li {
-      grid-column: span 7;
-    }
-    li:nth-child(4n + 2 of :not([hidden])),
-    li:nth-child(4n + 3 of :not([hidden])) {
-      grid-column: span 5;
-    }
-    .frame {
-      aspect-ratio: auto;
-      height: 46vw;
-    }
-  }
-</style>
 <script>
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  const buttons = document.querySelectorAll<HTMLButtonElement>('#filters button');
-  const items = document.querySelectorAll<HTMLElement>('#grid > li');
+  const filters = document.querySelector('#filters')!;
+  const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+  const items = [...document.querySelectorAll<HTMLElement>('#list > li')];
+  const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+  let shown = 0;
+  const show = (item?: HTMLElement) => {
+    const index = Number(item?.querySelector<HTMLElement>('a')!.dataset.preview);
+    if (index === shown) return;
+    // The new one prints over the last one, so the last one stays underneath.
+    panels.forEach((panel, i) => {
+      panel.hidden = i !== index && i !== shown;
+      panel.style.zIndex = i === index ? '1' : '';
+    });
+    // Hiding it for a moment starts its animation over.
+    panels[index].hidden = true;
+    void panels[index].offsetWidth;
+    panels[index].hidden = false;
+    shown = index;
+  };
+  for (const item of items) {
+    item.addEventListener('pointerenter', () => show(item));
+    item.addEventListener('focusin', () => show(item));
+  }
   for (const button of buttons)
     button.addEventListener('click', () => {
       for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-      const { kind } = button.dataset;
-      for (const item of items) item.hidden = !!kind && item.dataset.kind !== kind;
-      ScrollTrigger.refresh();
+      const { kind, software } = button.dataset;
+      for (const item of items) item.hidden = software ? !item.dataset.software?.includes(software) : !!kind && item.dataset.kind !== kind;
+      show(items.find((item) => !item.hidden));
     });
+
+  // The skills on the About page link here with the software they mean.
+  const software = new URLSearchParams(location.search).get('with');
+  if (software && items.some((item) => item.dataset.software?.includes(software))) {
+    const button = document.querySelector<HTMLButtonElement>('#with')!;
+    button.textContent = button.dataset.software = software;
+    button.hidden = false;
+    button.click();
+  }
 </script>
+<style>
+  li[hidden] {
+    display: none;
+  }
+</style>

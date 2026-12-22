@@ -1,0 +1,29 @@
+---
+// <Button href={url('work/')}>See the work</Button>
+// <Button copy={email} done="Copied">Copy email</Button>
+import Arrow from './Arrow.astro';
+interface Props {
+  href?: string;
+  /** Text to put on the clipboard. Renders a button instead of a link. */
+  copy?: string;
+  done?: string;
+  /** Green fill instead of ink. */
+  green?: boolean;
+  class?: string;
+}
+const { href, copy, done = 'Copied', green, class: className } = Astro.props;
+const Tag = copy ? 'button' : 'a';
+---
+<Tag
+  href={copy ? undefined : href}
+  type={copy ? 'button' : undefined}
+  class:list={['button fill', className]}
+  style={green && '--fill:var(--color-pla);--fill-text:var(--color-ink)'}
+  data-magnetic
+  data-frame
+  data-copy={copy}
+>
+  <span data-magnetic-label>
+    {copy ? <span class="swap"><span><slot /></span><span aria-hidden="true">{done}</span></span> : <Fragment><slot /> <Arrow /></Fragment>}
+  </span>
+</Tag>

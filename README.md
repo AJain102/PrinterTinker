@@ -1,4 +1,4 @@
-# Ansh Jain, CAD and 3D printing
+# Ansh Jain
 
 The portfolio site. Built with [Astro](https://astro.build), React, Tailwind, GSAP and three.js.
 
@@ -14,12 +14,15 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 
 | To do this | Change this |
 | --- | --- |
-| Turn the feedback form off ("Coming soon") or on | `feedbackOpen` in `src/lib/site.ts`, `false` or `true` |
+| Open the feedback form (it says "Coming soon" now) | Set `feedbackOpen` to `true` in `src/lib/site.ts` |
 | Change the site name | `siteName` in `src/lib/site.ts` |
-| Add or edit a project | `src/lib/projects.ts` |
-| Change the About page | `src/pages/about.astro` |
+| Change the email address | `email` in `src/lib/site.ts` |
+| Add or edit a print | `projects` in `src/lib/projects.ts` |
+| Add or edit a team project | `teamProjects` in `src/lib/projects.ts` |
+| Add a team, job, talk or award | `src/lib/resume.ts`. The timeline reads the years from `when` |
+| Change the About page, school or skills | `src/pages/about.astro` |
 
-A project needs its photos in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).
+A print needs its photos in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).
 Its 3D model is optional and goes in `public/models/<slug>.glb`. `npm test` tells you if a file is missing.
 
 ## Approve feedback
