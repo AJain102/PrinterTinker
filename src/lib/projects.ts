@@ -16,7 +16,7 @@ export interface Project {
   line: string;
   body: string[];
   specs: [label: string, value: string][];
-  /** Empty for team projects, which have no photos yet. */
+  /** Some team projects have none yet. */
   photos: Photo[];
   video?: { src: string; alt: string };
   /** Colour of the filament it was printed in. Absent when there is no 3D file. */
@@ -420,9 +420,10 @@ export const teamProjects: Project[] = [
     specs: [
       ['Team', 'HERC'],
       ['Role', 'CAD lead'],
+      ['Software', 'Onshape'],
       ['When', '2026 to now'],
     ],
-    photos: [],
+    photos: [{ src: 'herc-cad1', alt: 'CAD model of the two-seat rover, with four spoked wheels, a steering wheel and two dummy riders' }],
   },
   {
     slug: 'suas-aircraft',
@@ -431,14 +432,15 @@ export const teamProjects: Project[] = [
     line: 'I model parts for it, and I am its second pilot.',
     body: [
       'On SUAS@STEM I make CAD models and design updates for the team’s aircraft.',
-      'I am also a flight member and the secondary pilot.',
+      'I am also a flight member and the secondary pilot. The aircraft in the picture is the whole team’s design.',
     ],
     specs: [
       ['Team', 'SUAS@STEM'],
       ['Role', 'Flight member and secondary pilot'],
+      ['Software', 'Onshape'],
       ['When', '2026 to now'],
     ],
-    photos: [],
+    photos: [{ src: 'suas-cad1', alt: 'CAD model of the team’s aircraft, with a long wing, two pink wingtip pods and a V-shaped tail on a boom' }],
   },
   {
     slug: 'vex-iq-robot',

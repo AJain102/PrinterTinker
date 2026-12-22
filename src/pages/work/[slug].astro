@@ -22,7 +22,7 @@ const media = {
 const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-offset-4 hover:underline';
 ---
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
-  {p.photos.length ? (
+  {p.kind !== 'Team' ? (
     <article class="wrap py-8 lg:py-10">
       <a href={`${url()}#projects`} class={`${back} text-blue`}>All projects</a>
       <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14">
@@ -50,6 +50,9 @@ const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-of
         </div>
       </header>
       <div class="wrap grid gap-x-14 py-10 lg:grid-cols-12 lg:py-16" data-enter="2">
+        {p.photos.map((photo) => (
+          <div class="mb-10 lg:order-last lg:col-span-12 lg:mt-14 lg:mb-0"><Picture photo={photo} sizes="(min-width: 1216px) 60rem, 100vw" class="mx-auto h-auto! max-w-240" /></div>
+        ))}
         <div class="max-w-prose space-y-4 text-lg lg:col-span-7 lg:text-xl">{p.body.map((text) => <p>{text}</p>)}</div>
         <div class="lg:col-span-4 lg:col-start-9 lg:-mt-8"><Specs specs={p.specs} /></div>
       </div>
