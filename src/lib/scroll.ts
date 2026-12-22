@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { onPause } from './idle';
 import type { Stage } from './stage';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,11 +18,14 @@ function build(section: HTMLElement) {
   let progress = 0;
 
   const show = () => {
-    const step = progress < 0.3 ? 0 : progress < 0.74 ? 1 : 2;
+    const step = progress < 0.3 ? 0 : progress < 0.68 ? 1 : 2;
     steps.forEach((el, i) => (el.dataset.step = i === step ? 'now' : i < step ? 'done' : 'next'));
-    photo.toggleAttribute('data-on', step === 2);
+    photo.toggleAttribute('data-on', progress > 0.86);
     stage?.setDraw(part(progress / 0.26));
-    stage?.setProgress(part((progress - 0.3) / 0.4));
+    stage?.setProgress(part((progress - 0.3) / 0.36));
+    // It is printed on its side. Stand it up before the photo shows it in use.
+    const up = gsap.parseEase('power2.inOut')(part((progress - 0.7) / 0.12)) * (Math.PI / 2);
+    stage?.setTip(up);
     stage?.setTurn(-0.7 + progress * 1.5);
   };
   // The 3D code is only fetched when the section is getting close.
@@ -79,6 +83,24 @@ export function init() {
       }),
     );
 
+    // The machine on each card: its parts fly in and fit together while the card arrives, then it runs.
+    const seen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.classList.toggle('is-seen', isIntersecting)));
+    for (const art of all('[data-art]')) {
+      seen.observe(art);
+      gsap
+        .timeline({ scrollTrigger: { trigger: art.closest('[data-card]'), start: 'top 90%', end: 'top 25%', scrub: 0.5 } })
+        .from([...art.querySelectorAll<SVGGElement>('[data-from]')], {
+          x: (_, el) => Number(el.dataset.from.split(' ')[0]),
+          y: (_, el) => Number(el.dataset.from.split(' ')[1]),
+          rotation: (_, el) => Number(el.dataset.from.split(' ')[2]),
+          transformOrigin: '50% 50%',
+          ease: 'power3.out',
+          duration: 1,
+          stagger: 0.12,
+        });
+    }
+    const unpause = onPause((paused) => document.documentElement.toggleAttribute('data-paused', paused));
+
     // A line that grows down the list, and dots that fill as it reaches them.
     for (const line of all('[data-line]'))
       gsap.from(line, { scaleY: 0, ease: 'none', scrollTrigger: { trigger: line.parentElement, start: 'top 60%', end: 'bottom 60%', scrub: 0.3 } });
@@ -99,6 +121,8 @@ export function init() {
     const undo = all('[data-build]').map(build);
     return () => {
       print.disconnect();
+      seen.disconnect();
+      unpause();
       undo.forEach((run) => run());
     };
   });

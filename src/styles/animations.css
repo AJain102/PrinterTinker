@@ -100,6 +100,21 @@
     }
   }
 
+  /* The team machines. They run only while you can see them, and stop with the pause button at the top. */
+  [data-art] [class^='art-'] {
+    animation: 0s linear infinite paused;
+  }
+  .is-seen .art-wheel { animation-name: art-turn; animation-duration: 9s; }
+  .is-seen .art-prop { animation-name: art-prop; animation-duration: 450ms; }
+  .is-seen .art-float { animation: art-float 5s ease-in-out infinite alternate; }
+  .is-seen .art-arm { animation: art-arm 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .is-seen .art-drive { animation: art-drive 5s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .is-seen .art-roll { animation: art-roll 5s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .is-seen [class^='art-'] { animation-play-state: running; }
+  [data-paused] [data-art] [class^='art-'] { animation-play-state: paused; }
+  .art-float { transform-origin: 200px 140px; }
+  .art-flag { transform-origin: 322px 70px; }
+
   /* Timeline dots. */
   .dot {
     background: var(--color-paper);
@@ -110,6 +125,13 @@
     scale: 1.25;
   }
 
+  @keyframes art-turn { to { transform: rotate(360deg); } }
+  @keyframes art-prop { 50% { transform: scaleY(0.12); } }
+  @keyframes art-float { from { transform: translateY(8px) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
+  @keyframes art-arm { from { transform: rotate(14deg); } to { transform: rotate(-20deg); } }
+  /* It rolls 60 units, which turns a wheel of radius 42 by 82 degrees. */
+  @keyframes art-drive { from { transform: translateX(-20px); } to { transform: translateX(40px); } }
+  @keyframes art-roll { from { transform: rotate(0); } to { transform: rotate(82deg); } }
   @keyframes enter-fade {
     from { opacity: 0; }
   }
