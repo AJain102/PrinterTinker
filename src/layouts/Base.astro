@@ -24,11 +24,11 @@ const sections = [['projects', 'Projects'], ['experience', 'Experience'], ['abou
     <meta property="og:image" content={new URL(url(`media/${image}.webp`), Astro.site)} />
     <link rel="canonical" href={new URL(here, Astro.site)} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#2743e3" />
+    <meta name="theme-color" content="#ffffff" />
   </head>
   <body class="font-sans">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-paper">Skip to content</a>
-    <header class="site-header sticky top-0 z-30 bg-blue text-paper">
+    <header class="site-header sticky top-0 z-30 bg-paper">
       <div class="flex h-16 px-[clamp(1.25rem,4vw,2.5rem)] items-center justify-between gap-3">
         <a href={url()} class="font-display py-2 text-lg font-bold whitespace-nowrap sm:text-xl">{siteName}</a>
         <nav class="relative isolate -mr-2 flex text-sm font-semibold sm:mr-0 sm:text-base" aria-label="Main" data-marker>

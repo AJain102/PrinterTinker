@@ -32,7 +32,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
     (async () => {
       const [{ createStage }, { gsap }] = await Promise.all([import('../lib/stage'), import('gsap')]);
       if (gone) return;
-      const stage: Stage = await createStage(canvas.current!, { ...models[0], drag: true, blue: true });
+      const stage: Stage = await createStage(canvas.current!, { ...models[0], drag: true });
       if (gone) return stage.dispose();
 
       let run: gsap.core.Timeline | undefined;
@@ -166,7 +166,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
         <div className="flex shrink-0 items-center" role="group" aria-label="Choose a model">
           {models.map((m, i) => (
             <button key={m.src} aria-pressed={i === current} aria-label={m.name} title={m.name} onClick={() => play.current(i)} className="group grid size-8 place-items-center">
-              <span className="size-3 rounded-full bg-paper/40 transition-transform group-hover:scale-125 group-aria-pressed:bg-orange group-aria-pressed:scale-125" />
+              <span className="size-3 rounded-full bg-ink/30 transition-transform group-hover:scale-125 group-aria-pressed:bg-orange group-aria-pressed:scale-125" />
             </button>
           ))}
           <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPaused(!paused())} className="ml-1 grid size-8 place-items-center">
