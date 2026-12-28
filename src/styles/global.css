@@ -47,6 +47,9 @@
     display: flex;
     min-height: 100svh;
     flex-direction: column;
+  }
+  /* On the body this would move to the window, which can still be pushed sideways. */
+  main {
     overflow-x: clip;
   }
   h1,
