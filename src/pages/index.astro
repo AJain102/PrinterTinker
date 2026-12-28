@@ -42,6 +42,39 @@ const news = [
     <div class="hero-go"><Button href={url('models/')}>Open the 3D models</Button></div>
   </section>
 
+  <section aria-labelledby="team">
+    <div class="wrap section-top">
+      <h2 id="team" class="text-title">Team projects</h2>
+      <p class="text-lead"><a href={url('team/')} class="link">About both</a></p>
+    </div>
+    <TeamBand project={rover} as="h3" />
+    <TeamBand project={plane} as="h3" />
+  </section>
+
+  <section aria-labelledby="models">
+    <div class="wrap section-top">
+      <h2 id="models" class="text-title">3D models</h2>
+      <p class="text-lead"><a href={url('models/')} class="link">See all <span data-count={models.length} class="tabular-nums">{models.length}</span></a></p>
+    </div>
+    <p class="wrap max-w-none text-lead" data-in="rise">These are printed, and all drawn to the same scale. The temple is 79 cm tall and took six days to print.</p>
+    <Lineup />
+    <div class="wrap pb-14 lg:pb-20">
+      <p class="text-lead" data-in="rise">These come apart on screen. Open one to try it.</p>
+      <ul class="take-turns mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-in-group="rise">
+        {picks.map((c) => (
+          <li>
+            <a href={c.href} class="group block" data-cursor={c.name}>
+              <span class="block transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 group-hover:scale-104">
+                <img data-model={c.slug} src={c.image.src} width={c.image.w} height={c.image.h} alt={c.name} loading="lazy" class="aspect-square w-full object-contain p-[4%]" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="bg-fog">
   <section data-build aria-labelledby="build-title">
     <div class="build-inner wrap">
       <div class="relative z-10 lg:self-center">
@@ -63,47 +96,42 @@ const news = [
     </div>
   </section>
 
-  <section class="pt-14 lg:pt-20" aria-labelledby="prints">
-    <div class="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
-      <h2 id="prints" class="max-w-3xl text-title">Things I’ve printed, all at the same scale</h2>
-      <p class="max-w-sm text-lead">The temple is 79 cm tall. It took six days to print.</p>
+  </div>
+
+  <section aria-labelledby="more">
+    <div class="wrap section-top">
+      <h2 id="more" class="text-title">Experience</h2>
+      <p class="text-lead"><a href={url('experience/')} class="link">See all of it</a></p>
     </div>
-    <Lineup />
-  </section>
-
-  <TeamBand project={rover} />
-  <TeamBand project={plane} />
-
-  <section class="wrap py-14 lg:py-20" aria-labelledby="models">
-    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-      <h2 id="models" class="max-w-3xl text-title">{models.length} models to turn around and take apart</h2>
-      <p class="text-lead"><a href={url('models/')} class="link">See all of them</a></p>
-    </div>
-    <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:mt-12 lg:grid-cols-4">
-      {picks.map((c) => (
-        <li>
-          <a href={c.href} class="group block" data-cursor={c.name}>
-            <img data-model={c.slug} src={c.image.src} width={c.image.w} height={c.image.h} alt={c.name} loading="lazy" class="aspect-square w-full object-contain p-[4%] transition-transform duration-500 ease-out-expo group-hover:-translate-y-2" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="wrap grid items-center gap-x-16 gap-y-8 pb-16 lg:grid-cols-12 lg:pb-24" aria-labelledby="more">
-    <Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 40vw, 100vw" class="h-auto! lg:col-span-5" />
-    <div class="lg:col-span-7">
-      <h2 id="more" class="text-title">When I’m not drawing parts</h2>
-      <dl class="mt-8 space-y-6">
-        {news.map(([name, text]) => <div><dt class="text-head font-bold [font-stretch:116%]">{name}</dt><dd class="mt-1 max-w-xl text-lead">{text}</dd></div>)}
-      </dl>
-      <p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3"><Button href={url('experience/')} quiet>All of my experience</Button> <a href={url(resumeFile)} class="link py-2">Open my resume (PDF)</a></p>
+    <div class="wrap grid items-center gap-x-16 gap-y-8 pb-16 lg:grid-cols-12 lg:pb-24">
+      <div class="lg:col-span-5" data-in="print"><Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 40vw, 100vw" class="h-auto! rounded-lg" /></div>
+      <div class="lg:col-span-7">
+        <dl class="space-y-6" data-in-group="rise">
+          {news.map(([name, text]) => <div><dt class="text-head font-bold [font-stretch:116%]">{name}</dt><dd class="mt-1 max-w-xl text-lead">{text}</dd></div>)}
+        </dl>
+        <p class="mt-8"><Button href={url(resumeFile)}>Open my resume (PDF)</Button></p>
+      </div>
     </div>
   </section>
   <Contact />
 </Base>
 
 <style>
+  /* Every part of the page starts the same way: its name in the menu, and a link to the rest. */
+  .section-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 3rem;
+    padding-block: 4rem 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .section-top {
+      padding-block: 6rem 2rem;
+    }
+  }
+
   /* Phones: name, print, words. Wider: the print stands between the two names without touching them. */
   .hero {
     display: grid;
@@ -191,7 +219,7 @@ const news = [
   .build-inner {
     display: grid;
     gap: 1.25rem;
-    padding-block: 2rem 4rem;
+    padding-block: 3.5rem 4rem;
   }
   .build-steps {
     display: grid;
@@ -219,7 +247,7 @@ const news = [
     .build-inner {
       grid-template-columns: 5fr 7fr;
       gap: 3rem;
-      padding-bottom: 7rem;
+      padding-block: 5rem;
     }
     .build-steps {
       gap: 2rem;

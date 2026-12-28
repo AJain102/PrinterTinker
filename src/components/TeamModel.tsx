@@ -13,7 +13,7 @@ export default function TeamModel({ systems, name, ...view }: Props) {
   const [only, setOnly] = useState<string>();
   return (
     <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <Viewer {...view} name={name} only={only} names eager fill={1} shade={0.24} className="-mx-(--edge) h-[min(26rem,58svh)] lg:mr-0 lg:h-[min(44rem,calc(100svh-17.5rem))]" />
+      <Viewer {...view} name={name} only={only} names eager assemble fill={1} shade={0.24} className="-mx-(--edge) h-[min(26rem,58svh)] lg:mr-0 lg:h-[min(44rem,calc(100svh-17.5rem))]" />
       <div role="group" aria-label={`Systems of the ${name}`} className="divide-y divide-ink/30 border-y border-ink/30">
         {systems.map((system) => {
           const on = only === system.name;

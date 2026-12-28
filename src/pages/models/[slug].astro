@@ -46,12 +46,12 @@ const photos = await Promise.all(
 );
 const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos];
 ---
-<Base title={m.name} description={`${m.line} ${m.body[0]}`} image={r ? `render/${m.slug}.webp` : `media/${m.photos![0].src}.webp`}>
+<Base title={m.name} description={`${m.line} ${m.body[0]}`} image={r ? `render/${m.slug}.webp` : `media/${m.photos![0].src}.webp`} glb={r?.glb}>
   <article class="wrap pt-3 pb-16 lg:pt-6 lg:pb-24">
     <div class="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div class="max-lg:order-2">
         {r ? (
-          <Viewer client:load eager name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} {swatches} className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-11rem))]" />
+          <Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} {swatches} className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-11rem))]" />
         ) : (
           <Picture photo={m.photos![0]} sizes="(min-width: 1024px) 55vw, 100vw" class="h-auto!" eager />
         )}
@@ -71,7 +71,7 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
     {(r || photos.length > 0) && rows.map((row, i) => row.length > 0 && (
       <div class:list={['flex gap-3 max-sm:flex-wrap lg:gap-5', i ? 'mt-3 lg:mt-5' : 'mt-14 lg:mt-20']}>
         {row.map(({ photo, ratio }) => (
-          <div style={`flex:${ratio} 1 0%;max-width:${ratio * 38}rem`} class="max-sm:min-w-[45%]"><Picture {photo} sizes="(min-width: 1024px) 45vw, 50vw" class="h-auto!" /></div>
+          <div data-in="print" style={`flex:${ratio} 1 0%;max-width:${ratio * 38}rem`} class="max-sm:min-w-[45%]"><Picture {photo} sizes="(min-width: 1024px) 45vw, 50vw" class="h-auto!" /></div>
         ))}
       </div>
     ))}
@@ -84,7 +84,7 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
     )}
 
     <h2 class="mt-16 text-head lg:mt-24">More under “{m.kind}”</h2>
-    <ul class="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">
+    <ul class="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4" data-in-group="drop">
       {more.map(card).map((c) => (
         <li>
           <a href={c.href} class="group block">

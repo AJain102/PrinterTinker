@@ -19,6 +19,8 @@ export interface SceneProps {
   fill?: number;
   motions?: Motion[];
   apart: boolean;
+  /** Starts in pieces and comes together the first time it is shown. */
+  assemble?: boolean;
   moving: boolean;
   /** Turns slowly by itself. */
   turning: boolean;
@@ -35,7 +37,7 @@ export interface SceneProps {
   onPart?(name?: string): void;
 }
 
-function Model({ src, side, lean, fill = 0.86, motions, apart, moving, turning, still, only, color, nudge, onReady, onPart }: SceneProps) {
+function Model({ src, side, lean, fill = 0.86, motions, apart, assemble, moving, turning, still, only, color, nudge, onReady, onPart }: SceneProps) {
   const { scene } = useGLTF(src, false, true);
   const model = useMemo<Prepared>(() => prepare(scene, motions), [scene]);
   const materials = useMemo(() => {
@@ -56,7 +58,8 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, moving, turning, 
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const controls = useRef<Controls>(null);
   /** `open` is 0 when whole and 1 when apart. `speed` eases the turning in and out. */
-  const pose = useRef({ open: 0, speed: 0, run: 0, ran: 0 });
+  const pose = useRef({ open: assemble && !still ? 1 : 0, speed: 0, run: 0, ran: 0 });
+  const arriving = useRef(assemble && !still);
   const { size, invalidate } = useThree();
   const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
   const aspect = size.width / size.height;
@@ -112,7 +115,9 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, moving, turning, 
   }, [materials, main, only, color]);
 
   useGSAP(() => {
-    gsap.to(pose.current, { open: apart ? 1 : 0, duration: still ? 0 : 1.3, ease: 'expo.inOut', overwrite: 'auto', onUpdate: () => (place(), invalidate()) });
+    const delay = arriving.current ? 0.25 : 0;
+    arriving.current = false;
+    gsap.to(pose.current, { open: apart ? 1 : 0, duration: still ? 0 : 1.3, delay, ease: 'expo.inOut', overwrite: 'auto', onUpdate: () => (place(), invalidate()) });
   }, { dependencies: [apart, model] });
   useGSAP(() => {
     const { current } = pose;

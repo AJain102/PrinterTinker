@@ -1,10 +1,16 @@
 ---
 import Button from '../components/Button.astro';
 import Base from '../layouts/Base.astro';
+import { bySlug } from '../lib/models';
 import { resume } from '../lib/resume';
 import { resumeFile, url } from '../lib/site';
 import { teamBySlug } from '../lib/team';
-const seen: Record<string, string> = { 'HERC rover team': 'herc-rover', 'SUAS@STEM': 'suas-aircraft' };
+import renders from '../data/renders.json';
+
+const seen = (slug: string) => {
+  const project = teamBySlug(slug);
+  return { name: (project ?? bySlug(slug)).name, href: url(`${project ? 'team' : 'models'}/${slug}/`), wide: !(slug in renders) };
+};
 ---
 <Base title="Experience" description="Engineering teams, robotics, teaching, competitions and community work by Ansh Jain.">
   <div class="wrap pt-6 pb-20 lg:pt-10 lg:pb-28">
@@ -12,25 +18,54 @@ const seen: Record<string, string> = { 'HERC rover team': 'herc-rover', 'SUAS@ST
       <h1 class="text-title">Experience</h1>
       <Button href={url(resumeFile)}>Open my resume (PDF)</Button>
     </div>
-    {resume.map((group) => (
-      <section class="mt-14 grid gap-x-10 gap-y-5 lg:mt-20 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <h2 class="self-start text-head lg:sticky lg:top-[calc(var(--header)+1rem)]">{group.name}</h2>
-        <ul class="divide-y divide-ink/25 border-y border-ink/25">
-          {group.entries.map((e) => (
-            <li class="grid scroll-mt-28 gap-x-8 gap-y-1 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" id={e.id}>
-              <div>
-                <h3 class="text-xl font-bold [font-stretch:108%]">{e.name}</h3>
-                {e.role && <p>{e.role}</p>}
-                <p class="text-slate">{e.when}</p>
-              </div>
-              <div class="max-w-xl text-lg">
-                <p>{e.result && <strong>{e.result}</strong>} {e.text}</p>
-                {seen[e.name] && <p class="mt-2"><a href={url(`team/${seen[e.name]}/`)} class="link">See the {teamBySlug(seen[e.name]).name} in 3D</a></p>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <nav class="mt-7 flex flex-wrap gap-2" aria-label="Parts of this page" data-in-group="rise">
+      {resume.map((group) => <a href={`#${group.id}`} class="grid min-h-11 place-items-center rounded-lg bg-fog px-3.5 font-medium transition-colors duration-150 hover:bg-steel">{group.name}</a>)}
+    </nav>
+
+    <div class="mt-12 lg:mt-16" data-trail>
+      <span class="trail-track" aria-hidden="true"></span>
+      <span data-trail-bar aria-hidden="true"></span>
+      <span data-trail-dot aria-hidden="true"></span>
+      {resume.map((group) => (
+        <section class="grid scroll-mt-28 gap-x-0 pb-10 max-lg:pl-10 lg:grid-cols-[23rem_minmax(0,1fr)] lg:pb-20" id={group.id}>
+          <h2 class="self-start text-head max-lg:pt-2 lg:sticky lg:top-[calc(var(--header)+1rem)] lg:max-w-64 lg:pt-3">{group.name}</h2>
+          <ul>
+            {group.entries.map((e) => {
+              const model = e.see && seen(e.see);
+              return (
+                <li class="stop relative scroll-mt-28" id={e.id} data-stop>
+                  <span data-node aria-hidden="true"></span>
+                  <div class="stop-body grid items-center gap-x-10 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_17rem]">
+                    <div>
+                      <p class="font-semibold text-blue">{e.when}</p>
+                      <h3 class="mt-1 text-2xl font-bold [font-stretch:112%]">{e.name}</h3>
+                      {e.role && <p class="mt-0.5 text-lg">{e.role}</p>}
+                      <p class="mt-2 max-w-xl text-lg">{e.result && <strong class="result">{e.result}</strong>} {e.text}</p>
+                    </div>
+                    {model && (
+                      <a href={model.href} class="group block max-md:max-w-64" data-cursor="Open in 3D">
+                        <img src={url(`render/${e.see}-s.webp`)} alt={`${model.name} in 3D`} loading="lazy" class:list={['h-44 w-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-2', e.see === 'suas-aircraft' && 'hover-air']} />
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
 </Base>
+
+<style>
+  /* The dots sit on the line, which runs left of the entries. */
+  .stop [data-node] {
+    left: calc(-2.5rem + 0.125rem);
+  }
+  @media (min-width: 1024px) {
+    .stop [data-node] {
+      left: calc(-3.5rem - 0.4375rem);
+    }
+  }
+</style>

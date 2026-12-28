@@ -9,7 +9,7 @@ const { project: p, other } = Astro.props;
 const { name, side, lean, parts, motion, systems } = p;
 const poster = { src: url(`render/${p.slug}.webp`), w: 1600, h: 1200 };
 ---
-<Base title={p.name} description={`${p.line} ${p.body.join(' ')}`} image={`render/${p.slug}.webp`} field={p.field}>
+<Base title={p.name} description={`${p.line} ${p.body.join(' ')}`} image={`render/${p.slug}.webp`} field={p.field} glb={url(`3d/${p.slug}.glb`)}>
   <div class={`on-${p.field}`}>
     <div class="wrap pt-4 pb-14 lg:pb-20">
       <div class="grid items-end gap-x-10 gap-y-2 lg:mb-4 lg:grid-cols-[minmax(0,1fr)_21rem]">

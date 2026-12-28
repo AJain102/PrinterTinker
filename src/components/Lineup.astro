@@ -15,7 +15,7 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
 ---
 {/* Every print stands on one line at the same scale. --mm is one millimetre. Phones scroll it sideways. */}
 <div class="lineup" style={`--wide:${wide.toFixed(0)}`}>
-  <ul>
+  <ul data-in-group="drop">
     {things.map(({ slug, name, r, w, h }) => (
       <li style={`width:calc(var(--mm)*${w.toFixed(1)});height:calc(var(--mm)*${h.toFixed(1)})`}>
         <a href={url(`models/${slug}/`)} data-cursor={name} class="group block size-full">

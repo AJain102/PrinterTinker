@@ -1,0 +1,215 @@
+/* Entrances. Pairs with reveal.ts, which adds .in the first time something is seen. Without .anim on <html> everything just shows. */
+[data-in-group] > * {
+  --wait: calc(min(var(--i, 0), 11) * 60ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Headings come up from behind their own baseline. */
+  .anim main :is(h1, h2):not(astro-island *) {
+    clip-path: inset(-10% -5% 100% -5%);
+    translate: 0 0.55em;
+    transition: clip-path 800ms var(--ease-out-expo), translate 800ms var(--ease-out-expo);
+  }
+  .anim main :is(h1, h2).in {
+    clip-path: inset(-10% -5% -25% -5%);
+    translate: 0 0;
+  }
+  .anim [data-in='rise']:not(.in),
+  .anim [data-in-group='rise']:not(.in) > * {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+  .anim [data-in='left']:not(.in) {
+    opacity: 0;
+    translate: -30% 0;
+  }
+  .anim [data-in='right']:not(.in) {
+    opacity: 0;
+    translate: 34% -14%;
+    rotate: 7deg;
+  }
+  .anim [data-in='rise'],
+  .anim [data-in-group='rise'] > * {
+    transition: opacity 500ms var(--wait, 0ms), translate 800ms var(--wait, 0ms) var(--ease-out-expo);
+  }
+  .anim :is([data-in='left'], [data-in='right']) {
+    transition: opacity 400ms, translate 1500ms var(--ease-out-expo), rotate 1500ms var(--ease-out-expo);
+  }
+  /* Models drop onto the plate one after another. */
+  .anim [data-in-group='drop']:not(.in) > * {
+    opacity: 0;
+    translate: 0 -5rem;
+  }
+  .anim [data-in-group='drop'].in > * {
+    animation: drop 750ms var(--wait) backwards;
+  }
+  /* Pictures are printed from the bottom up. */
+  .anim [data-in='print'] {
+    mask-image: linear-gradient(#0000 calc(var(--y) + 60px), #000 0), repeating-linear-gradient(to top, #000 0 2px, #0000 2px 5px), linear-gradient(#0000 var(--y), #000 calc(var(--y) + 60px));
+    mask-composite: add, intersect;
+  }
+  .anim [data-in='print']:not(.in) {
+    --y: 100%;
+  }
+  .anim [data-in='print'].in {
+    animation: print 1100ms cubic-bezier(0.3, 0.1, 0.2, 1) backwards;
+  }
+}
+@keyframes drop {
+  0% {
+    opacity: 0;
+    translate: 0 -5rem;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  50% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1.05 0.94;
+    animation-timing-function: ease-out;
+  }
+  72% {
+    translate: 0 -0.6rem;
+    scale: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* Things that keep moving. The pause button and reduced motion stop them. */
+@media (prefers-reduced-motion: no-preference) {
+  .hover-air {
+    animation: air 7s ease-in-out infinite;
+  }
+  .hover-road {
+    animation: road 2.4s ease-in-out infinite;
+  }
+  .take-turns > * img {
+    animation: hop 9.6s calc(var(--i, 0) * 1.2s + 2s) infinite;
+    transform-origin: 50% 85%;
+  }
+  [data-paused] :is(.hover-air, .hover-road, .take-turns > * img) {
+    animation-play-state: paused;
+  }
+}
+@keyframes air {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  35% {
+    transform: translateY(-3.5%) rotate(-1.4deg);
+  }
+  70% {
+    transform: translateY(1.5%) rotate(1.1deg);
+  }
+}
+@keyframes road {
+  50% {
+    transform: translateY(-0.6%) rotate(0.35deg);
+  }
+}
+@keyframes hop {
+  0%,
+  9%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+  2.5% {
+    translate: 0 -7%;
+    rotate: -7deg;
+  }
+  5% {
+    translate: 0;
+    rotate: 5deg;
+  }
+  7% {
+    rotate: -2deg;
+  }
+}
+
+/* The line on the Experience page. */
+[data-trail] {
+  --x: 0.5625rem;
+  position: relative;
+}
+.trail-track,
+[data-trail-bar] {
+  position: absolute;
+  left: calc(var(--x) - 1.5px);
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-steel);
+}
+[data-trail-bar] {
+  background: var(--color-blue);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+[data-trail-dot] {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--x) - 0.625rem);
+  top: -0.625rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-blue);
+  box-shadow: 0 0 0 4px var(--color-white), 0 0 0 6px var(--color-blue);
+}
+[data-node] {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x) - 0.4375rem);
+  top: 1.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 3px solid var(--color-steel);
+  border-radius: 50%;
+  background: var(--color-white);
+  transition: background-color 250ms, border-color 250ms, scale 500ms var(--ease-out-expo);
+}
+.on > [data-node] {
+  scale: 1.25;
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+}
+/* The mark behind a result is drawn when the dot arrives. */
+.result {
+  background: linear-gradient(var(--color-mint) 0 0) 0 100% / 0% 100% no-repeat;
+  box-decoration-break: clone;
+  padding: 0.1em 0.3em;
+  margin-inline: -0.3em;
+  transition: background-size 700ms 200ms var(--ease-out-expo);
+}
+.on .result {
+  background-size: 100% 100%;
+}
+@media (min-width: 1024px) {
+  [data-trail] {
+    --x: 19.5rem;
+    --away: 1.5rem 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim [data-stop] > .stop-body {
+    opacity: 0.5;
+    translate: var(--away, 0 1rem);
+    transition: opacity 400ms, translate 700ms var(--ease-out-expo);
+  }
+  .anim [data-stop].on > .stop-body {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-trail-bar] {
+    transform: none;
+  }
+  [data-trail-dot] {
+    display: none;
+  }
+}

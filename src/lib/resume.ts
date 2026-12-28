@@ -6,27 +6,34 @@ export interface ResumeEntry {
   /** A placement or an award. Shown in bold, so only use it for those. */
   result?: string;
   text?: string;
+  /** A model on this site to show next to it: the slug of a team project or a 3D model. */
+  see?: string;
   /** Other pages link to it as experience/#id */
   id?: string;
 }
 
 export interface ResumeGroup {
+  /** Links on the page jump to it. */
+  id: string;
   name: string;
   entries: ResumeEntry[];
 }
 
 export const resume: ResumeGroup[] = [
   {
+    id: 'teams',
     name: 'Engineering teams',
     entries: [
       {
         name: 'HERC rover team',
+        see: 'herc-rover',
         role: 'CAD Lead',
         when: '2026 to now',
         text: 'I lead the design of nearly all the rover’s parts, and contribute to most of the team’s request for proposal.',
       },
       {
         name: 'SUAS@STEM',
+        see: 'suas-aircraft',
         role: 'Flight Member and Secondary Pilot',
         when: '2026 to now',
         text: 'I model parts and design updates for the team’s aircraft.',
@@ -39,6 +46,7 @@ export const resume: ResumeGroup[] = [
     ],
   },
   {
+    id: 'robotics',
     name: 'Robotics',
     entries: [
       {
@@ -59,6 +67,7 @@ export const resume: ResumeGroup[] = [
     ],
   },
   {
+    id: 'teaching',
     name: 'Teaching and mentoring',
     entries: [
       {
@@ -83,6 +92,7 @@ export const resume: ResumeGroup[] = [
     ],
   },
   {
+    id: 'competitions',
     name: 'Competitions and speaking',
     entries: [
       {
@@ -112,6 +122,7 @@ export const resume: ResumeGroup[] = [
     ],
   },
   {
+    id: 'community',
     name: 'Community',
     entries: [
       {
@@ -122,6 +133,7 @@ export const resume: ResumeGroup[] = [
       },
       {
         name: 'Jain Society of Seattle',
+        see: 'jss-temple',
         role: 'Volunteer',
         when: '2021 to now',
         text: 'I design 3D models for community projects, including the miniature temple, and help at cultural and service events. With Scouts and Toastmasters, that is more than 50 volunteer hours.',

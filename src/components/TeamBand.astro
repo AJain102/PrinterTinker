@@ -15,17 +15,20 @@ const { width, height } = await imageMetadata(readFileSync(`public/render/${p.sl
   <div class="wrap grid items-center gap-x-10 gap-y-2 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:py-10">
     <div>
       <Heading class="text-title underline-offset-[0.12em] decoration-[0.06em] group-hover:underline">{p.name}</Heading>
-      <p class="mt-4 max-w-sm text-lead">{p.line}</p>
+      <p class="mt-4 max-w-sm text-lead" data-in="rise">{p.line}</p>
     </div>
-    <img
-      src={url(`render/${p.slug}.webp`)}
-      srcset={`${url(`render/${p.slug}-s.webp`)} 640w, ${url(`render/${p.slug}.webp`)} ${width}w`}
-      sizes="(min-width: 1024px) 60vw, 100vw"
-      {width}
-      {height}
-      alt={`3D model of the ${p.name}`}
-      loading="lazy"
-      class="h-auto max-h-[34rem] w-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-2"
-    />
+    {/* The rover rolls in and the aircraft lands. */}
+    <div data-in={p.field === 'sky' ? 'right' : 'left'}>
+      <img
+        src={url(`render/${p.slug}.webp`)}
+        srcset={`${url(`render/${p.slug}-s.webp`)} 640w, ${url(`render/${p.slug}.webp`)} ${width}w`}
+        sizes="(min-width: 1024px) 60vw, 100vw"
+        {width}
+        {height}
+        alt={`3D model of the ${p.name}`}
+        loading="lazy"
+        class:list={['h-auto max-h-[34rem] w-full object-contain', p.field === 'sky' ? 'hover-air' : 'hover-road']}
+      />
+    </div>
   </div>
 </a>

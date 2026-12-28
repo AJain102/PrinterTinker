@@ -3,7 +3,8 @@ import { onPause, still as calm } from '../lib/idle';
 import type { SceneProps } from './Scene';
 import type { Motion } from './parts';
 
-const Scene = lazy(() => import('./Scene'));
+const load = () => import('./Scene');
+const Scene = lazy(load);
 
 export interface Poster {
   src: string;
@@ -28,6 +29,8 @@ interface Props {
   /** Shows the name of the part under the cursor or finger. */
   names?: boolean;
   eager?: boolean;
+  /** Arrives in pieces and puts itself together. */
+  assemble?: boolean;
   /** Sets the size and the color of the stage. */
   className?: string;
   /** Extra controls, in the same row as the buttons. */
@@ -35,7 +38,7 @@ interface Props {
 }
 
 /** A model that can be turned, taken apart, recolored and set in motion. Shows its picture until the 3D has loaded. */
-export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, shade, parts = 2, motion, swatches, only, names, eager, className = '', children }: Props) {
+export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, shade, parts = 2, motion, swatches, only, names, eager, assemble, className = '', children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const nudge = useRef<(sideways: number, up: number) => void>(undefined);
   const [near, setNear] = useState(false);
@@ -52,6 +55,7 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
 
   useEffect(() => () => (setReady(false), setApart(false), setMoving(false), setColor(undefined)), [src]);
   useEffect(() => onPause((value) => (setPaused(value), setStill(calm()))), []);
+  useEffect(() => void (eager && load()), []);
   useEffect(() => {
     try {
       if (!document.createElement('canvas').getContext('webgl2')) throw 0;
@@ -67,6 +71,7 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
 
   const props: SceneProps = {
     src, side, lean, fill, shade, only, color, still, nudge, apart,
+    assemble: assemble && parts > 1,
     motions: motion?.parts,
     moving: moving && seen,
     turning: turning && !paused && seen && !part,

@@ -25,6 +25,8 @@ const sorts = {
 } as const;
 type Sort = keyof typeof sorts;
 const PRINTED = 'Printed, with photos';
+/** How many of each kind the full list starts with: two rows on a wide screen. */
+const SHOWN = 8;
 
 /** Every model, with a stage beside the list that shows the one you point at in 3D. */
 export default function Library({ cards, kinds }: { cards: Card[]; kinds: readonly string[] }) {
@@ -61,11 +63,34 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
     return list.sort(sorts[sort][1]);
   }, [cards, kind, search, sort]);
 
+  // Without a search or a choice the page is a table of contents: a few of every kind, and a button for the rest.
+  const groups = kind || search || sort !== 'printed' ? [] : [PRINTED, ...kinds].map((name) => ({ name, all: cards.filter((c) => (name === PRINTED ? c.printed : c.kind === name && !c.printed)) })).filter(({ all }) => all.length);
+  const choose = (value: string) => (setKind(value), remember({ kind: value }));
+
   const point = (card: Card) => {
     clearTimeout(dwell.current);
     if (card.glb) dwell.current = window.setTimeout(() => setShown(card), 140);
   };
   const options: [value: string, label: string, count: number][] = [['', 'All', cards.length], [PRINTED, PRINTED, cards.filter((c) => c.printed).length], ...kinds.map((k) => [k, k, cards.filter((c) => c.kind === k).length] as [string, string, number])];
+
+  const list = 'mt-3 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4';
+  const tile = (card: Card, eager: boolean) => (
+    <a href={card.href} onPointerEnter={() => point(card)} onPointerLeave={() => clearTimeout(dwell.current)} onFocus={() => point(card)} className="group block">
+      <span className={`block aspect-square rounded-lg p-[9%] transition-colors duration-150 ${wide && shown === card ? 'bg-steel' : 'bg-fog'}`}>
+        <img
+          data-model={card.slug}
+          src={card.image.small}
+          width={card.image.w}
+          height={card.image.h}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          className="size-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-1.5 group-hover:scale-106 group-hover:-rotate-3"
+        />
+      </span>
+      <span className="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{card.name}</span>
+      {card.size && <span className="mt-0.5 block text-[0.9375rem] text-slate">{card.size}</span>}
+    </a>
+  );
 
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
@@ -104,7 +129,7 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
           </div>
           <div role="group" aria-label="Kind of model" className="mt-5 flex gap-2 max-lg:-mx-(--edge) max-lg:overflow-x-auto max-lg:px-(--edge) max-lg:pb-2 lg:flex-wrap">
             {options.map(([value, label, count]) => (
-              <button key={value} type="button" aria-pressed={kind === value} onClick={() => (setKind(value), remember({ kind: value }))} className="min-h-11 shrink-0 rounded-lg bg-fog px-3.5 font-medium transition-colors duration-150 hover:bg-steel aria-pressed:bg-ink aria-pressed:text-white">
+              <button key={value} type="button" aria-pressed={kind === value} onClick={() => choose(value)} className="min-h-11 shrink-0 rounded-lg bg-fog px-3.5 font-medium transition-colors duration-150 hover:bg-steel aria-pressed:bg-ink aria-pressed:text-white">
                 {label} <span className="tabular-nums opacity-75">{count}</span>
               </button>
             ))}
@@ -115,29 +140,28 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
               Nothing matches “{text}”. <button type="button" className="link" onClick={() => (setText(''), setKind(''), history.replaceState(history.state, '', location.pathname))}>Show all {cards.length} models</button>
             </p>
           )}
-          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {found.map((card, i) => (
-                <motion.li key={card.slug} layout="position" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
-                  <a href={card.href} onPointerEnter={() => point(card)} onPointerLeave={() => clearTimeout(dwell.current)} onFocus={() => point(card)} className="group block">
-                    <span className={`block aspect-square rounded-lg p-[9%] transition-colors duration-150 ${wide && shown === card ? 'bg-steel' : 'bg-fog'}`}>
-                      <img
-                        data-model={card.slug}
-                        src={card.image.small}
-                        width={card.image.w}
-                        height={card.image.h}
-                        alt=""
-                        loading={i < 8 ? 'eager' : 'lazy'}
-                        className="size-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-1.5"
-                      />
-                    </span>
-                    <span className="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{card.name}</span>
-                    {card.size && <span className="mt-0.5 block text-[0.9375rem] text-slate">{card.size}</span>}
-                  </a>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
+          {groups.map(({ name, all }, g) => (
+            <section key={name} aria-label={name} className="mt-8 border-t border-steel pt-6 first-of-type:mt-4 first-of-type:border-0 first-of-type:pt-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                <h2 className="text-head">{name}</h2>
+                {all.length > SHOWN && name !== PRINTED && <button type="button" className="link min-h-11" onClick={() => choose(name)}>Show all {cards.filter((c) => c.kind === name).length}</button>}
+              </div>
+              <motion.ul className={list} initial="out" whileInView="in" viewport={{ once: true, amount: 0.15 }} transition={{ staggerChildren: 0.045 }}>
+                {all.slice(0, name === PRINTED ? undefined : SHOWN).map((card, i) => (
+                  <motion.li key={card.slug} variants={{ out: { y: 28 }, in: { y: 0 } }}>{tile(card, !g && i < 8)}</motion.li>
+                ))}
+              </motion.ul>
+            </section>
+          ))}
+          {!groups.length && (
+            <ul className={list}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                {found.map((card, i) => (
+                  <motion.li key={card.slug} layout="position" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>{tile(card, i < 8)}</motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
         </div>
       </div>
     </MotionConfig>
