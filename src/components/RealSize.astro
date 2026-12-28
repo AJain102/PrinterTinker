@@ -21,7 +21,7 @@ const mm = `calc(100cqw * ${Math.min(0.8 / wide, 0.52 / tall).toFixed(6)})`;
 <figure class:list={['@container flex aspect-4/3 flex-col overflow-hidden rounded-lg bg-fog', className, list]} style={`--mm:${mm}`}>
   <div class="flex flex-1 items-end justify-center" style={`gap:calc(var(--mm) * ${gap})`}>
     <div class="relative" style={`width:calc(var(--mm) * ${w});height:calc(var(--mm) * ${h})`}>
-      <img src={r.src} width={r.w} height={r.h} alt="" loading="lazy" class="absolute max-w-none" style={`width:calc(var(--mm) * ${r.w / r.k});height:auto;left:calc(var(--mm) * ${-x0 / r.k});top:calc(var(--mm) * ${-y0 / r.k})`} />
+      <img src={r.src} srcset={r.set} sizes={`${Math.round((r.w / r.k) * Math.min(0.8 / wide, 0.52 / tall) * 50)}vw`} width={r.w} height={r.h} alt="" loading="lazy" class="absolute max-w-none" style={`width:calc(var(--mm) * ${r.w / r.k});height:auto;left:calc(var(--mm) * ${-x0 / r.k});top:calc(var(--mm) * ${-y0 / r.k})`} />
     </div>
     <div class:list={['border-2 border-ink', small && 'rounded-full']} style={`width:calc(var(--mm) * ${thing.w});height:calc(var(--mm) * ${thing.h})${small ? '' : ';border-radius:calc(var(--mm) * 11)'}`}></div>
   </div>

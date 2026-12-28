@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { plays } from '../lib/plays';
 import Viewer from '../viewer/Viewer';
 
 export interface Card {
@@ -12,10 +13,11 @@ export interface Card {
   size?: string;
   /** The longest side in millimetres, for sorting. */
   span: number;
-  image: { src: string; small: string; w: number; h: number };
+  image: { src: string; small: string; set?: string; w: number; h: number };
   glb?: string;
   lean?: number;
   parts?: number;
+  moves?: boolean;
 }
 const sorts = {
   printed: ['Printed first', () => 0],
@@ -76,15 +78,18 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
   const list = 'mt-3 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4';
   const tile = (card: Card, eager: boolean) => (
     <a href={card.href} onPointerEnter={() => point(card)} onPointerLeave={() => clearTimeout(dwell.current)} onFocus={() => point(card)} className="group block">
-      <span className={`block aspect-square rounded-lg p-[9%] transition-colors duration-150 ${wide && shown === card ? 'bg-steel' : 'bg-fog'}`}>
+      <span data-tilt className={`block aspect-square rounded-lg p-[9%] transition-colors duration-150 ${wide && shown === card ? 'bg-steel' : 'bg-fog'}`}>
         <img
+          data-lift
           data-model={card.slug}
           src={card.image.small}
+          srcSet={card.image.set}
+          sizes="(min-width: 1280px) 14vw, (min-width: 1024px) 18vw, (min-width: 640px) 28vw, 42vw"
           width={card.image.w}
           height={card.image.h}
           alt=""
           loading={eager ? 'eager' : 'lazy'}
-          className="size-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-1.5 group-hover:scale-106 group-hover:-rotate-3"
+          className="size-full object-contain"
         />
       </span>
       <span className="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{card.name}</span>
@@ -105,6 +110,7 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
                 poster={shown.image}
                 lean={shown.lean}
                 parts={shown.parts}
+                motion={shown.moves ? plays : undefined}
                 className="h-[min(30rem,calc(100svh-22rem))] rounded-lg bg-fog"
               >
                 <a href={shown.href} className="link ml-auto py-2.5">Open {shown.name}</a>

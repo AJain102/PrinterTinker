@@ -81,6 +81,17 @@
   transition: none;
 }
 
+/* Cards that turn toward the cursor */
+[data-tilt] {
+  transform-style: preserve-3d;
+}
+[data-lift] {
+  transition: transform 450ms var(--ease-out-expo);
+}
+[data-tilted] [data-lift] {
+  transform: translateZ(4.5rem);
+}
+
 /* Cursor tag */
 .pt-tag {
   position: fixed;

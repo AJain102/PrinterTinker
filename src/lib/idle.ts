@@ -31,3 +31,13 @@ export function setPaused(value: boolean) {
   } catch {}
   document.dispatchEvent(new Event('motionpause'));
 }
+
+/** Builds a scene when its element comes near. Without WebGL the page keeps what it already shows. */
+export function whenNear(el: Element, build: () => Promise<unknown>) {
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    build().catch(console.error);
+  }, { rootMargin: '40% 0px' });
+  near.observe(el);
+}

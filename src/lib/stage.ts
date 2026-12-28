@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { unpack } from '../viewer/parts';
 
 const ACCENT = '#e8684a';
@@ -31,12 +31,13 @@ async function load(src: string, up: 'y' | 'z') {
     if (!(node instanceof THREE.Mesh)) return;
     parts.push(unpack(node));
   });
-  const merged = mergeGeometries(parts);
+  // The print slices the model triangle by triangle, so every triangle keeps its own three corners.
+  const merged = mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)));
   if (up === 'z') merged.rotateX(-Math.PI / 2);
   merged.computeBoundingBox();
   const { min, max } = merged.boundingBox!;
   merged.translate(-(min.x + max.x) / 2, -min.y, -(min.z + max.z) / 2);
-  return { geometry: toCreasedNormals(merged, 0.6), size: max.clone().sub(min) };
+  return { geometry: merged, size: max.clone().sub(min) };
 }
 
 type Loaded = Awaited<ReturnType<typeof load>>;

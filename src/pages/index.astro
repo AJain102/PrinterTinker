@@ -23,7 +23,8 @@ const steps = [
   ['Printing', 'Forty-five minutes in gray PLA.'],
   ['In use', 'It charges a phone and an Apple Watch in one spot. Then I drew V2, because the angle was fixed.'],
 ];
-const picks = ['planetary-gear-spinner', 'flexi-octopus', 'wobble-eye-monster', 'chess-queen-passthrough', 'iris-shutter-fidget', 'two-way-bolt', 'space-rocket-passthrough', 'flexi-axolotl'].flatMap((slug) => cards.find((c) => c.slug === slug) ?? []);
+// The home page throws these around, so each needs a light file in public/3d/pile.
+const picks = ['planetary-gear-spinner', 'flexi-octopus', 'wobble-eye-monster', 'chess-queen-passthrough', 'iris-shutter-fidget', 'two-way-bolt', 'space-rocket-passthrough', 'peekaboo-turtle', 'triple-gear-spinner', 'mini-racer', 'heart-passthrough', 'infinity-cube', 'snowflake-spinner', 'hex-bubble-popper', 'twist-ball-passthrough'].flatMap((slug) => cards.find((c) => c.slug === slug) ?? []);
 const news = [
   ['Code Ninjas', 'I taught about 50 students in one year: robotics, 3D printing, CAD, JavaScript and Unity.'],
   ['Science Olympiad', 'Top 15 in Washington State in two events, Machines and Circuit Lab.'],
@@ -33,7 +34,7 @@ const news = [
 ---
 <Base field="fog" description="Ansh Jain is a freshman at Tesla STEM High School who leads the CAD for a two-seat rover, designs and prints his own models, and teaches robotics and coding.">
   <section class="hero bg-fog">
-    <h1 class="hero-name"><span>Ansh</span> <span>Jain</span></h1>
+    <h1 class="hero-name" data-letters={url('3d/letters.glb')}><span>Ansh</span> <span>Jain</span></h1>
     <div class="hero-show"><PrintShow client:load models={shows} /></div>
     <div class="hero-words">
       <p class="text-head font-bold text-balance [font-stretch:112%]">I draw things in CAD, then print them.</p>
@@ -58,15 +59,21 @@ const news = [
     </div>
     <p class="wrap max-w-none text-lead" data-in="rise">These are printed, and all drawn to the same scale. The temple is 79 cm tall and took six days to print.</p>
     <Lineup />
-    <div class="wrap pb-14 lg:pb-20">
-      <p class="text-lead" data-in="rise">These come apart on screen. Open one to try it.</p>
-      <ul class="take-turns mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-in-group="rise">
+    <div class="pile bg-fog" data-pile>
+      <div class="wrap pile-top">
+        <h3 class="text-head"><span class="pile-live">Grab one and throw it</span><span class="pile-flat">Open one and take it apart</span></h3>
+        <button type="button" class="button button-quiet fill button-small pile-live" data-magnetic data-toss><span data-magnetic-label>Toss them all</span></button>
+      </div>
+      <div class="pile-stage pile-live">
+        <canvas aria-hidden="true"></canvas>
+        <p class="wrap pile-label text-head font-bold" data-label aria-hidden="true"></p>
+      </div>
+      <ul class="wrap pile-names">
         {picks.map((c) => (
           <li>
-            <a href={c.href} class="group block" data-cursor={c.name}>
-              <span class="block transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 group-hover:scale-104">
-                <img data-model={c.slug} src={c.image.src} width={c.image.w} height={c.image.h} alt={c.name} loading="lazy" class="aspect-square w-full object-contain p-[4%]" />
-              </span>
+            <a href={c.href} data-toy={c.slug} class="link">
+              <img src={c.image.src} srcset={c.image.set} sizes="(min-width: 1024px) 22vw, 45vw" width={c.image.w} height={c.image.h} alt="" loading="lazy" />
+              {c.name}
             </a>
           </li>
         ))}
@@ -74,7 +81,7 @@ const news = [
     </div>
   </section>
 
-  <div class="bg-fog">
+  <div>
   <section data-build aria-labelledby="build-title">
     <div class="build-inner wrap">
       <div class="relative z-10 lg:self-center">
@@ -104,7 +111,7 @@ const news = [
       <p class="text-lead"><a href={url('experience/')} class="link">See all of it</a></p>
     </div>
     <div class="wrap grid items-center gap-x-16 gap-y-8 pb-16 lg:grid-cols-12 lg:pb-24">
-      <div class="lg:col-span-5" data-in="print"><Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 40vw, 100vw" class="h-auto! rounded-lg" /></div>
+      <div class="lg:col-span-5" data-in="print"><div data-tilt="7"><Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 40vw, 100vw" class="h-auto! rounded-lg" /></div></div>
       <div class="lg:col-span-7">
         <dl class="space-y-6" data-in-group="rise">
           {news.map(([name, text]) => <div><dt class="text-head font-bold [font-stretch:116%]">{name}</dt><dd class="mt-1 max-w-xl text-lead">{text}</dd></div>)}
@@ -115,6 +122,24 @@ const news = [
   </section>
   <Contact />
 </Base>
+
+<script>
+  import { still, whenNear } from '../lib/idle';
+  // Solid letters, and models to throw around. Visitors who ask for less motion keep the plain name and the pictures.
+  if (!still()) {
+    whenNear(document.querySelector('.hero-name')!, async () => (await import('../lib/letters')).createLetters(document.querySelector<HTMLElement>('.hero-name')!));
+    const pile = document.querySelector<HTMLElement>('[data-pile]')!;
+    const toys = [...pile.querySelectorAll<HTMLAnchorElement>('[data-toy]')].map((a) => ({ slug: a.dataset.toy!, name: a.textContent!.trim(), href: a.href, src: `${import.meta.env.BASE_URL}3d/pile/${a.dataset.toy}.glb` }));
+    whenNear(pile, async () => {
+      try {
+        await (await import('../lib/pile')).createPile(pile, toys);
+      } catch (error) {
+        pile.classList.add('is-flat'); // no WebGL: the pictures come back
+        throw error;
+      }
+    });
+  }
+</script>
 
 <style>
   /* Every part of the page starts the same way: its name in the menu, and a link to the rest. */
@@ -148,6 +173,17 @@ const news = [
     line-height: 0.9;
     letter-spacing: -0.045em;
     white-space: nowrap;
+  }
+  /* The 3D letters cover the plain ones, with room around them to turn. */
+  .hero-name :global(canvas) {
+    position: absolute;
+    inset: -0.35em -0.3em;
+    width: calc(100% + 0.6em);
+    height: calc(100% + 0.7em);
+    max-width: none;
+  }
+  .hero-name:global(.is-solid) {
+    color: transparent;
   }
   .hero-show {
     position: relative;
@@ -214,6 +250,60 @@ const news = [
       grid-area: 1 / 2 / -1 / 3;
       min-height: 0;
     }
+  }
+
+  .pile {
+    margin-top: 1rem;
+    padding-block: 2.5rem 2.5rem;
+  }
+  .pile-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+  }
+  .pile-stage {
+    position: relative;
+    height: clamp(24rem, 66svh, 40rem);
+  }
+  .pile-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .pile-label {
+    position: absolute;
+    inset: 1rem 0 auto;
+    pointer-events: none;
+  }
+  .pile-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .pile-names a {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+  :global(.anim) .pile:not(:global(.is-flat)) img {
+    display: none;
+  }
+  :global(.anim) .pile:not(:global(.is-flat)) .pile-flat,
+  :global(html:not(.anim)) .pile-live,
+  .pile:global(.is-flat) .pile-live {
+    display: none;
+  }
+  :global(html:not(.anim)) .pile-names,
+  .pile:global(.is-flat) .pile-names {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    margin-top: 1.5rem;
+  }
+  .pile-names img {
+    aspect-ratio: 1;
+    object-fit: contain;
   }
 
   .build-inner {

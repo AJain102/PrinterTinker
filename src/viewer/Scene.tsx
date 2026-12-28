@@ -5,9 +5,19 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
-import { distance, prepare, type Motion, type Prepared } from './parts';
+import { distance, prepare, sample, type Motion, type Prepared } from './parts';
 
 const FOV = 22.6;
+const LAMP = [[-0.16, 0.05, 0.1], [0.1, -0.05, 0.2], [0.18, 0.05, -0.1], [-0.06, -0.05, -0.2]] as const;
+/** The floor normally goes fully dark wherever any lamp is blocked. This counts how many are, so the shadow gets a soft edge. */
+const average = (shader: THREE.WebGLProgramParametersWithUniforms) => {
+  const mask = THREE.ShaderChunk.shadowmask_pars_fragment
+    .replace('float shadow = 1.0;', 'float shadow = 0.0;')
+    .replaceAll('shadow *= receiveShadow', 'shadow += receiveShadow')
+    .replace('return shadow;', `return shadow / ${LAMP.length}.0;`);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmask_pars_fragment>', mask);
+};
+const [turn, shift] = [new THREE.Quaternion(), new THREE.Vector3()];
 const flat = (degrees: number) => (degrees * Math.PI) / 180;
 
 export interface SceneProps {
@@ -44,7 +54,7 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, assemble, moving,
     const made = new Map<string, THREE.MeshStandardMaterial>();
     for (const { color, group } of model.parts) {
       const key = `${group}|${color}`;
-      if (!made.has(key)) made.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
+      if (!made.has(key)) made.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.46 }));
     }
     return made;
   }, [model]);
@@ -58,22 +68,40 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, assemble, moving,
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const controls = useRef<Controls>(null);
   /** `open` is 0 when whole and 1 when apart. `speed` eases the turning in and out. */
-  const pose = useRef({ open: assemble && !still ? 1 : 0, speed: 0, run: 0, ran: 0 });
+  const pose = useRef({ open: assemble && !still ? 1 : 0, speed: 0, run: 0, ran: 0, round: 0 });
   const arriving = useRef(assemble && !still);
   const { size, invalidate } = useThree();
   const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
   const aspect = size.width / size.height;
 
   const place = () => {
-    const { open } = pose.current;
-    model.parts.forEach(({ home, away }, i) => meshes.current[i]?.position.copy(home).addScaledVector(away, open));
+    const { open, run, round } = pose.current;
+    const { track, floor } = model;
+    const at = track && round * (track.frames - 1);
+    const middle = track && track.middles[Math.floor(at!)].clone().lerp(track.middles[Math.ceil(at!)], at! % 1);
+    model.parts.forEach(({ home, away }, i) => {
+      const mesh = meshes.current[i];
+      if (!mesh) return;
+      mesh.position.copy(home).addScaledVector(away, open);
+      if (!track) return;
+      sample(track, i, round, turn, shift);
+      // The part turns around its own middle, so its middle goes where the pose puts it.
+      const to = home.clone().sub(floor).applyQuaternion(turn).add(shift).add(floor).sub(middle!);
+      to.y += track.lift;
+      mesh.position.lerp(to, run * (1 - open));
+      mesh.quaternion.identity().slerp(turn, run * (1 - open));
+    });
     const target = controls.current?.target;
     if (!target) return;
     const from = camera.position.clone().sub(target).normalize();
     const angle = Math.asin(Math.min(1, Math.max(0, from.y)));
-    const [a, b] = [model.whole, model.apart].map((reach) => distance(reach, angle, FOV, aspect, fill));
-    target.set(0, THREE.MathUtils.lerp((model.whole[1] + model.whole[2]) / 2, (model.apart[1] + model.apart[2]) / 2, open), 0);
-    const far = THREE.MathUtils.lerp(a, b, open);
+    // Coming apart and moving both need more room than standing still.
+    let [far, height] = [0, 0];
+    for (const [reach, share] of [[model.whole, (1 - open) * (track ? 1 - run : 1)], [model.apart, open], [track?.sweep ?? model.whole, (1 - open) * (track ? run : 0)]] as const) {
+      far += distance(reach, angle, FOV, aspect, fill) * share;
+      height += ((reach[1] + reach[2]) / 2) * share;
+    }
+    target.set(0, height, 0);
     camera.position.copy(target).addScaledVector(from, far);
     // Close limits keep the depth exact, or thin parts on the rover flicker.
     camera.near = far * 0.1;
@@ -122,9 +150,16 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, assemble, moving,
   useGSAP(() => {
     const { current } = pose;
     gsap.to(current, { speed: turning && !still ? 1 : 0, duration: 0.8, overwrite: 'auto' });
-    gsap.to(current, { run: moving ? 1 : 0, duration: still ? 0 : 1, overwrite: 'auto' });
     invalidate();
-  }, { dependencies: [turning, moving, still] });
+  }, { dependencies: [turning, still] });
+  useGSAP(() => {
+    const { current } = pose;
+    const onUpdate = () => (place(), invalidate());
+    // Stopping first finishes the round the short way, or parts would slip through each other.
+    const back = moving || !model.track ? 0 : current.round < 0.5 ? current.round : 1 - current.round;
+    if (back) gsap.to(current, { round: current.round < 0.5 ? 0 : 1, duration: still ? 0 : 0.3 + back * 2, ease: 'power2.inOut', overwrite: 'auto', onUpdate });
+    gsap.to(current, { run: moving ? 1 : 0, duration: still ? 0 : 1, delay: back && !still ? 0.3 + back * 2 : 0, overwrite: 'auto', onUpdate });
+  }, { dependencies: [moving, still, model] });
 
   useFrame((_, seconds) => {
     const { current } = pose;
@@ -137,6 +172,10 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, assemble, moving,
         const turn = motion.swing ? Math.sin(current.ran * 2.4) * motion.by * current.run : current.ran * motion.by * Math.PI * 2;
         meshes.current[i]!.quaternion.setFromAxisAngle(motion.spin, turn);
       });
+    if (model.track && moving) {
+      current.round = (current.round + (current.run * step) / model.track.seconds) % 1;
+      place();
+    }
     if (current.speed > 0.001 || current.run > 0.001 || turning || moving) invalidate();
   });
 
@@ -144,24 +183,27 @@ function Model({ src, side, lean, fill = 0.86, motions, apart, assemble, moving,
     const hit = e.intersections.find(({ object }) => !only || object.userData.group === only);
     if (e.object === hit?.object) (e.stopPropagation(), onPart(hit.object.name));
   });
-  const span = Math.max(model.apart[0], model.apart[2]) * 1.2;
+  const span = Math.max(model.apart[0], model.apart[2], model.track?.sweep[0] ?? 0, model.track?.sweep[2] ?? 0) * 1.2;
   return (
     <>
-      <directionalLight
-        key={src}
-        castShadow
-        intensity={2.1}
-        position={[-span * 0.55, span * 1.6, span * 0.75]}
-        shadow-mapSize={[2048, 2048]}
-        shadow-radius={6}
-        shadow-normalBias={span * 0.008}
-        shadow-camera-left={-span}
-        shadow-camera-right={span}
-        shadow-camera-top={span}
-        shadow-camera-bottom={-span}
-        shadow-camera-near={span * 0.1}
-        shadow-camera-far={span * 5}
-      />
+      {/* One soft lamp, made of four small ones side by side. Where their shadows overlap less, the edge fades out. */}
+      {LAMP.map(([x, y, z]) => (
+        <directionalLight
+          key={`${src} ${x}`}
+          castShadow
+          intensity={2.1 / LAMP.length}
+          position={[span * (x - 0.55), span * (y + 1.7), span * (z + 0.75)]}
+          shadow-mapSize={[1024, 1024]}
+          shadow-radius={9}
+          shadow-normalBias={span * 0.006}
+          shadow-camera-left={-span}
+          shadow-camera-right={span}
+          shadow-camera-top={span}
+          shadow-camera-bottom={-span}
+          shadow-camera-near={span * 0.1}
+          shadow-camera-far={span * 5}
+        />
+      ))}
       <group ref={turntable}>
         {model.parts.map((part, i) => (
           <mesh
@@ -197,7 +239,7 @@ export default function Scene({ shade = 0.2, ...props }: SceneProps) {
       style={{ touchAction: 'pan-y pinch-zoom' }}
       onCreated={({ gl }) => (gl.domElement.style.touchAction = 'pan-y pinch-zoom')}
     >
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={256} frames={1}>
         <color attach="background" args={['#8f989f']} />
         <Lightformer intensity={3.2} position={[-4, 5, 4]} scale={[7, 7, 1]} />
         <Lightformer intensity={1.6} position={[6, 2, 2]} scale={[4, 8, 1]} />
@@ -206,7 +248,7 @@ export default function Scene({ shade = 0.2, ...props }: SceneProps) {
       <Suspense><Model key={props.src} {...props} /></Suspense>
       <mesh rotation-x={-Math.PI / 2} receiveShadow scale={100000}>
         <planeGeometry />
-        <shadowMaterial opacity={shade} />
+        <shadowMaterial opacity={shade} onBeforeCompile={average} />
       </mesh>
     </Canvas>
   );

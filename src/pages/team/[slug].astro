@@ -7,7 +7,7 @@ import { team } from '../../lib/team';
 export const getStaticPaths = () => team.map((project, i) => ({ params: { slug: project.slug }, props: { project, other: team[(i + 1) % team.length] } }));
 const { project: p, other } = Astro.props;
 const { name, side, lean, parts, motion, systems } = p;
-const poster = { src: url(`render/${p.slug}.webp`), w: 1600, h: 1200 };
+const poster = { src: url(`render/${p.slug}-poster.webp`), w: 1600, h: 1200 };
 ---
 <Base title={p.name} description={`${p.line} ${p.body.join(' ')}`} image={`render/${p.slug}.webp`} field={p.field} glb={url(`3d/${p.slug}.glb`)}>
   <div class={`on-${p.field}`}>

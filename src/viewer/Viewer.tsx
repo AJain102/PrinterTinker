@@ -8,6 +8,7 @@ const Scene = lazy(load);
 
 export interface Poster {
   src: string;
+  set?: string;
   w: number;
   h: number;
 }
@@ -21,8 +22,8 @@ interface Props {
   shade?: number;
   /** How many parts it is made of. One part cannot be taken apart. */
   parts?: number;
-  /** Names the motion button, for example "Drive it" and "Stop driving". */
-  motion?: { start: string; stop: string; parts: Motion[] };
+  /** Names the motion button, for example "Drive it" and "Stop driving". Without `parts`, the file says how they move. `auto` starts by itself. */
+  motion?: { start: string; stop: string; parts?: Motion[]; auto?: boolean };
   /** Colors to try it in. */
   swatches?: { name: string; color: string }[];
   only?: string;
@@ -48,12 +49,14 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
   const [paused, setPaused] = useState(true);
   const [still, setStill] = useState(true);
   const [apart, setApart] = useState(false);
-  const [moving, setMoving] = useState(false);
+  const [moving, setMoving] = useState(!!motion?.auto);
+  /** The visitor used the motion button, so it no longer follows the page. */
+  const [asked, setAsked] = useState(false);
   const [turning, setTurning] = useState(true);
   const [color, setColor] = useState<string>();
   const [part, setPart] = useState<string>();
 
-  useEffect(() => () => (setReady(false), setApart(false), setMoving(false), setColor(undefined)), [src]);
+  useEffect(() => () => (setReady(false), setApart(false), setMoving(!!motion?.auto), setAsked(false), setColor(undefined)), [src]);
   useEffect(() => onPause((value) => (setPaused(value), setStill(calm()))), []);
   useEffect(() => void (eager && load()), []);
   useEffect(() => {
@@ -69,11 +72,12 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
     return () => (close.disconnect(), visible.disconnect());
   }, []);
 
+  const runs = moving && (asked || !paused);
   const props: SceneProps = {
     src, side, lean, fill, shade, only, color, still, nudge, apart,
     assemble: assemble && parts > 1,
     motions: motion?.parts,
-    moving: moving && seen,
+    moving: runs && seen && !apart,
     turning: turning && !paused && seen && !part,
     onReady: () => setReady(true),
     onPart: names ? setPart : undefined,
@@ -100,6 +104,8 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
         {poster && (
           <img
             src={poster.src}
+            srcSet={poster.set}
+            sizes="(min-width: 1024px) 45vw, 90vw"
             width={poster.w}
             height={poster.h}
             alt={ready ? '' : name}
@@ -122,8 +128,8 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
             </button>
           )}
           {motion && (
-            <button type="button" className="button button-quiet fill button-small" data-magnetic onClick={() => (setMoving(!moving), !moving && setApart(false))}>
-              <span data-magnetic-label>{moving ? motion.stop : motion.start}</span>
+            <button type="button" className="button button-quiet fill button-small" data-magnetic onClick={() => (setAsked(true), setMoving(!runs || apart), setApart(false))}>
+              <span data-magnetic-label>{runs && !apart ? motion.stop : motion.start}</span>
             </button>
           )}
           {!paused && (

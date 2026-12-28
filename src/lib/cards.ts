@@ -13,8 +13,8 @@ export function card(model: Model): Card {
     printed: !!photos,
     size: r && size(r.real),
     span: r ? r.real[0] : 0,
-    image: r ? { src: r.src, small: r.small, w: r.w, h: r.h } : { src: url(`media/${photos![0].src}.webp`), small: url(`media/${photos![0].src}-s.webp`), w: 640, h: 640 },
-    glb: r?.glb, lean: r?.lean, parts: r?.parts,
+    image: r ? { src: r.src, small: r.small, set: r.set, w: r.w, h: r.h } : { src: url(`media/${photos![0].src}.webp`), small: url(`media/${photos![0].src}-s.webp`), w: 640, h: 640 },
+    glb: r?.glb, lean: r?.lean, parts: r?.parts, moves: r?.moves,
   };
 }
 export const cards = models.map(card);

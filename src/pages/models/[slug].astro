@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro';
 import Viewer from '../../viewer/Viewer';
 import { card } from '../../lib/cards';
 import { bySlug, models } from '../../lib/models';
+import { plays } from '../../lib/plays';
 import { render, size } from '../../lib/renders';
 import { feedbackOpen, url } from '../../lib/site';
 
@@ -27,7 +28,6 @@ const file = kind && {
   href: url(`files/${m.slug}.${kind}`),
   about: `${kind === 'zip' ? 'STL in a zip' : 'STL'}, ${(statSync(`public/files/${m.slug}.${kind}`).size / 1e6).toFixed(1)} MB`,
 };
-const clip = m.video ?? (existsSync(`public/media/${m.slug}-moving.mp4`) ? { src: `${m.slug}-moving`, alt: `Render of the ${m.name.toLowerCase()} moving` } : undefined);
 const other = m.see && bySlug(m.see);
 const swatches = [
   { name: 'White', color: '#f3f2ec' },
@@ -51,13 +51,13 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
     <div class="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div class="max-lg:order-2">
         {r ? (
-          <Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} {swatches} className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-11rem))]" />
+          <Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} motion={r.moves ? plays : undefined} {swatches} className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-11rem))]" />
         ) : (
           <Picture photo={m.photos![0]} sizes="(min-width: 1024px) 55vw, 100vw" class="h-auto!" eager />
         )}
       </div>
       <div class="lg:self-center">
-        <p><a href={`${url('models/')}?kind=${encodeURIComponent(m.kind)}`} class="link inline-block py-2">{m.kind}</a></p>
+        <p><a href={`${url('models/')}?kind=${encodeURIComponent(m.kind)}#list`} class="link inline-block py-2">{m.kind}</a></p>
         <h1 class="mt-1 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-[-0.03em]">{m.name}</h1>
         <p class="mt-4 text-lead font-semibold">{m.line}</p>
         <div class="mt-4 max-w-prose space-y-4 text-lg">{m.body.map((text) => <p>{text}</p>)}</div>
@@ -71,15 +71,19 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
     {(r || photos.length > 0) && rows.map((row, i) => row.length > 0 && (
       <div class:list={['flex gap-3 max-sm:flex-wrap lg:gap-5', i ? 'mt-3 lg:mt-5' : 'mt-14 lg:mt-20']}>
         {row.map(({ photo, ratio }) => (
-          <div data-in="print" style={`flex:${ratio} 1 0%;max-width:${ratio * 38}rem`} class="max-sm:min-w-[45%]"><Picture {photo} sizes="(min-width: 1024px) 45vw, 50vw" class="h-auto!" /></div>
+          <div data-in="print" style={`flex:${ratio} 1 0%;max-width:${ratio * 38}rem`} class="max-sm:min-w-[45%]"><div class="stand"><div data-tilt="6"><Picture {photo} sizes="(min-width: 1024px) 45vw, 50vw" class="h-auto!" /></div></div></div>
         ))}
       </div>
     ))}
 
     {r && (
-      <div class="mt-14 grid gap-3 lg:mt-20 lg:grid-cols-2 lg:gap-5">
-        {clip && <Clip {...clip} class="aspect-4/3 w-full rounded-lg bg-fog object-cover" />}
-        <RealSize {r} name={m.name} class:list={[!clip && 'lg:col-span-2']} />
+      <div class="stand mt-14 grid gap-3 lg:mt-20 lg:grid-cols-2 lg:gap-5">
+        {m.video ? (
+          <Clip {...m.video} class="aspect-4/3 w-full rounded-lg bg-fog object-cover" />
+        ) : (
+          <img src={r.close.src} srcset={r.close.set} sizes="(min-width: 1024px) 50vw, 100vw" width="1600" height="1200" alt={`${m.name}, seen up close${r.moves ? ' while it moves' : ''}`} loading="lazy" decoding="async" class="aspect-4/3 h-auto w-full rounded-lg bg-fog" />
+        )}
+        <RealSize {r} name={m.name} />
       </div>
     )}
 
@@ -88,7 +92,7 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
       {more.map(card).map((c) => (
         <li>
           <a href={c.href} class="group block">
-            <span class="block aspect-square rounded-lg bg-fog p-[9%]"><img data-model={c.slug} src={c.image.small} width={c.image.w} height={c.image.h} alt="" loading="lazy" class="size-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-1.5" /></span>
+            <span data-tilt class="block aspect-square rounded-lg bg-fog p-[9%]"><img data-lift data-model={c.slug} src={c.image.small} srcset={c.image.set} sizes="(min-width: 1024px) 19vw, 40vw" width={c.image.w} height={c.image.h} alt="" loading="lazy" class="size-full object-contain" /></span>
             <span class="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{c.name}</span>
           </a>
         </li>

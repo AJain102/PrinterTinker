@@ -42,6 +42,15 @@
   .anim [data-in-group='drop'].in > * {
     animation: drop 750ms var(--wait) backwards;
   }
+  /* Cards stand up out of the page as they scroll in and tip back as they leave. Browsers without scroll timelines show them flat. */
+  @supports (animation-timeline: view()) {
+    .stand {
+      --seen: view(); /* a variable, or the minifier folds it into the shorthand, which no browser reads */
+      animation: stand linear both;
+      animation-timeline: var(--seen);
+      transform-origin: 50% 100%;
+    }
+  }
   /* Pictures are printed from the bottom up. */
   .anim [data-in='print'] {
     mask-image: linear-gradient(#0000 calc(var(--y) + 60px), #000 0), repeating-linear-gradient(to top, #000 0 2px, #0000 2px 5px), linear-gradient(#0000 var(--y), #000 calc(var(--y) + 60px));
@@ -52,6 +61,18 @@
   }
   .anim [data-in='print'].in {
     animation: print 1100ms cubic-bezier(0.3, 0.1, 0.2, 1) backwards;
+  }
+}
+@keyframes stand {
+  0% {
+    transform: perspective(60rem) rotateX(-38deg) translateY(3rem);
+  }
+  32%,
+  78% {
+    transform: perspective(60rem) rotateX(0deg);
+  }
+  100% {
+    transform: perspective(60rem) rotateX(22deg);
   }
 }
 @keyframes drop {
@@ -192,17 +213,21 @@
   [data-trail] {
     --x: 19.5rem;
     --away: 1.5rem 0;
+    --swing: 24deg;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .anim [data-stop] > .stop-body {
     opacity: 0.5;
     translate: var(--away, 0 1rem);
-    transition: opacity 400ms, translate 700ms var(--ease-out-expo);
+    transform: perspective(70rem) rotateY(var(--swing, 9deg));
+    transform-origin: 0 50%;
+    transition: opacity 400ms, translate 700ms var(--ease-out-expo), transform 900ms var(--ease-out-expo);
   }
   .anim [data-stop].on > .stop-body {
     opacity: 1;
     translate: 0;
+    transform: perspective(70rem) rotateY(0);
   }
 }
 @media (prefers-reduced-motion: reduce) {

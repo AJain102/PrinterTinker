@@ -142,6 +142,42 @@ export function init() {
     },
   });
 
+  // Tilt: a card turns toward the cursor like something held in the hand. [data-lift] inside it stands out from its surface.
+  type Tilt = { x: Spring; y: Spring; step(dt: number): boolean };
+  const tilts = new WeakMap<HTMLElement, Tilt>();
+  const tilt = (el: HTMLElement) => {
+    const known = tilts.get(el);
+    if (known) return known;
+    const [x, y] = [new Spring(0, 170, 16), new Spring(0, 170, 16)];
+    const step = (dt: number) => {
+      const moving = [x.step(dt), y.step(dt)].some(Boolean);
+      el.style.transform = x.x || y.x ? `perspective(${Math.max(600, el.offsetWidth * 2.4)}px) rotateX(${y.x.toFixed(2)}deg) rotateY(${x.x.toFixed(2)}deg)` : '';
+      return moving;
+    };
+    const made = { x, y, step };
+    tilts.set(el, made);
+    return made;
+  };
+  const lean = (el: HTMLElement) => {
+    if (still.matches) return;
+    const box = el.getBoundingClientRect();
+    const { x, y, step } = tilt(el);
+    const most = +el.dataset.tilt! || 14;
+    x.to = clamp((mouse.x - box.left) / box.width - 0.5, -0.5, 0.5) * 2 * most;
+    y.to = clamp((mouse.y - box.top) / box.height - 0.5, -0.5, 0.5) * -2 * most;
+    wake(step);
+  };
+  hover('[data-tilt]', {
+    enter: (el) => (lean(el), el.toggleAttribute('data-tilted', !still.matches)),
+    move: lean,
+    leave(el) {
+      const { x, y, step } = tilt(el);
+      x.to = y.to = 0;
+      el.removeAttribute('data-tilted');
+      wake(step);
+    },
+  });
+
   // Tag: a short word that trails the cursor. The normal cursor always stays.
   const tag = make('pt-tag');
   const tagX = new Spring(0, 320, 30);

@@ -43,8 +43,8 @@ const seen = (slug: string) => {
                       <p class="mt-2 max-w-xl text-lg">{e.result && <strong class="result">{e.result}</strong>} {e.text}</p>
                     </div>
                     {model && (
-                      <a href={model.href} class="group block max-md:max-w-64" data-cursor="Open in 3D">
-                        <img src={url(`render/${e.see}-s.webp`)} alt={`${model.name} in 3D`} loading="lazy" class:list={['h-44 w-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-2', e.see === 'suas-aircraft' && 'hover-air']} />
+                      <a href={model.href} class="group block max-md:max-w-64" data-cursor="Open in 3D" data-tilt="20">
+                        <img data-lift src={url(`render/${e.see}-s.webp`)} alt={`${model.name} in 3D`} loading="lazy" class:list={['h-44 w-full object-contain', e.see === 'suas-aircraft' && 'hover-air']} />
                       </a>
                     )}
                   </div>

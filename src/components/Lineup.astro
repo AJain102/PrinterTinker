@@ -21,7 +21,9 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
         <a href={url(`models/${slug}/`)} data-cursor={name} class="group block size-full">
           <img
             data-model={slug}
-            src={r.src}
+            src={r.small}
+            srcset={r.set}
+            sizes={`max(${Math.round((r.w / r.k) * 0.5)}px, ${(((r.w / r.k) / wide) * 100).toFixed(1)}vw)`}
             width={r.w}
             height={r.h}
             alt={name}

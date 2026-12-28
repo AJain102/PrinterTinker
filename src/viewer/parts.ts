@@ -28,6 +28,9 @@ export interface Prepared {
   /** The radius around the middle, the bottom and the top, when whole and when apart. */
   whole: Reach;
   apart: Reach;
+  track?: Track;
+  /** From the file's own coordinates to where the model stands. */
+  floor: THREE.Vector3;
 }
 export type Reach = [radius: number, low: number, high: number];
 
@@ -41,12 +44,53 @@ const reach = (boxes: THREE.Box3[]): Reach => {
   return [radius, all.min.y, all.max.y];
 };
 
-/** The triangles of a mesh where they stand in the file. It stores compressed integers, so they become normal numbers before anything moves. */
+/** The surface of a mesh where it stands in the file. It stores compressed integers, so they become normal numbers before anything moves. */
 export function unpack(mesh: THREE.Mesh) {
-  const packed = mesh.geometry.toNonIndexed().attributes.position;
-  const position = new THREE.Float32BufferAttribute(packed.count * 3, 3);
-  for (let i = 0; i < packed.count; i++) position.setXYZ(i, packed.getX(i), packed.getY(i), packed.getZ(i));
-  return new THREE.BufferGeometry().setAttribute('position', position).applyMatrix4(mesh.matrixWorld);
+  const { geometry } = mesh;
+  const plain = (name: string) => {
+    const packed = geometry.getAttribute(name);
+    const values = new THREE.Float32BufferAttribute(packed.count * 3, 3);
+    for (let i = 0; i < packed.count; i++) values.setXYZ(i, packed.getX(i), packed.getY(i), packed.getZ(i));
+    return values;
+  };
+  const surface = new THREE.BufferGeometry().setAttribute('position', plain('position')).setIndex(geometry.index);
+  // Files without their own shading get it from their triangles.
+  if (geometry.hasAttribute('normal')) return surface.setAttribute('normal', plain('normal')).applyMatrix4(mesh.matrixWorld);
+  return toCreasedNormals(surface.toNonIndexed().applyMatrix4(mesh.matrixWorld), 0.6);
+}
+
+/** How every part moves through one round, as it is stored in the file: a turn (4 numbers) and a shift (3) for each part in each frame. */
+export interface Track {
+  frames: number;
+  /** Seconds for one round. */
+  seconds: number;
+  values: Float32Array;
+  /** The space it needs while moving, and how far it has to rise to stay above the floor. */
+  sweep: Reach;
+  lift: number;
+  /** The middle of the view in each frame, so a model that stretches out to one side or travels stays in it. */
+  middles: THREE.Vector3[];
+}
+interface StoredTrack {
+  frames: number;
+  loops: number;
+  step: number;
+  data: string;
+}
+function readTrack({ frames, loops, step, data }: StoredTrack) {
+  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  const values = Float32Array.from(new Int16Array(bytes.buffer), (n, i) => (i % 7 < 4 ? n / 32767 : n * step));
+  return { frames, seconds: loops * 6, values };
+}
+const [turnA, turnB, shiftA, shiftB] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
+/** Puts the pose of part `i` at `round` (0 to 1) into `turn` and `shift`. */
+export function sample({ frames, values }: Pick<Track, 'frames' | 'values'>, i: number, round: number, turn: THREE.Quaternion, shift: THREE.Vector3) {
+  const count = values.length / frames;
+  const at = round * (frames - 1);
+  const frame = Math.min(frames - 2, Math.floor(at));
+  const [a, b] = [frame * count + i * 7, (frame + 1) * count + i * 7];
+  turn.copy(turnA.fromArray(values, a).normalize()).slerp(turnB.fromArray(values, b).normalize(), at - frame);
+  shift.copy(shiftA.fromArray(values, a + 4)).lerp(shiftB.fromArray(values, b + 4), at - frame);
 }
 
 /** Splits a loaded file into parts that stand on y = 0, and works out where each one goes when it is taken apart. */
@@ -57,7 +101,7 @@ export function prepare(scene: THREE.Object3D, motions: Motion[] = []): Prepared
   const found: { name: string; group?: string; color: string; geometry: THREE.BufferGeometry; box: THREE.Box3 }[] = [];
   scene.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
-    const geometry = toCreasedNormals(unpack(node), 0.6);
+    const geometry = unpack(node);
     geometry.computeBoundingBox();
     const owner = node.userData.group || !node.parent?.userData.group ? node : node.parent;
     const box = boxes.get(owner) ?? new THREE.Box3();
@@ -115,7 +159,28 @@ export function prepare(scene: THREE.Object3D, motions: Motion[] = []): Prepared
   const moved = found.map(({ box }, i) => box.clone().translate(floor).translate(parts[i].away));
   const low = Math.min(...moved.map((box) => box.min.y));
   if (low < 0) parts.forEach((part, i) => (part.away.y -= low, moved[i].translate(new THREE.Vector3(0, -low, 0))));
-  return { parts, whole: reach(found.map(({ box }) => box.clone().translate(floor))), apart: reach(moved) };
+
+  let track: Track | undefined;
+  if (scene.userData.motion) {
+    const stored = readTrack(scene.userData.motion);
+    const [turn, shift] = [new THREE.Quaternion(), new THREE.Vector3()];
+    const frames = Array.from({ length: stored.frames }, (_, t) =>
+      found.map(({ box }, i) => {
+        sample(stored, i, t / (stored.frames - 1), turn, shift);
+        return box.clone().applyMatrix4(new THREE.Matrix4().compose(shift, turn, new THREE.Vector3(1, 1, 1))).translate(floor);
+      }),
+    );
+    const center = (boxes: THREE.Box3[]) => boxes.reduce((box, pose) => box.union(pose), new THREE.Box3()).getCenter(new THREE.Vector3()).setY(0);
+    const around = (middles: THREE.Vector3[]) => reach(frames.flatMap((poses, t) => poses.map((pose) => pose.clone().translate(middles[t].clone().negate()))));
+    const fixed = Array(stored.frames).fill(center(frames.flat())) as THREE.Vector3[];
+    const own = frames.map(center);
+    // Something that travels, like the snake, is followed. Everything else moves in front of a view that stands still.
+    const middles = around(fixed)[0] > around(own)[0] * 1.35 ? own : fixed;
+    const sweep = around(middles);
+    const lift = Math.max(0, -sweep[1]);
+    track = { ...stored, lift, middles, sweep: [sweep[0], sweep[1] + lift, sweep[2] + lift] };
+  }
+  return { parts, track, floor, whole: reach(found.map(({ box }) => box.clone().translate(floor))), apart: reach(moved) };
 }
 
 /** How far away a camera looking down by `lean` has to be to see all of it, whichever way it is turned. */
