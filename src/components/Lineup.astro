@@ -1,0 +1,62 @@
+---
+import { projects } from '../lib/models';
+import { render } from '../lib/renders';
+import { url } from '../lib/site';
+
+/** Space between two things, in millimetres. */
+const GAP = 26;
+const things = projects
+  .flatMap((p) => {
+    const r = render(p.slug);
+    return r ? [{ ...p, r, w: (r.box[2] - r.box[0]) / r.k, h: (r.box[3] - r.box[1]) / r.k }] : [];
+  })
+  .sort((a, b) => b.h - a.h);
+const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
+---
+{/* Every print stands on one line at the same scale. --mm is one millimetre. Phones scroll it sideways. */}
+<div class="lineup" style={`--wide:${wide.toFixed(0)}`}>
+  <ul>
+    {things.map(({ slug, name, r, w, h }) => (
+      <li style={`width:calc(var(--mm)*${w.toFixed(1)});height:calc(var(--mm)*${h.toFixed(1)})`}>
+        <a href={url(`models/${slug}/`)} data-cursor={name} class="group block size-full">
+          <img
+            data-model={slug}
+            src={r.src}
+            width={r.w}
+            height={r.h}
+            alt={name}
+            loading="lazy"
+            class="transition-transform duration-500 ease-out-expo group-hover:-translate-y-2"
+            style={`width:calc(var(--mm)*${(r.w / r.k).toFixed(1)});left:calc(var(--mm)*${(-r.box[0] / r.k).toFixed(1)});top:calc(var(--mm)*${(-r.box[1] / r.k).toFixed(1)})`}
+          />
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+<style define:vars={{ gap: GAP }}>
+  .lineup {
+    --mm: max(0.5px, min((100vw - 2 * var(--edge)) / var(--wide), (108rem - 2 * var(--edge)) / var(--wide)));
+    overflow-x: auto;
+    padding: 1.5rem var(--edge) 3rem;
+    scrollbar-width: thin;
+  }
+  ul {
+    display: flex;
+    width: max-content;
+    margin-inline: auto;
+    align-items: flex-end;
+    gap: calc(var(--mm) * var(--gap));
+  }
+  li {
+    flex: none;
+  }
+  a {
+    position: relative;
+  }
+  img {
+    position: absolute;
+    max-width: none;
+    height: auto;
+  }
+</style>

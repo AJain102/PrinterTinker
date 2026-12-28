@@ -3,7 +3,7 @@
 create table public.reviews (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
-  -- A project slug from src/lib/projects.ts, or the visitor's own words for an item that is not on the site.
+  -- A project slug from src/lib/models.ts, or the visitor's own words for an item that is not on the site.
   item text not null check (length(trim(item)) between 1 and 80),
   name text not null check (length(trim(name)) between 1 and 40),
   rating smallint not null check (rating between 1 and 5),

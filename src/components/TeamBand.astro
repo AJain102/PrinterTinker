@@ -1,0 +1,31 @@
+---
+import type { TeamProject } from '../lib/team';
+import { readFileSync } from 'node:fs';
+import { imageMetadata } from 'astro/assets/utils';
+import { url } from '../lib/site';
+interface Props {
+  project: TeamProject;
+  /** Heading level. */
+  as?: 'h2' | 'h3';
+}
+const { project: p, as: Heading = 'h2' } = Astro.props;
+const { width, height } = await imageMetadata(readFileSync(`public/render/${p.slug}.webp`), p.slug);
+---
+<a href={url(`team/${p.slug}/`)} class:list={[`on-${p.field}`, 'group block overflow-hidden']} data-cursor="Open in 3D">
+  <div class="wrap grid items-center gap-x-10 gap-y-2 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:py-10">
+    <div>
+      <Heading class="text-title underline-offset-[0.12em] decoration-[0.06em] group-hover:underline">{p.name}</Heading>
+      <p class="mt-4 max-w-sm text-lead">{p.line}</p>
+    </div>
+    <img
+      src={url(`render/${p.slug}.webp`)}
+      srcset={`${url(`render/${p.slug}-s.webp`)} 640w, ${url(`render/${p.slug}.webp`)} ${width}w`}
+      sizes="(min-width: 1024px) 60vw, 100vw"
+      {width}
+      {height}
+      alt={`3D model of the ${p.name}`}
+      loading="lazy"
+      class="h-auto max-h-[34rem] w-full object-contain transition-transform duration-500 ease-out-expo group-hover:-translate-y-2"
+    />
+  </div>
+</a>

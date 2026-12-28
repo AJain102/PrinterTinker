@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import TeamBand from '../../components/TeamBand.astro';
+import { team } from '../../lib/team';
+import { url } from '../../lib/site';
+---
+<Base title="Team projects" description="Projects Ansh Jain works on with a team: a two-seat rover and an aircraft. Turn both in 3D and take them apart.">
+  <div class="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-3 pt-6 pb-8 lg:pt-10 lg:pb-10">
+    <h1 class="text-title">Team projects</h1>
+    <p class="max-w-md text-lead">These belong to the whole team. Everything else is under <a href={url('models/')} class="link">3D models</a>.</p>
+  </div>
+  {team.map((project) => <TeamBand {project} />)}
+</Base>

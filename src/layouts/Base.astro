@@ -4,12 +4,15 @@ import { email, feedbackOpen, resumeFile, siteName, siteTagline, updated, url } 
 interface Props {
   title?: string;
   description: string;
+  /** A picture in public/ for when the page is shared. */
   image?: string;
+  /** The color behind the first part of the page, up to and including the bar at the top. */
+  field?: 'mint' | 'sky' | 'fog';
 }
-const { title, description, image = 'temple-print2' } = Astro.props;
+const { title, description, image = 'share.jpg', field } = Astro.props;
 const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | ${siteTagline}`;
 const here = Astro.url.pathname;
-const links = [['work/', 'Projects'], ['experience/', 'Experience'], ['about/', 'About']];
+const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experience/', 'Experience'], ['about/', 'About']];
 ---
 <!doctype html>
 <html lang="en">
@@ -20,31 +23,31 @@ const links = [['work/', 'Projects'], ['experience/', 'Experience'], ['about/', 
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(url(`media/${image}.webp`), Astro.site)} />
+    <meta property="og:image" content={new URL(url(image), Astro.site)} />
     <link rel="canonical" href={new URL(here, Astro.site)} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={{ mint: '#c4e6d6', sky: '#b5dcf4', fog: '#e2eef8', none: '#ffffff' }[field ?? 'none']} />
   </head>
-  <body class="font-sans">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-paper">Skip to content</a>
-    <header class="site-header sticky top-0 z-30 bg-paper">
-      <div class="flex h-16 px-(--edge) items-center justify-between gap-2 min-[360px]:gap-3">
-        <a href={url()} class="font-display py-2 text-lg font-bold whitespace-nowrap sm:text-xl">{siteName}</a>
-        <nav class="relative isolate -mr-2 flex text-sm font-semibold sm:mr-0 sm:text-base" aria-label="Main" data-marker>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-white">Skip to content</a>
+    <header class:list={['site-header sticky top-0 z-30', field ? `on-${field}` : 'bg-white']}>
+      <div class="wrap flex h-(--header) items-center gap-x-8 max-md:h-auto max-md:flex-wrap max-md:justify-between max-md:pt-1.5">
+        <a href={url()} class:list={[here === url() && 'md:hidden', 'py-2.5 text-lg font-bold whitespace-nowrap [font-stretch:116%]']}>{siteName}</a>
+        <a href={`mailto:${email}`} class="link py-2.5 md:order-last md:ml-auto">Email me</a>
+        <nav class="-mx-2.5 flex font-medium max-md:w-[calc(100%+1.25rem)] max-md:justify-between" aria-label="Main" data-marker>
           {links.map(([path, label]) => (
-            <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined} class="px-2 py-3 min-[360px]:px-2.5 sm:px-4 sm:py-2 pointer-coarse:py-3">{label}</a>
+            <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined} class="px-2.5 py-3 whitespace-nowrap max-[400px]:text-[0.9375rem] max-[359px]:px-2 max-[359px]:text-[0.8125rem] md:px-4">{label}</a>
           ))}
         </nav>
-        <a href={`mailto:${email}`} class="link py-2 font-semibold max-md:hidden pointer-coarse:py-3">Email me</a>
       </div>
     </header>
     <main id="main" class="flex-1"><slot /></main>
-    <footer class="bg-ink text-paper">
-      <div class="wrap flex flex-wrap items-center gap-x-8 gap-y-1 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <a href={`mailto:${email}`} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">{email}</a>
-        <a href={url(resumeFile)} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Resume (PDF)</a>
-        <a href={url('feedback/')} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Feedback{!feedbackOpen && ', coming soon'}</a>
-        <p class="py-2 lg:ml-auto">Last updated {updated}</p>
+    <footer class="on-ink bg-ink text-white">
+      <div class="wrap flex flex-wrap items-center gap-x-8 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <a href={`mailto:${email}`} class="py-3 underline-offset-4 hover:underline">{email}</a>
+        <a href={url(resumeFile)} class="py-3 underline-offset-4 hover:underline">Resume (PDF)</a>
+        <a href={url('feedback/')} class="py-3 underline-offset-4 hover:underline">Feedback{!feedbackOpen && ', coming soon'}</a>
+        <p class="py-3 lg:ml-auto">Last updated {updated}</p>
       </div>
     </footer>
     <script>

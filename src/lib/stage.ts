@@ -3,9 +3,10 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { unpack } from '../viewer/parts';
 
-const ACCENT = '#ff7a1a';
-const INK = '#101b52';
+const ACCENT = '#e8684a';
+const INK = '#16223a';
 const GHOST = 0.5;
 
 export interface ModelOptions {
@@ -28,11 +29,7 @@ async function load(src: string, up: 'y' | 'z') {
   const parts: THREE.BufferGeometry[] = [];
   gltf.scene.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
-    const packed = node.geometry.toNonIndexed().attributes.position;
-    // The file stores compressed integers. Unpack them before moving anything.
-    const position = new THREE.Float32BufferAttribute(packed.count * 3, 3);
-    for (let i = 0; i < packed.count; i++) position.setXYZ(i, packed.getX(i), packed.getY(i), packed.getZ(i));
-    parts.push(new THREE.BufferGeometry().setAttribute('position', position).applyMatrix4(node.matrixWorld));
+    parts.push(unpack(node));
   });
   const merged = mergeGeometries(parts);
   if (up === 'z') merged.rotateX(-Math.PI / 2);

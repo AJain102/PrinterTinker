@@ -14,11 +14,9 @@ export interface Review {
 }
 
 /** Approved reviews, newest first. */
-export async function getReviews(item?: string): Promise<Review[]> {
+export async function getReviews(): Promise<Review[]> {
   // shortcut: shows the latest 60, add paging when there are more
-  let query = supabase.from('reviews').select('id,item,name,rating,comment,photo').order('created_at', { ascending: false }).limit(60);
-  if (item) query = query.eq('item', item);
-  const { data, error } = await query;
+  const { data, error } = await supabase.from('reviews').select('id,item,name,rating,comment,photo').order('created_at', { ascending: false }).limit(60);
   if (error) throw error;
   if (!data.length) return [];
   const { data: signed, error: signError } = await photos.createSignedUrls(data.map((r) => r.photo), 3600);

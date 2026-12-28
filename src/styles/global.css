@@ -1,210 +1,126 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/gabarito';
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/archivo/wdth.css';
+@import './pointer.css';
+@import './print.css';
 
-@import './pointer.css' layer(components);
-@import './animations.css';
-
+/* The colors come from the rover's own CAD: pale steel, navy and helmet blue. */
 @theme {
   --color-*: initial;
-  /* The blue, orange and pale blue of Ansh's worm fidget. */
-  --color-paper: #ffffff;
-  --color-ink: #101b52;
-  --color-blue: #2743e3;
-  --color-sky: #dcebff;
-  --color-orange: #ff7a1a;
+  --color-white: #ffffff;
+  --color-fog: #e2eef8;
+  --color-steel: #c5d5e0;
+  --color-slate: #4c5a6e;
+  --color-sky: #b5dcf4;
+  --color-mint: #c4e6d6;
+  --color-ink: #16223a;
+  --color-blue: #1f5fc4;
+  --color-bad: #a3231a;
 
-  --font-sans: 'Hanken Grotesk Variable', sans-serif;
-  --font-display: 'Gabarito Variable', sans-serif;
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+
+  --text-title: clamp(2.25rem, 5.2vw, 4.75rem);
+  --text-title--line-height: 0.98;
+  --text-title--letter-spacing: -0.035em;
+  --text-head: clamp(1.5rem, 2.4vw, 2.125rem);
+  --text-head--line-height: 1.12;
+  --text-head--letter-spacing: -0.02em;
+  --text-lead: clamp(1.125rem, 1.45vw, 1.375rem);
+  --text-lead--line-height: 1.45;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --default-transition-timing-function: ease;
-  --default-transition-duration: 150ms;
-}
-
-@view-transition {
-  navigation: auto;
 }
 
 @layer base {
   html {
-    /* The side margin of every section. In landscape it also clears the iPhone's camera notch. */
-    --edge: max(clamp(1.25rem, 4vw, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
-    -webkit-tap-highlight-color: transparent;
-    -webkit-text-size-adjust: 100%;
-    background: var(--color-paper);
+    --edge: max(clamp(1.125rem, 3.6vw, 3.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    --header: 4.25rem;
+    background: var(--color-white);
     color: var(--color-ink);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    accent-color: var(--color-blue);
-    caret-color: var(--color-blue);
-    scrollbar-color: var(--color-ink) transparent;
-    /* Room for the bar that stays at the top. */
-    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: calc(var(--header) + 1rem);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+  body {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    overflow-x: clip;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 650;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    font-stretch: 116%;
     text-wrap: balance;
   }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
-    background: var(--color-sky);
-    color: var(--color-ink);
+    background: var(--color-blue);
+    color: var(--color-white);
   }
   :focus-visible {
     outline: 3px solid var(--color-blue);
     outline-offset: 3px;
   }
-  footer :focus-visible {
+  .on-ink :focus-visible {
     outline-color: var(--color-sky);
-  }
-  body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100svh;
   }
   button,
   select,
-  summary {
+  summary,
+  label:has(input) {
     cursor: pointer;
   }
 }
 
 @layer components {
-  /* Same left and right edges for every section. */
   .wrap {
     width: 100%;
-    max-width: 76rem;
+    max-width: 108rem;
     margin-inline: auto;
     padding-inline: var(--edge);
   }
-
-  /* The arrow leaves on the side it points to while its twin comes in behind it. */
-  .arrow {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-    width: 1em;
-    height: 1em;
-    flex: none;
-  }
-  .arrow svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transition: transform 180ms ease;
-  }
-  .arrow svg:last-child {
-    transform: translateX(-105%);
-  }
-  :is(a, button):is(:active, :focus-visible) .arrow svg:first-child {
-    transform: translateX(105%);
-  }
-  :is(a, button):is(:active, :focus-visible) .arrow svg:last-child {
-    transform: none;
-  }
-  /* Phones keep :hover on after a tap, so it is only for a real pointer. */
-  @media (hover: hover) {
-    :is(a, button):hover .arrow svg:first-child {
-      transform: translateX(105%);
-    }
-    :is(a, button):hover .arrow svg:last-child {
-      transform: none;
-    }
-  }
-
   .link {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-    transition: color 150ms ease;
-  }
-  @media (hover: hover) {
-    .link:hover {
-      color: var(--color-blue);
-      text-decoration-thickness: 2px;
-    }
-  }
-
-  /* A picture with its name under it, leading to a project. */
-  .tile-name {
-    display: block;
-    font-family: var(--font-display);
     font-weight: 600;
+    text-decoration: underline;
     text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-  @media (hover: hover) {
-    .tile:hover .tile-name {
-      text-decoration-line: underline;
+    text-decoration-color: var(--color-blue);
+    text-underline-offset: 0.24em;
+    transition: text-decoration-color 160ms;
+    &:hover {
+      text-decoration-color: currentColor;
     }
   }
-
-  .slider {
-    appearance: none;
-    height: 1.75rem;
-    background: transparent;
-    cursor: ew-resize;
+  /* Each team project has a color of its own for a background, so the team pages never look like the model pages. */
+  .on-fog {
+    background: var(--color-fog);
   }
-  @media (pointer: coarse) {
-    .slider {
-      height: 2.75rem;
+  .on-mint,
+  .on-sky {
+    background: var(--color-sky);
+    & .link {
+      text-decoration-color: var(--color-ink);
     }
   }
-  .slider::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 4px;
-    background: currentColor;
+  .on-mint {
+    background: var(--color-mint);
   }
-  .slider::-moz-range-track {
-    height: 4px;
-    border-radius: 4px;
-    background: currentColor;
-  }
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-top: calc(2px - 0.75rem);
-    border: 0;
-    border-radius: 50%;
-    background: var(--color-orange);
-  }
-  .slider::-moz-range-thumb {
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 0;
-    border-radius: 50%;
-    background: var(--color-orange);
-  }
-
   .field {
+    display: block;
     width: 100%;
+    min-height: 3rem;
     margin-top: 0.4rem;
-    border: 1px solid var(--color-ink);
-    border-radius: 6px;
-    background: var(--color-paper);
-    padding: 0.7rem 0.9rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  @view-transition {
-    navigation: none;
+    border: 1.5px solid var(--color-slate);
+    border-radius: 8px;
+    background: var(--color-white);
+    padding: 0.6rem 0.85rem;
+    color: var(--color-ink);
+    &:hover {
+      border-color: var(--color-ink);
+    }
   }
 }

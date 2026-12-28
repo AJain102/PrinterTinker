@@ -165,7 +165,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
         <div className="flex shrink-0 items-center" role="group" aria-label="Choose a model">
           {models.map((m, i) => (
             <button key={m.src} aria-pressed={i === current} aria-label={m.name} title={m.name} onClick={() => play.current(i)} className="group grid size-8 place-items-center pointer-coarse:h-11 min-[360px]:pointer-coarse:w-9 sm:pointer-coarse:w-11">
-              <span className="size-3 rounded-full bg-ink/30 transition-transform group-hover:scale-125 group-aria-pressed:bg-orange group-aria-pressed:scale-125" />
+              <span className="size-3 bg-ink/30 transition-transform group-hover:scale-125 group-aria-pressed:bg-blue group-aria-pressed:scale-125" />
             </button>
           ))}
           <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPaused(!paused())} className="grid size-8 place-items-center sm:ml-1 pointer-coarse:size-11">

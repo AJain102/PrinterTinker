@@ -88,8 +88,8 @@ export const resume: ResumeGroup[] = [
       {
         name: 'Science Olympiad',
         when: '2025 to 2026',
-        result: 'Top 15 in Washington State,',
-        text: 'in the Machines event.',
+        result: 'Top 15 in Washington State in two events:',
+        text: 'Machines and Circuit Lab.',
       },
       {
         name: 'Speech and Debate',

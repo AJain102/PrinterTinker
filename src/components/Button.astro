@@ -1,13 +1,11 @@
 ---
-// <Button href={url('work/')}>See my projects</Button>   One per screen at most. Everything else is a .link.
-import Arrow from './Arrow.astro';
 interface Props {
   href: string;
-  /** Saves the file instead of opening it. The arrow points down. */
+  /** An outline instead of the blue block. */
+  quiet?: boolean;
   download?: boolean;
+  class?: string;
 }
-const { href, download } = Astro.props;
+const { href, quiet, download, class: className } = Astro.props;
 ---
-<a href={href} download={download} class="button fill" data-magnetic>
-  <span data-magnetic-label><slot /> <span class:list={['inline-flex', download && 'rotate-90']}><Arrow /></span></span>
-</a>
+<a href={href} download={download} class:list={['button fill', quiet && 'button-quiet', className]} data-magnetic><span data-magnetic-label><slot /></span></a>

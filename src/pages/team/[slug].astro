@@ -1,0 +1,30 @@
+---
+import TeamModel from '../../components/TeamModel';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+import { team } from '../../lib/team';
+
+export const getStaticPaths = () => team.map((project, i) => ({ params: { slug: project.slug }, props: { project, other: team[(i + 1) % team.length] } }));
+const { project: p, other } = Astro.props;
+const { name, side, lean, parts, motion, systems } = p;
+const poster = { src: url(`render/${p.slug}.webp`), w: 1600, h: 1200 };
+---
+<Base title={p.name} description={`${p.line} ${p.body.join(' ')}`} image={`render/${p.slug}.webp`} field={p.field}>
+  <div class={`on-${p.field}`}>
+    <div class="wrap pt-4 pb-14 lg:pb-20">
+      <div class="grid items-end gap-x-10 gap-y-2 lg:mb-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <h1 class="text-title">{p.name}</h1>
+        <p class="text-lead font-semibold">{p.line}</p>
+      </div>
+      <TeamModel client:load {...{ name, side, lean, parts, motion, systems, poster }} src={url(`3d/${p.slug}.glb`)} />
+    </div>
+  </div>
+  <div class="wrap grid gap-x-16 gap-y-8 py-14 lg:grid-cols-12 lg:py-20">
+    <div class="max-w-prose space-y-4 text-lead lg:col-span-7">{p.body.map((text) => <p>{text}</p>)}</div>
+    <div class="space-y-3 text-lg lg:col-span-5">
+      <p>{p.facts}</p>
+      <p>{p.size}, from {p.parts} parts in the CAD file. The colors here are not all the real ones.</p>
+      <p><a href={url(`team/${other.slug}/`)} class="link">See the {other.name}</a></p>
+    </div>
+  </div>
+</Base>

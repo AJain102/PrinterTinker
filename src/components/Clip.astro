@@ -1,0 +1,24 @@
+---
+import { url } from '../lib/site';
+interface Props {
+  src: string;
+  alt: string;
+  class?: string;
+}
+const { src, alt, class: className } = Astro.props;
+---
+{/* Plays by itself while it is on screen, unless the visitor paused motion or asked their computer for less of it. */}
+<video data-clip src={url(`media/${src}.mp4`)} poster={url(`media/${src}.webp`)} muted loop playsinline preload="none" aria-label={alt} class={className}></video>
+<script>
+  import { onPause } from '../lib/idle';
+  const clips = [...document.querySelectorAll<HTMLVideoElement>('[data-clip]')];
+  const seen = new Set<Element>();
+  let paused = true;
+  const obey = () => clips.forEach((clip) => (seen.has(clip) && !paused ? clip.play().catch(() => {}) : clip.pause()));
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) seen[isIntersecting ? 'add' : 'delete'](target);
+    obey();
+  });
+  clips.forEach((clip) => observer.observe(clip));
+  onPause((value) => ((paused = value), obey()));
+</script>

@@ -1,30 +1,36 @@
 ---
-import Next from '../components/Next.astro';
+import Button from '../components/Button.astro';
 import Base from '../layouts/Base.astro';
 import { resume } from '../lib/resume';
 import { resumeFile, url } from '../lib/site';
+import { teamBySlug } from '../lib/team';
+const seen: Record<string, string> = { 'HERC rover team': 'herc-rover', 'SUAS@STEM': 'suas-aircraft' };
 ---
 <Base title="Experience" description="Engineering teams, robotics, teaching, competitions and community work by Ansh Jain.">
-  <div class="wrap pt-8 pb-14 lg:pt-14 lg:pb-20">
-    <h1 class="text-5xl lg:text-6xl">Experience</h1>
-    <p class="mt-4 text-lg"><a href={url(resumeFile)} class="link font-semibold">Open my resume (PDF)</a></p>
+  <div class="wrap pt-6 pb-20 lg:pt-10 lg:pb-28">
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+      <h1 class="text-title">Experience</h1>
+      <Button href={url(resumeFile)}>Open my resume (PDF)</Button>
+    </div>
     {resume.map((group) => (
-      <section class="mt-14 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-8">
-        <h2 class="text-2xl lg:col-span-4 lg:text-3xl">{group.name}</h2>
-        <ul class="mt-5 space-y-8 lg:col-span-8 lg:mt-1">
+      <section class="mt-14 grid gap-x-10 gap-y-5 lg:mt-20 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <h2 class="self-start text-head lg:sticky lg:top-[calc(var(--header)+1rem)]">{group.name}</h2>
+        <ul class="divide-y divide-ink/25 border-y border-ink/25">
           {group.entries.map((e) => (
-            <li class="max-w-2xl scroll-mt-24" id={e.id}>
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 class="text-xl">{e.name}</h3>
-                <p>{e.when}</p>
+            <li class="grid scroll-mt-28 gap-x-8 gap-y-1 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" id={e.id}>
+              <div>
+                <h3 class="text-xl font-bold [font-stretch:108%]">{e.name}</h3>
+                {e.role && <p>{e.role}</p>}
+                <p class="text-slate">{e.when}</p>
               </div>
-              {e.role && <p>{e.role}</p>}
-              <p class="mt-1.5 text-lg text-pretty">{e.result && <strong>{e.result}</strong>} {e.text}</p>
+              <div class="max-w-xl text-lg">
+                <p>{e.result && <strong>{e.result}</strong>} {e.text}</p>
+                {seen[e.name] && <p class="mt-2"><a href={url(`team/${seen[e.name]}/`)} class="link">See the {teamBySlug(seen[e.name]).name} in 3D</a></p>}
+              </div>
             </li>
           ))}
         </ul>
       </section>
     ))}
   </div>
-  <Next href={url('about/')} title="About me" />
 </Base>

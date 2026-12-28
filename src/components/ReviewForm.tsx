@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react';
 
 const OTHER = 'other';
 
@@ -25,7 +25,7 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const text = (key: string) => String(data.get(key) ?? '').trim();
@@ -53,14 +53,14 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
 
   if (state === 'sent')
     return (
-      <div role="status" className="rounded-md bg-sky p-8 md:p-12">
-        <p className="font-display text-3xl font-semibold">Got it. Thank you.</p>
+      <div role="status" className="bg-fog p-8 md:p-12">
+        <p className="text-head font-bold">Got it. Thank you.</p>
         <p className="mt-6 max-w-md text-lg">Your photo gets checked first, then it shows up on this page.</p>
       </div>
     );
 
   return (
-    <form onSubmit={submit} className="grid gap-7 rounded-md bg-sky p-5 md:p-8">
+    <form onSubmit={submit} className="grid gap-7 rounded-lg bg-fog p-5 md:p-8">
       <Field label="What did I make you?">
         <select required value={item} onChange={(e) => setItem(e.target.value)} className="field">
           <option value="" disabled>
@@ -88,7 +88,7 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
             required
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => setPreview(e.target.files?.[0] && URL.createObjectURL(e.target.files[0]))}
-            className="field file:mr-4 file:rounded-md file:bg-ink file:px-4 file:py-2 file:text-paper file:font-semibold"
+            className="field file:mr-4 file:bg-ink file:px-4 file:py-2 file:text-white file:font-semibold"
           />
         </Field>
         {preview && <img src={preview} alt="The photo you picked" className="mt-4 max-h-64" />}
@@ -101,7 +101,7 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
           {[1, 2, 3, 4, 5].map((n) => (
             <label
               key={n}
-              className="-ml-px grid size-12 cursor-pointer place-items-center border border-ink bg-paper first:rounded-l-md last:rounded-r-md font-semibold first:ml-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="-ml-px grid size-12 cursor-pointer place-items-center border border-ink bg-white font-semibold first:ml-0 has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <input type="radio" name="rating" value={n} required className="sr-only" />
               {n}
@@ -124,7 +124,7 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
       </label>
 
       {error && (
-        <p role="alert" className="rounded-md bg-ink px-4 py-3 text-paper">
+        <p role="alert" className="bg-ink px-4 py-3 text-white">
           {error}
         </p>
       )}

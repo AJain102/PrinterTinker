@@ -1,0 +1,100 @@
+/* Things arrive the way a print does: from the plate up, in fine layers. Shared with the Shape Shack shop.
+   --y is how much is still missing, measured from the top. Just under that edge the layers are still loose lines. */
+@property --y {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: -120px;
+}
+@keyframes print {
+  from {
+    --y: var(--from, 100%);
+  }
+  to {
+    --y: -120px;
+  }
+}
+::view-transition-new(root) {
+  mask-image:
+    linear-gradient(#0000 calc(var(--y) + 120px), #000 0), repeating-linear-gradient(to top, #000 0 2px, #0000 2px 5px),
+    linear-gradient(#0000 var(--y), #000 calc(var(--y) + 120px));
+  mask-composite: add, intersect;
+}
+
+/* Changing page: the old page stays underneath while the new one is printed over it. A model's picture travels to its own page. */
+@view-transition {
+  navigation: auto;
+}
+@keyframes hold {
+  to {
+    opacity: 1;
+  }
+}
+::view-transition-old(root) {
+  animation: hold 420ms both;
+}
+::view-transition-new(root) {
+  --from: 100vh;
+  animation: print 420ms cubic-bezier(0.35, 0, 0.25, 1) both;
+  mix-blend-mode: normal;
+}
+::view-transition-group(model) {
+  z-index: 2;
+  animation-duration: 440ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(model),
+::view-transition-new(model) {
+  height: 100%;
+  object-fit: contain;
+  animation-duration: 200ms;
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The phone stand that draws and prints itself. Without scripts all three steps and the photo just show. */
+[data-step] {
+  transition: opacity 400ms, transform 600ms var(--ease-out-expo);
+}
+:is([data-step='next'], [data-step='done']) {
+  opacity: 0.68;
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  [data-step='next'] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  [data-step='done'] {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-photo] {
+    transform: translateY(101%);
+    transition: transform 900ms var(--ease-out-expo);
+  }
+  [data-photo] > * {
+    transform: translateY(-101%);
+    transition: transform 900ms var(--ease-out-expo);
+  }
+  [data-photo][data-on],
+  [data-photo][data-on] > * {
+    transform: none;
+  }
+}

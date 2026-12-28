@@ -65,7 +65,6 @@ function build(section: HTMLElement) {
 
 /** Everything that plays by itself. Nothing runs for visitors who ask for less motion; every page is complete without it. */
 export function init() {
-  onPause((value) => document.documentElement.toggleAttribute('data-paused', value));
   for (const button of all('[data-pause]')) {
     button.addEventListener('click', () => setPaused(!paused()));
     onPause((value) => (button.textContent = value ? 'Play animations' : 'Pause animations'));

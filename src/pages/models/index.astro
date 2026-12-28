@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Library from '../../components/Library';
+import { cards } from '../../lib/cards';
+import { kinds } from '../../lib/models';
+---
+<Base title="3D models" description={`${cards.length} models made in CAD, from a miniature temple to a spinner ring. Turn each one around, take it apart and download the file.`} image="render/planetary-gear-spinner.webp">
+  <div class="wrap pt-6 pb-20 lg:pt-10">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-3 lg:mb-10">
+      <h1 class="text-title">3D models</h1>
+      <p class="max-w-md text-lead">Turn them, take them apart and download the files. The first {cards.filter((c) => c.printed).length} are printed and have photos.</p>
+    </div>
+    <Library client:load cards={cards} kinds={kinds} />
+  </div>
+</Base>

@@ -14,23 +14,32 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 
 | To do this | Change this |
 | --- | --- |
-| Open the feedback form  or close it ("Coming soon") | Set `feedbackOpen` to `true` or `false` in `src/lib/site.ts` |
-| Change the site name | `siteName` in `src/lib/site.ts` |
+| Open the feedback form, or close it ("Coming soon") | Set `feedbackOpen` to `true` or `false` in `src/lib/site.ts` |
+| Change the site name or email address | `siteName` and `email` in `src/lib/site.ts` |
 | Change the resume | Replace `public/ansh-jain-resume.pdf`. Take the home address and phone number out first |
-| Change the email address | `email` in `src/lib/site.ts` |
-| Add or edit a print | `projects` in `src/lib/projects.ts` |
-| Take a print's download off the site | Delete its file from `public/files` |
-| Add a download to a print | Put `<slug>.stl` in `public/files`, or `<slug>.zip` for several parts |
-| Add or edit the Fusion 360 models | `src/lib/fusion-models.ts` |
-| Add or edit a team project | `teamProjects` in `src/lib/projects.ts` |
-| Move a print to a large page | Add `story: true` to it in `src/lib/projects.ts` |
-| Change the date in the footer | `updated` in `src/lib/site.ts` |
+| Add or edit a printed model | `projects` in `src/lib/models.ts` |
+| Add or edit a model that is not printed | `src/data/library.json` |
+| Add or edit a team project | `src/lib/team.ts` |
 | Add a team, job, talk or award | `src/lib/resume.ts` |
 | Change the About page, school or skills | `src/pages/about.astro` |
+| Choose the models on the front page | `shows` and `picks` in `src/pages/index.astro` |
 | Change the colors or fonts | `@theme` at the top of `src/styles/global.css` |
+| Change the date in the footer | `updated` in `src/lib/site.ts` |
 
-A print needs its photos in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).
-Its 3D model is optional and goes in `public/models/<slug>.glb`. `npm test` tells you if a file is missing.
+## The files of a model
+
+They are all named after the model's `slug`, the last part of its address.
+
+| File | What it is |
+| --- | --- |
+| `public/3d/<slug>.glb` | The 3D model on its page |
+| `public/render/<slug>.webp` and `<slug>-s.webp` | Its picture without a background, large and 640 px wide |
+| `src/data/renders.json` | The size of that picture and of the real thing in millimetres |
+| `public/files/<slug>.stl` or `<slug>.zip` | The download |
+| `public/media/<slug>-moving.mp4` and `.webp` | A short clip of it moving, if there is one |
+
+Photos go in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).
+`npm test` tells you if a file is missing. The files of team projects belong to the team, so they are never in `public/files`.
 
 ## Approve feedback
 

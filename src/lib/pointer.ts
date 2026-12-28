@@ -25,12 +25,8 @@ class Spring {
   }
 }
 
-/** Starts every effect on the page and returns a function that removes them all. */
-export function init(root: ParentNode = document) {
-  const ac = new AbortController();
-  const { signal } = ac;
-  const made: Element[] = [];
-  const cleanups: (() => void)[] = [];
+/** Starts every effect on the page. */
+export function init() {
   const mouse = { x: 0, y: 0 };
 
   const make = (className: string, parent: Element = document.body, tag = 'div') => {
@@ -38,7 +34,6 @@ export function init(root: ParentNode = document) {
     el.className = className;
     el.setAttribute('aria-hidden', 'true');
     parent.append(el);
-    made.push(el);
     return el;
   };
 
@@ -74,22 +69,22 @@ export function init(root: ParentNode = document) {
   };
   const isMouse = (e: PointerEvent) => e.pointerType !== 'touch';
   const aim = (e: PointerEvent) => ((mouse.x = e.clientX), (mouse.y = e.clientY));
-  document.addEventListener('pointerover', (e) => isMouse(e) && (aim(e), over(e.target as Element)), { signal });
+  document.addEventListener('pointerover', (e) => isMouse(e) && (aim(e), over(e.target as Element)));
   document.addEventListener('pointermove', (e) => {
     if (!isMouse(e)) return;
     aim(e);
     for (const h of hovers) if (h.el) h.on.move?.(h.el);
     pull();
-  }, { signal, passive: true });
+  }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => {
     over(null);
     mouse.x = mouse.y = -9999;
     pull();
-  }, { signal });
+  });
 
   // Magnetic: the pull starts before the cursor arrives, and the label leans further than its box.
   const FIELD = 40;
-  const magnets = [...root.querySelectorAll<HTMLElement>('[data-magnetic]')].map((el) => {
+  const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnetic]')].map((el) => {
     const x = new Spring(0, 190, 13);
     const y = new Spring(0, 190, 13);
     const label = el.querySelector<HTMLElement>('[data-magnetic-label]');
@@ -99,10 +94,6 @@ export function init(root: ParentNode = document) {
       if (label) label.style.translate = `${x.x * 0.5}px ${y.x * 0.5}px`;
       return moving;
     };
-    cleanups.push(() => {
-      el.style.translate = '';
-      if (label) label.style.translate = '';
-    });
     return { el, x, y, step };
   });
   function pull() {
@@ -178,7 +169,7 @@ export function init(root: ParentNode = document) {
   });
 
   // Marker: one line or block that slides between the links of a menu and rests on the current one.
-  for (const menu of root.querySelectorAll<HTMLElement>('[data-marker]')) {
+  for (const menu of document.querySelectorAll<HTMLElement>('[data-marker]')) {
     const bar = make('pt-marker', menu, menu.matches('ul, ol') ? 'li' : 'span');
     const items = [...menu.querySelectorAll<HTMLElement>('a, button')];
     const current = () => items.find((i) => i.matches('[aria-current]:not([aria-current=false]), [aria-pressed=true], [aria-selected=true]'));
@@ -202,23 +193,14 @@ export function init(root: ParentNode = document) {
       bar.style.setProperty('--w', `${b.width}`);
     };
     for (const item of items) {
-      item.addEventListener('pointerenter', (e) => isMouse(e) && go(item), { signal });
-      item.addEventListener('focus', () => item.matches(':focus-visible') && go(item), { signal });
-      item.addEventListener('blur', () => go(), { signal });
+      item.addEventListener('pointerenter', (e) => isMouse(e) && go(item));
+      item.addEventListener('focus', () => item.matches(':focus-visible') && go(item));
+      item.addEventListener('blur', () => go());
     }
-    menu.addEventListener('pointerleave', () => go(), { signal });
+    menu.addEventListener('pointerleave', () => go());
     const changed = new MutationObserver(() => go());
     changed.observe(menu, { subtree: true, attributeFilter: ['aria-current', 'aria-pressed', 'aria-selected'] });
     const resized = new ResizeObserver(() => go()); // also places it the first time, and again once fonts load
     resized.observe(menu);
-    cleanups.push(() => (changed.disconnect(), resized.disconnect(), on?.removeAttribute('data-on')));
   }
-
-  return () => {
-    ac.abort();
-    cancelAnimationFrame(raf);
-    running.clear();
-    cleanups.forEach((undo) => undo());
-    made.forEach((el) => el.remove());
-  };
 }

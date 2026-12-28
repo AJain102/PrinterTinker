@@ -1,0 +1,29 @@
+---
+import type { render } from '../lib/renders';
+interface Props {
+  r: NonNullable<ReturnType<typeof render>>;
+  name: string;
+  class?: string | undefined;
+  'class:list'?: unknown;
+}
+const { r, name, class: className, 'class:list': list } = Astro.props;
+// Small things stand next to a quarter, everything else next to a phone.
+const [x0, y0, x1, y1] = r.box;
+const [w, h] = [(x1 - x0) / r.k, (y1 - y0) / r.k];
+const small = Math.max(w, h) < 60;
+const thing = small ? { name: 'a quarter', w: 24.26, h: 24.26 } : { name: 'a phone', w: 71.6, h: 147.6 };
+const gap = small ? 8 : 24;
+const wide = w + gap + thing.w;
+const tall = Math.max(h, thing.h);
+/** One millimetre, as a share of the box: it has to fit across and in height, at 4:3. */
+const mm = `calc(100cqw * ${Math.min(0.8 / wide, 0.52 / tall).toFixed(6)})`;
+---
+<figure class:list={['@container flex aspect-4/3 flex-col overflow-hidden rounded-lg bg-fog', className, list]} style={`--mm:${mm}`}>
+  <div class="flex flex-1 items-end justify-center" style={`gap:calc(var(--mm) * ${gap})`}>
+    <div class="relative" style={`width:calc(var(--mm) * ${w});height:calc(var(--mm) * ${h})`}>
+      <img src={r.src} width={r.w} height={r.h} alt="" loading="lazy" class="absolute max-w-none" style={`width:calc(var(--mm) * ${r.w / r.k});height:auto;left:calc(var(--mm) * ${-x0 / r.k});top:calc(var(--mm) * ${-y0 / r.k})`} />
+    </div>
+    <div class:list={['border-2 border-ink', small && 'rounded-full']} style={`width:calc(var(--mm) * ${thing.w});height:calc(var(--mm) * ${thing.h})${small ? '' : ';border-radius:calc(var(--mm) * 11)'}`}></div>
+  </div>
+  <figcaption class="px-4 pt-[3%] pb-4 text-center leading-snug">{name} next to {thing.name}, at the same scale.</figcaption>
+</figure>
