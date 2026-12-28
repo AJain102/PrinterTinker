@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { still } from './idle';
 
-/** The line on the Experience page. It fills as you scroll, a dot rides on its end, and each entry lights up when the dot gets there. */
+/** The line on the Experience page, until the 3D strand is there or when it cannot be. It fills as you scroll, a dot rides on its end, and each entry lights up when the dot gets there. */
 export function init() {
   const trail = document.querySelector<HTMLElement>('[data-trail]');
   if (!trail) return;
@@ -13,6 +13,7 @@ export function init() {
   let at: number[] = [];
   const now = { y: 0 };
   const draw = () => {
+    if (trail.classList.contains('is-live')) return; // the 3D strand has taken over
     bar.style.transform = `scaleY(${tall ? now.y / tall : 0})`;
     dot.style.transform = `translateY(${now.y}px)`;
     stops.forEach((stop, i) => stop.classList.toggle('on', now.y >= at[i] - 4));

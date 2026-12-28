@@ -1,6 +1,7 @@
 ---
 import Contact from '../components/Contact.astro';
 import Picture from '../components/Picture.astro';
+import StandStory from '../components/StandStory.astro';
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/site';
 
@@ -15,26 +16,115 @@ const schools = [
   ['Tesla STEM High School', '2026 to 2030', '4.0 GPA'],
   ['Inglewood Middle School', '2023 to 2026', 'Hindi Seal of Biliteracy, Knight Crew mentor in 8th grade'],
 ];
+const floaters = [
+  { slug: 'spiral-fidget', x: 0.24, y: 0.27, z: 0.5, size: 0.24 },
+  { slug: 'flexi-octopus', x: 0.78, y: 0.42, z: 0.35, size: 0.2 },
+  { slug: 'planetary-gear-spinner', x: 0.73, y: 0.79, z: 0.5, size: 0.19 },
+  { slug: 'cable-winder', x: 0.23, y: 0.75, z: 0.25, size: 0.14 },
+];
 ---
-<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School. He designs in CAD, builds robots, teaches and gives speeches." image="media/ansh.webp">
-  <div class="wrap grid gap-x-16 gap-y-10 pt-6 pb-16 lg:grid-cols-12 lg:pt-10 lg:pb-24">
-    <div class="lg:col-span-7">
-      <h1 class="text-title">About me</h1>
-      <div class="mt-6 max-w-prose space-y-4 text-lead" data-in-group="rise">
+<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School. He designs in CAD, builds robots, teaches and gives speeches." image="media/ansh.webp" field="sky">
+  <section class="top">
+    <div class="wrap top-in">
+      <h1 class="text-page">About me</h1>
+      <div class="top-words max-w-prose space-y-4 text-lead" data-in-group="rise">
         <p>I started with LEGO robots, then captained a VEX IQ team and wrote all of its code. Now most of what I make is CAD and 3D printing.</p>
         <p>Most of my projects start small: a messy desk or a cable that keeps tangling. The first thing I ever designed in Fusion 360 was <a href={url('models/spiral-fidget/')} class="link">a pair of spiral cones</a>.</p>
         <p>I also like explaining things. I teach at Code Ninjas, and Toastmasters got me comfortable speaking up.</p>
       </div>
-      <h2 class="mt-12 text-head">School</h2>
-      <ul data-in-group="rise" class="mt-4 grid gap-x-10 gap-y-5 text-lg sm:grid-cols-2">
-        {schools.map(([name, when, note]) => <li><p class="font-bold">{name}</p><p>{when}</p><p>{note}</p></li>)}
-      </ul>
-      <h2 class="mt-12 text-head">Skills</h2>
-      <dl data-in-group="rise" class="mt-4 space-y-3 text-lg">
-        {skills.map(([group, items]) => <div class="sm:grid sm:grid-cols-[9rem_1fr]"><dt class="font-bold">{group}</dt><dd>{items}</dd></div>)}
-      </dl>
+      <div class="top-photo">
+        <div data-tilt="9" class="h-full"><Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 34vw, 80vw" class="rounded-xl shadow-[0_2.5rem_4rem_-1.5rem_rgb(22_34_58/.45)]" eager /></div>
+        <canvas aria-hidden="true" data-floaters={JSON.stringify(floaters)}></canvas>
+      </div>
     </div>
-    <div class="max-lg:row-start-1 lg:col-span-5" data-in="print"><div data-tilt="7"><Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 40vw, 100vw" class="h-auto! rounded-lg" eager /></div></div>
-  </div>
-  <Contact />
+  </section>
+
+  <section class="wrap facts" aria-label="School and skills">
+    <h2 class="text-title">School</h2>
+    <ul class="grid gap-x-10 gap-y-6 sm:grid-cols-2" data-in-group="rise">
+      {schools.map(([name, when, note]) => <li><p class="text-head font-bold [font-stretch:112%]">{name}</p><p class="mt-2 text-lead">{when}. {note}</p></li>)}
+    </ul>
+    <h2 class="text-title">Skills</h2>
+    <dl data-in-group="rise">
+      {skills.map(([group, items]) => <div class="skill"><dt class="text-head font-bold [font-stretch:112%]">{group}</dt><dd class="text-lead">{items}</dd></div>)}
+    </dl>
+  </section>
+
+  <div class="bg-fog"><StandStory /></div>
+  <div class="pt-14 lg:pt-20"><Contact /></div>
 </Base>
+
+<script>
+  import { still, whenNear } from '../lib/idle';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-floaters]')!;
+  if (!still()) whenNear(canvas, async () => (await import('../lib/floaters')).createFloaters(canvas));
+</script>
+<style>
+  .top {
+    overflow: clip;
+    background: linear-gradient(var(--color-sky), var(--color-white) 92%);
+  }
+  .top-in {
+    display: grid;
+    gap: 2rem 4rem;
+    padding-block: 0.5rem 3rem;
+  }
+  .top-photo {
+    position: relative;
+    height: min(30rem, 110vw);
+    margin-inline: 2rem;
+  }
+  /* The models float past the edges of the picture. */
+  .top-photo canvas {
+    position: absolute;
+    inset: -20% -40%;
+    width: 180%;
+    height: 140%;
+    pointer-events: none;
+  }
+  .facts {
+    display: grid;
+    gap: 1.5rem 4rem;
+    padding-block: 2rem 4.5rem;
+  }
+  .facts h2:not(:first-child) {
+    margin-top: 2rem;
+  }
+  .skill {
+    padding-block: 1rem;
+    border-top: 2px solid var(--color-steel);
+  }
+  @media (min-width: 1024px) {
+    .top-in {
+      grid-template: auto 1fr / 6fr 5fr;
+      min-height: min(calc(100svh - var(--header)), 54rem);
+      padding-block: 1rem 2rem;
+    }
+    h1 {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+    .top-words {
+      grid-area: 2 / 1;
+      align-self: center;
+    }
+    /* In front of the last letters of the title. */
+    .top-photo {
+      grid-area: 1 / 2 / 3 / 3;
+      height: auto;
+      margin: 5.5rem 13% 3rem;
+    }
+    .facts {
+      grid-template-columns: 4fr 8fr;
+      row-gap: 4.5rem;
+      padding-block: 4rem 6rem;
+    }
+    .facts h2:not(:first-child) {
+      margin-top: 0;
+    }
+    .skill {
+      display: grid;
+      grid-template-columns: 14rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

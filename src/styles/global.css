@@ -19,6 +19,13 @@
 
   --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 
+  /* Page names: as wide as the typeface goes, like letters cut from plate. */
+  --text-display: clamp(3.5rem, 12.4vw, 13.5rem);
+  --text-display--line-height: 0.84;
+  --text-display--letter-spacing: -0.05em;
+  --text-page: clamp(1.75rem, 9.6vw, 10.5rem);
+  --text-page--line-height: 0.9;
+  --text-page--letter-spacing: -0.045em;
   --text-title: clamp(2.25rem, 5.2vw, 4.75rem);
   --text-title--line-height: 0.98;
   --text-title--letter-spacing: -0.035em;
@@ -42,6 +49,10 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: calc(var(--header) + 1rem);
+    /* The menu has a line of its own there. */
+    @media (max-width: 767px) {
+      --header: 6.25rem;
+    }
   }
   body {
     display: flex;
@@ -58,6 +69,11 @@
     font-weight: 700;
     font-stretch: 116%;
     text-wrap: balance;
+  }
+  .text-display,
+  .text-page {
+    font-weight: 800;
+    font-stretch: 125%;
   }
   p {
     text-wrap: pretty;

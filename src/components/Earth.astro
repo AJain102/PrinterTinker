@@ -1,0 +1,162 @@
+---
+import { cards } from '../lib/cards';
+import { url } from '../lib/site';
+
+const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
+---
+{/* Fills its parent. The parent's [data-spot] says where on the page the Earth goes. Every model in it is also a link on the 3D models page. */}
+<div class="earth" data-earth data-base={url('3d/')} data-entries={JSON.stringify(entries)} data-now="shop">
+  <canvas aria-hidden="true"></canvas>
+  <div class="calm"></div>
+  <div class="veil" data-veil></div>
+  <div class="spot" data-spot></div>
+  <p class="tag" data-name aria-hidden="true"></p>
+  <div class="tools">
+    <label class="when-earth">Mountain height <input type="range" min="0" max="250" value="100" data-raise /></label>
+    <button type="button" class="link when-earth" data-replay>Replay the opening</button>
+    <button type="button" class="button button-quiet fill button-small when-shop" data-skip>Skip to the Earth</button>
+  </div>
+</div>
+<script>
+  import { still } from '../lib/idle';
+  const stage = document.querySelector<HTMLElement>('[data-earth]')!;
+  // The opening plays for somebody who arrives or reloads, not for somebody who comes back from another page of the site.
+  const kind = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+  const inside = document.referrer.startsWith(location.origin) && kind !== 'reload';
+  const opening = !still() && kind !== 'back_forward' && !inside && !location.hash;
+  if (!opening) stage.dataset.now = 'earth';
+  const build = async () => {
+    const { createEarth } = await import('../lib/earth');
+    const earth = await createEarth(stage, JSON.parse(stage.dataset.entries!), opening);
+    stage.classList.add('is-live');
+    stage.querySelector('[data-skip]')!.addEventListener('click', earth.skip);
+    stage.querySelector('[data-replay]')!.addEventListener('click', earth.replay);
+    stage.querySelector<HTMLInputElement>('[data-raise]')!.addEventListener('input', (e) => earth.raise(+(e.target as HTMLInputElement).value / 100));
+    // Somebody who scrolls on has seen enough of the opening.
+    addEventListener('scroll', () => scrollY > innerHeight * 0.6 && earth.skip(), { passive: true });
+  };
+  const failed = (error: unknown) => {
+    stage.classList.add('is-off');
+    console.error(error);
+  };
+  // A page that Chrome prepares in the background waits until it is really opened.
+  if ((document as { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', () => build().catch(failed), { once: true });
+  else build().catch(failed);
+</script>
+<style>
+  .earth,
+  canvas,
+  .veil {
+    position: absolute;
+    inset: 0;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    touch-action: pan-y;
+    user-select: none;
+    transition: opacity 500ms;
+  }
+  .is-live canvas {
+    opacity: 1;
+  }
+  canvas:active {
+    cursor: grabbing !important;
+  }
+  .veil {
+    background: var(--color-fog);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Keeps the words easy to read while the room is behind them. */
+  .calm {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--color-fog) 10%, #0000 26% 52%, var(--color-fog) 68%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 700ms 500ms;
+  }
+  .is-live:not([data-now='earth']) .calm {
+    opacity: 0.92;
+  }
+  .spot {
+    position: absolute;
+    inset: 4.75rem 1rem 18.5rem;
+    pointer-events: none;
+  }
+  .tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.3rem 0.75rem;
+    background: var(--color-ink);
+    color: var(--color-white);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .tag:global(.is-on) {
+    opacity: 1;
+  }
+  .tools {
+    position: absolute;
+    right: var(--edge);
+    bottom: 1rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+  .is-live .tools {
+    opacity: 1;
+  }
+  .tools > * {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  [data-skip]:not(:hover) {
+    background: rgb(255 255 255 / 0.85);
+  }
+  .is-off .tools,
+  .earth:not([data-now='shop']) .when-shop,
+  .earth:not([data-now='earth']) .when-earth {
+    display: none;
+  }
+  input {
+    width: 8rem;
+    height: 2.75rem;
+    accent-color: var(--color-blue);
+  }
+  @media (max-width: 1023px) {
+    .tools {
+      left: var(--edge);
+      right: auto;
+      bottom: 0.25rem;
+    }
+    label {
+      display: none !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .calm {
+      background: linear-gradient(90deg, var(--color-fog) 24%, #0000 46%);
+    }
+    .spot {
+      inset: 2.5rem 3vw 3.5rem 40%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-replay] {
+      display: none !important;
+    }
+  }
+</style>

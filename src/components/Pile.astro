@@ -1,0 +1,119 @@
+---
+import { cards } from '../lib/cards';
+
+const picks = ['planetary-gear-spinner', 'flexi-octopus', 'wobble-eye-monster', 'chess-queen-passthrough', 'iris-shutter-fidget', 'two-way-bolt', 'space-rocket-passthrough', 'peekaboo-turtle', 'triple-gear-spinner', 'mini-racer', 'heart-passthrough', 'infinity-cube', 'snowflake-spinner', 'hex-bubble-popper', 'twist-ball-passthrough'].flatMap((slug) => cards.find((c) => c.slug === slug) ?? []);
+---
+{/* Models that fall into the page. The slot is the title they lie in front of. */}
+<div class="pile" data-pile>
+  <slot />
+  <div class="pile-stage pile-live">
+    <canvas aria-hidden="true"></canvas>
+    <p class="wrap pile-label text-head font-bold" data-label aria-hidden="true"></p>
+  </div>
+  <div class="wrap pile-foot">
+    <button type="button" class="button fill button-small pile-live" data-magnetic data-toss><span data-magnetic-label>Toss them all</span></button>
+    <ul class="pile-names" aria-label="Models in the pile">
+      {picks.map((c) => (
+        <li>
+          <a href={c.href} data-toy={c.slug} class="link">
+            <img src={c.image.src} srcset={c.image.set} sizes="(min-width: 1024px) 22vw, 45vw" width={c.image.w} height={c.image.h} alt="" loading="lazy" />
+            {c.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { still, whenNear } from '../lib/idle';
+  // Visitors who ask for less motion get the pictures.
+  if (!still()) {
+    const pile = document.querySelector<HTMLElement>('[data-pile]')!;
+    const toys = [...pile.querySelectorAll<HTMLAnchorElement>('[data-toy]')].map((a) => ({ slug: a.dataset.toy!, name: a.textContent!.trim(), href: a.href, src: `${import.meta.env.BASE_URL}3d/${a.dataset.toy}.glb` }));
+    whenNear(pile, async () => {
+      try {
+        await (await import('../lib/pile')).createPile(pile, toys);
+      } catch (error) {
+        pile.classList.add('is-flat'); // no WebGL: the pictures come back
+        throw error;
+      }
+    });
+  }
+</script>
+
+<style>
+  .pile {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(var(--color-fog), var(--color-white) 78%);
+  }
+  .pile-stage {
+    position: absolute;
+    inset: 0;
+  }
+  .pile-stage canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .pile-label {
+    position: absolute;
+    inset: auto 0 5rem;
+    pointer-events: none;
+  }
+  .pile-foot {
+    position: absolute;
+    inset: auto 0 1rem;
+    pointer-events: none;
+  }
+  .pile-foot > * {
+    pointer-events: auto;
+  }
+  /* The names are for keyboards, screen readers and the version without 3D. */
+  :global(.anim) .pile:not(:global(.is-flat)) {
+    height: calc(100svh - var(--header));
+    min-height: 34rem;
+    max-height: 60rem;
+    @media (max-width: 767px) {
+      max-height: 40rem;
+    }
+  }
+  :global(.anim) .pile:not(:global(.is-flat)) .pile-names:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(html:not(.anim)) .pile-foot,
+  .pile:global(.is-flat) .pile-foot {
+    position: static;
+  }
+  .pile-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .pile-names a {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+  :global(.anim) .pile:not(:global(.is-flat)) img {
+    display: none;
+  }
+  :global(html:not(.anim)) .pile-live,
+  .pile:global(.is-flat) .pile-live {
+    display: none;
+  }
+  :global(html:not(.anim)) .pile-names,
+  .pile:global(.is-flat) .pile-names {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    margin-top: 1.5rem;
+  }
+  .pile-names img {
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+</style>

@@ -45,13 +45,14 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
     const dt = Math.min((now - last) / 1000, 1 / 20);
     last = now;
     raf = step(dt) === false ? 0 : requestAnimationFrame(frame);
-    renderer.render(scene, camera);
     slow = Math.max(0, slow + (dt > 1 / 32 ? 1 : -1));
     if (slow > 45 && sharp > 0.75) {
       sharp = Math.max(0.75, sharp * 0.7);
       slow = 0;
       renderer.setPixelRatio(sharp);
     }
+    // Last, because a new resolution clears the canvas.
+    renderer.render(scene, camera);
   };
   const wake = () => {
     if (raf || !seen) return;

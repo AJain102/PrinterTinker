@@ -1,48 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Globe from '../../components/Globe.astro';
 import Library from '../../components/Library';
+import Lineup from '../../components/Lineup.astro';
+import Pile from '../../components/Pile.astro';
 import { cards } from '../../lib/cards';
 import { kinds } from '../../lib/models';
 ---
-<Base title="3D models" description={`${cards.length} models made in CAD, from a miniature temple to a spinner ring. Turn each one around, take it apart and download the file.`} image="render/planetary-gear-spinner.webp">
-  <div class="bg-fog">
-    <div class="wrap globe-top">
-      <div class="globe-words">
-        <h1 class="text-title">3D models</h1>
-        <p class="mt-4 max-w-sm text-lead">A small world of them. Spin it and open what you like, or <a href="#list" class="link">use the list</a>.</p>
-      </div>
-      <div class="globe-space"><Globe /></div>
+<Base title="3D models" description={`${cards.length} models made in CAD, from a miniature temple to a spinner ring. Turn each one around, take it apart and download the file.`} image="render/planetary-gear-spinner.webp" field="fog">
+  <Pile>
+    <div class="wrap pt-2 lg:pt-4">
+      <h1 class="text-page">3D models</h1>
+      <p class="mt-4 max-w-md text-lead">Grab one and throw it, or click it to take it apart. All {cards.length} are in <a href="#list" class="link relative z-10">the list</a>.</p>
     </div>
-  </div>
-  <div id="list" class="wrap pt-10 pb-20 lg:pt-14">
-    <p class="mb-8 max-w-2xl text-lead">Turn them, take them apart and download the files. The first {cards.filter((c) => c.printed).length} are printed and have photos.</p>
+  </Pile>
+  <section aria-labelledby="scale" class="pt-14 lg:pt-20">
+    <div class="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
+      <h2 id="scale" class="text-title">Side by side</h2>
+      <p class="max-w-md text-lead" data-in="rise">The printed ones, all to the same scale. The temple is 79 cm tall and took six days.</p>
+    </div>
+    <Lineup />
+  </section>
+  <section id="list" class="wrap pt-10 pb-20 lg:pt-14" aria-labelledby="all">
+    <h2 id="all" class="text-title">All {cards.length}</h2>
+    <p class="mt-4 mb-8 max-w-2xl text-lead">Turn them, take them apart and download the files. The first {cards.filter((c) => c.printed).length} are printed and have photos.</p>
     <Library client:load cards={cards} kinds={kinds} />
-  </div>
+  </section>
 </Base>
-
-<style>
-  .globe-top {
-    display: grid;
-    padding-block: 1.5rem;
-  }
-  .globe-words {
-    position: relative;
-    z-index: 1;
-  }
-  .globe-space {
-    height: min(100vw, 34rem, 68svh);
-    margin-inline: calc(var(--edge) * -1);
-  }
-  @media (min-width: 1024px) {
-    .globe-top {
-      grid-template-columns: 5fr 8fr;
-      align-items: center;
-      gap: 2rem;
-      padding-block: 0.5rem;
-    }
-    .globe-space {
-      height: clamp(28rem, calc(100svh - var(--header) - 4rem), 48rem);
-    }
-  }
-</style>

@@ -21,7 +21,7 @@ export async function createLetters(heading: HTMLElement) {
   const model = await loadModel(heading.dataset.letters!);
   model.updateMatrixWorld(true);
   const shapes: THREE.BufferGeometry[] = [];
-  const [front, side, mixed] = [new THREE.Color('#16223a'), new THREE.Color('#3f86e8'), new THREE.Color()];
+  const [front, side, mixed] = [new THREE.Color('#0d1628'), new THREE.Color('#3f86e8'), new THREE.Color()];
   model.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
     const shape = unpack(node);
@@ -36,7 +36,7 @@ export async function createLetters(heading: HTMLElement) {
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = 'hero-letters';
   heading.append(canvas);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.2 });
   const letters: Letter[] = [];
   const mouse = { x: 0, y: 0, on: 0 };
   const lean = { x: 0, y: 0 };

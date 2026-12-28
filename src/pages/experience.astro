@@ -12,41 +12,43 @@ const seen = (slug: string) => {
   return { name: (project ?? bySlug(slug)).name, href: url(`${project ? 'team' : 'models'}/${slug}/`), wide: !(slug in renders) };
 };
 ---
-<Base title="Experience" description="Engineering teams, robotics, teaching, competitions and community work by Ansh Jain.">
-  <div class="wrap pt-6 pb-20 lg:pt-10 lg:pb-28">
-    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-      <h1 class="text-title">Experience</h1>
+<Base title="Experience" description="Engineering teams, robotics, teaching, competitions and community work by Ansh Jain." field="fog">
+  <div class="page bg-fog">
+  <div class="wrap pt-1 pb-10 lg:pt-3 lg:pb-14">
+    <h1 class="text-page">Experience</h1>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-x-12 gap-y-5">
+      <nav class="flex flex-wrap gap-2" aria-label="Parts of this page" data-in-group="rise">
+        {resume.map((group) => <a href={`#${group.id}`} class="grid min-h-11 place-items-center rounded-lg bg-white px-3.5 font-medium transition-colors duration-150 hover:bg-steel">{group.name}</a>)}
+      </nav>
       <Button href={url(resumeFile)}>Open my resume (PDF)</Button>
     </div>
-    <nav class="mt-7 flex flex-wrap gap-2" aria-label="Parts of this page" data-in-group="rise">
-      {resume.map((group) => <a href={`#${group.id}`} class="grid min-h-11 place-items-center rounded-lg bg-fog px-3.5 font-medium transition-colors duration-150 hover:bg-steel">{group.name}</a>)}
-    </nav>
+  </div>
 
-    <div class="mt-12 lg:mt-16" data-trail>
-      <span class="trail-track" aria-hidden="true"></span>
-      <span data-trail-bar aria-hidden="true"></span>
-      <span data-trail-dot aria-hidden="true"></span>
+  <div class="trail" data-trail>
+    <span class="trail-track" aria-hidden="true"></span>
+    <span data-trail-bar aria-hidden="true"></span>
+    <span data-trail-dot aria-hidden="true"></span>
+    <div class="strand" aria-hidden="true"><canvas></canvas></div>
+    <div class="wrap relative">
       {resume.map((group) => (
-        <section class="grid scroll-mt-28 gap-x-0 pb-10 max-lg:pl-10 lg:grid-cols-[23rem_minmax(0,1fr)] lg:pb-20" id={group.id}>
-          <h2 class="self-start text-head max-lg:pt-2 lg:sticky lg:top-[calc(var(--header)+1rem)] lg:max-w-64 lg:pt-3">{group.name}</h2>
+        <section class="group-of scroll-mt-28" id={group.id} aria-labelledby={`${group.id}-name`}>
+          <h2 id={`${group.id}-name`} class="text-title">{group.name}</h2>
           <ul>
             {group.entries.map((e) => {
               const model = e.see && seen(e.see);
               return (
-                <li class="stop relative scroll-mt-28" id={e.id} data-stop>
+                <li class="stop scroll-mt-28" id={e.id} data-stop>
                   <span data-node aria-hidden="true"></span>
-                  <div class="stop-body grid items-center gap-x-10 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_17rem]">
-                    <div>
-                      <p class="font-semibold text-blue">{e.when}</p>
-                      <h3 class="mt-1 text-2xl font-bold [font-stretch:112%]">{e.name}</h3>
-                      {e.role && <p class="mt-0.5 text-lg">{e.role}</p>}
-                      <p class="mt-2 max-w-xl text-lg">{e.result && <strong class="result">{e.result}</strong>} {e.text}</p>
-                    </div>
+                  <div class="stop-body">
                     {model && (
-                      <a href={model.href} class="group block max-md:max-w-64" data-cursor="Open in 3D" data-tilt="20">
-                        <img data-lift src={url(`render/${e.see}-s.webp`)} alt={`${model.name} in 3D`} loading="lazy" class:list={['h-44 w-full object-contain', e.see === 'suas-aircraft' && 'hover-air']} />
+                      <a href={model.href} class="group block" data-cursor="Open in 3D" data-tilt="20">
+                        <img data-lift src={url(`render/${e.see}-s.webp`)} alt={`${model.name} in 3D`} loading="lazy" class:list={['h-40 w-full object-contain lg:h-52', e.see === 'suas-aircraft' && 'hover-air']} />
                       </a>
                     )}
+                    <p class="font-semibold text-blue">{e.when}</p>
+                    <h3 class="mt-1 text-head [font-stretch:112%]">{e.name}</h3>
+                    {e.role && <p class="mt-1 text-lg">{e.role}</p>}
+                    <p class="mt-2 text-lg">{e.result && <strong class="result">{e.result}</strong>} {e.text}</p>
                   </div>
                 </li>
               );
@@ -56,16 +58,91 @@ const seen = (slug: string) => {
       ))}
     </div>
   </div>
+  </div>
 </Base>
 
+<script>
+  import { still } from '../lib/idle';
+  const trail = document.querySelector<HTMLElement>('[data-trail]')!;
+  // Without WebGL the flat line stays.
+  if (!still()) import('../lib/filament').then(({ createFilament }) => createFilament(trail, trail.querySelector('canvas')!)).catch(console.error);
+</script>
+
 <style>
-  /* The dots sit on the line, which runs left of the entries. */
+  .trail {
+    --x: calc(var(--edge) + 0.75rem);
+    position: relative;
+    padding-bottom: 5rem;
+  }
+  .strand {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .strand canvas {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    z-index: 1;
+  }
+  .trail:global(.is-live) :is(.trail-track, [data-trail-bar], [data-trail-dot]),
+  .trail:global(.is-live) [data-node] {
+    visibility: hidden;
+  }
+  .group-of {
+    padding: 1rem 0 2.5rem 3rem;
+  }
+  ul {
+    display: grid;
+    gap: 2.25rem;
+    margin-top: 1.5rem;
+  }
+  .stop {
+    position: relative;
+  }
+  /* A slab with an edge you can see, like something lying on the print bed. */
+  .stop-body {
+    border-radius: 12px;
+    background: var(--color-white);
+    padding: 1.25rem 1.25rem 1.5rem;
+    box-shadow: 0 7px 0 var(--color-steel), 0 26px 34px -14px rgb(22 34 58 / 0.28);
+  }
   .stop [data-node] {
-    left: calc(-2.5rem + 0.125rem);
+    left: calc(-2.25rem - 0.4375rem);
+    top: 1.6rem;
   }
   @media (min-width: 1024px) {
-    .stop [data-node] {
-      left: calc(-3.5rem - 0.4375rem);
+    .trail {
+      --x: 50%;
+    }
+    .stop-body {
+      padding: 1.75rem 2rem 2rem;
+    }
+    .group-of {
+      padding: 1.5rem 0 3rem;
+    }
+    h2 {
+      max-width: 42%;
+    }
+    /* Two columns with a lane between them. The right one starts lower, so the strand swings from side to side. */
+    ul {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem 13rem;
+      margin-top: 2.5rem;
+    }
+    .stop:nth-child(even) {
+      margin-top: 6rem;
+    }
+    .stop:nth-child(odd) [data-node] {
+      left: auto;
+      right: -3.25rem;
+    }
+    .stop:nth-child(even) [data-node] {
+      left: -3.25rem;
+    }
+    .stop:nth-child(even) {
+      --swing: -24deg;
     }
   }
 </style>

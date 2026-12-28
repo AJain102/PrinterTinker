@@ -1,0 +1,76 @@
+---
+import Picture from './Picture.astro';
+import { bySlug } from '../lib/models';
+import { url } from '../lib/site';
+
+const stand = bySlug('phone-stand-v1');
+const steps = [
+  ['Drawing', 'Two hours in TinkerCAD, with a slot for the cable and a hole for a watch charger.'],
+  ['Printing', 'Forty-five minutes in gray PLA.'],
+  ['In use', 'It charges a phone and an Apple Watch in one spot. Then I drew V2, because the angle was fixed.'],
+];
+---
+<section data-build aria-labelledby="build-title">
+  <div class="build-inner wrap">
+    <div class="relative z-10 lg:self-center">
+      <h2 id="build-title" class="text-title">How I made a phone stand</h2>
+      <ol class="build-steps mt-4 lg:mt-9">
+        {steps.map(([title, text]) => (
+          <li data-step>
+            <h3 class="text-head">{title}</h3>
+            <p class="mt-1 max-w-sm text-lead">{text}</p>
+          </li>
+        ))}
+      </ol>
+      <button type="button" data-pause class="link mt-6 py-2 motion-reduce:hidden lg:mt-8">Pause animations</button>
+    </div>
+    <div class="build-stage relative min-h-0 overflow-hidden">
+      <canvas class="absolute inset-0 h-full w-full motion-reduce:hidden" data-src={url('3d/phone-stand-v1-flat.glb')} data-color={stand.color} role="img" aria-label="3D model of the phone stand, drawing and printing itself"></canvas>
+      <div class="absolute inset-0 overflow-hidden" data-photo><Picture photo={stand.photos![0]} sizes="(min-width: 1024px) 55vw, 100vw" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .build-inner {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 3.5rem 4rem;
+  }
+  .build-steps {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .build-stage {
+    aspect-ratio: 1;
+  }
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    /* One step at a time, all in the same spot. */
+    .build-steps > * {
+      grid-area: 1 / 1;
+    }
+  }
+  @media (max-width: 1023px) and (max-height: 600px) and (orientation: landscape) {
+    .build-inner {
+      grid-template-columns: 1fr 1fr;
+    }
+    .build-stage {
+      aspect-ratio: auto;
+      height: calc(100svh - 6rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .build-inner {
+      grid-template-columns: 5fr 7fr;
+      gap: 3rem;
+      padding-block: 5rem;
+    }
+    .build-steps {
+      gap: 2rem;
+    }
+    .build-stage {
+      aspect-ratio: auto;
+      height: clamp(26rem, 72svh, 40rem);
+    }
+  }
+</style>

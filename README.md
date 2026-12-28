@@ -39,6 +39,8 @@ They are all named after the model's `slug`, the last part of its address.
 | `src/data/renders.json` | The size of that picture and of the real thing in millimetres |
 | `public/files/<slug>.stl` or `<slug>.zip` | The download |
 
+The Earth on the home page uses NASA's Blue Marble pictures and height map, which are free for anyone to use.
+
 Photos go in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).
 `npm test` tells you if a file is missing. The files of team projects belong to the team, so they are never in `public/files`.
 
