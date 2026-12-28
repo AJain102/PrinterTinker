@@ -3,7 +3,7 @@ import type { Project } from './projects.ts';
 const orange = '#f26a2e';
 
 /**
- * Kept apart from `projects` because the front page counts those as printed, and these have no print yet. The pictures are renders.
+ * Kept apart from `projects` because those are printed, and these have no print yet. The pictures are renders.
  * Print times and weights are Bambu Studio's estimates.
  */
 export const fusionModels: Project[] = [

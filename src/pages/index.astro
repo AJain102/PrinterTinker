@@ -6,7 +6,7 @@ import Hello from '../components/Hello.astro';
 import Picture from '../components/Picture.astro';
 import PrintShow from '../components/PrintShow';
 import TeamArt from '../components/TeamArt.astro';
-import { bySlug, projects } from '../lib/projects';
+import { bySlug, models as allModels } from '../lib/projects';
 import { url } from '../lib/site';
 
 const models = ['jss-temple', 'cable-winder', 'spiral-fidget', 'desk-organizer'].map((slug) => {
@@ -39,7 +39,7 @@ const steps = [
     <a href={url('work/')} data-cursor="Open" class="door bg-orange lg:col-span-7 lg:row-span-2">
       <span class="door-title lg:text-7xl!">Projects<Arrow /></span>
       <span class="block h-48 sm:h-72 lg:h-80"><TeamArt slug="herc-rover" /></span>
-      <span class="font-display max-w-md text-xl leading-snug font-semibold">A rover, an aircraft, two robots and {projects.length} things I designed and 3D printed.</span>
+      <span class="font-display max-w-md text-xl leading-snug font-semibold">A rover, an aircraft, two robots and {allModels.length} 3D models.</span>
     </a>
     <a href={url('experience/')} data-cursor="Open" class="door bg-ink text-paper lg:col-span-5">
       <span class="door-title">Experience<Arrow /></span>
