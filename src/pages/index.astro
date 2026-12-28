@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Contact from '../components/Contact.astro';
+import Month from '../components/Month';
 import Lineup from '../components/Lineup.astro';
 import PrintShow from '../components/PrintShow';
 import { cards } from '../lib/cards';
 import { bySlug } from '../lib/models';
+import { months } from '../lib/months';
 import { url } from '../lib/site';
 import { teamBySlug } from '../lib/team';
 
@@ -13,6 +15,7 @@ const shows = ['jss-temple', 'cable-winder', 'spiral-fidget', 'desk-organizer'].
   const { name, color } = bySlug(slug);
   return { name, color: color!, up: 'y' as const, src: url(`3d/${slug}.glb`), href: url(`models/${slug}/`) };
 });
+const picks = months.map(({ slug, why }) => ({ ...cards.find((c) => c.slug === slug)!, why }));
 const motions = { rover: teamBySlug('herc-rover').motion.parts, plane: teamBySlug('suas-aircraft').motion.parts };
 // One small scene and one button for every other page. The pictures are for browsers without 3D.
 const doors = [
@@ -42,6 +45,8 @@ const doors = [
     </div>
     <Lineup />
   </section>
+
+  <section class="on-sky" aria-label="Model of the month"><Month client:visible={{ rootMargin: '300px' }} {picks} /></section>
 
   <section class="doors" aria-label="The other pages" data-doors data-motions={JSON.stringify(motions)} data-picture={url('media/ansh.webp')}>
     <canvas aria-hidden="true"></canvas>

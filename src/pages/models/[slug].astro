@@ -5,13 +5,16 @@ import Button from '../../components/Button.astro';
 import Clip from '../../components/Clip.astro';
 import Picture from '../../components/Picture.astro';
 import RealSize from '../../components/RealSize.astro';
+import Surprise from '../../components/Surprise.astro';
 import Base from '../../layouts/Base.astro';
 import Viewer from '../../viewer/Viewer';
+import shop from '../../data/shop.json';
 import { card } from '../../lib/cards';
 import { bySlug, models } from '../../lib/models';
 import { plays } from '../../lib/plays';
 import { render, size } from '../../lib/renders';
 import { feedbackOpen, url } from '../../lib/site';
+import { storyOf } from '../../lib/stories';
 
 export const getStaticPaths = () =>
   models.map((model) => {
@@ -28,15 +31,10 @@ const file = kind && {
   href: url(`files/${m.slug}.${kind}`),
   about: `${kind === 'zip' ? 'STL in a zip' : 'STL'}, ${(statSync(`public/files/${m.slug}.${kind}`).size / 1e6).toFixed(1)} MB`,
 };
+const story = storyOf(m.slug);
+// Only the models whose page in the shop is open. The names there are sometimes shorter.
+const sold = (shop as Record<string, string>)[m.slug];
 const other = m.see && bySlug(m.see);
-const swatches = [
-  { name: 'White', color: '#f3f2ec' },
-  { name: 'Blue', color: '#2f6fc4' },
-  { name: 'Light blue', color: '#9cc9e6' },
-  { name: 'Green', color: '#3d8c5c' },
-  { name: 'Red', color: '#c93b35' },
-  { name: 'Black', color: '#3b424b' },
-];
 // Every photo keeps its own shape. A row of them lines up because each one grows by how wide it is.
 const photos = await Promise.all(
   (m.photos ?? []).map(async (photo) => {
@@ -51,7 +49,7 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
     <div class="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div class="max-lg:order-2">
         {r ? (
-          <Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} motion={r.moves ? plays : undefined} {swatches} className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-11rem))]" />
+          <Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} motion={r.moves ? plays : undefined} filaments className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-15rem))]" />
         ) : (
           <Picture photo={m.photos![0]} sizes="(min-width: 1024px) 55vw, 100vw" class="h-auto!" eager />
         )}
@@ -61,9 +59,11 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
         <h1 class="mt-1 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-[-0.03em]">{m.name}</h1>
         <p class="mt-4 text-lead font-semibold">{m.line}</p>
         <div class="mt-4 max-w-prose space-y-4 text-lg">{m.body.map((text) => <p>{text}</p>)}</div>
-        <p class="mt-4">{m.facts}{r && ` It measures ${size(r.real)}.`}</p>
+        <p class="mt-4">{m.facts}{r && <> It measures {size(r.real)}. <a href={`${url('models/compare/')}?a=${m.slug}&b=phone`} class="link">Compare its size</a></>}</p>
+        {story && <p class="mt-4"><a href={url(`models/${story.slug}/story/`)} class="link">Read the story: {story.title}</a></p>}
         {other && <p class="mt-4"><a href={url(`models/${other.slug}/`)} class="link">Compare it with {other.name}</a></p>}
         {file && <p class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2"><Button href={file.href} download>Download the 3D file</Button> <span>{file.about}</span></p>}
+        {sold && <p class:list={[file ? 'mt-3' : 'mt-7']}><a href={`https://shop.shape-shack.workers.dev/shop/${sold}`} class="link inline-block py-2">See it in the shop</a></p>}
         {m.photos && feedbackOpen && <p class="mt-6">Did I make you one? <a href={`${url('feedback/')}?item=${m.slug}`} class="link">Tell me how it’s holding up</a>.</p>}
       </div>
     </div>
@@ -87,7 +87,7 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
       </div>
     )}
 
-    <h2 class="mt-16 text-head lg:mt-24">More under “{m.kind}”</h2>
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-4 lg:mt-24"><h2 class="text-head">More under “{m.kind}”</h2><Surprise quiet /></div>
     <ul class="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4" data-in-group="drop">
       {more.map(card).map((c) => (
         <li>

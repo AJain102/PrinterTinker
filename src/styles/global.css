@@ -4,6 +4,7 @@
 @import './print.css';
 @import './reveal.css';
 @import './opening.css';
+@import './night.css';
 
 /* The colors come from the rover's own CAD: pale steel, navy and helmet blue. */
 @theme {
@@ -142,6 +143,34 @@
     color: var(--color-ink);
     &:hover {
       border-color: var(--color-ink);
+    }
+  }
+}
+
+@layer components {
+  /* A spool of filament seen from the side: the hub with its hole, the wound filament in its own color, and the clear rim. */
+  .spool {
+    display: block;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--color-white) 0 13%, var(--color-slate) 14% 30%, #0000 31%),
+      repeating-radial-gradient(circle, #0000 0 2px, rgb(0 0 0 / 0.13) 2.5px 3px),
+      currentColor;
+    box-shadow:
+      0 0 0 1px rgb(22 34 58 / 0.35),
+      0 3px 5px rgb(22 34 58 / 0.22);
+    outline-offset: 3px;
+    transition: transform 260ms var(--ease-out-expo);
+    .group:hover > & {
+      transform: rotate(70deg) scale(1.08);
+    }
+    .group:active > & {
+      transform: scale(0.94);
+    }
+    .group[aria-pressed='true'] > & {
+      outline: 3px solid var(--color-blue);
     }
   }
 }

@@ -1,0 +1,40 @@
+---
+import Picture from '../../../components/Picture.astro';
+import StoryEnd from '../../../components/StoryEnd.astro';
+import Base from '../../../layouts/Base.astro';
+import { bySlug } from '../../../lib/models';
+import { render } from '../../../lib/renders';
+import Viewer from '../../../viewer/Viewer';
+const m = bySlug('laptop-stand');
+const r = render(m.slug)!;
+const steps = [
+  { src: 'stand-print3', text: 'Folded, it is a flat bundle 21 cm long and 13 mm thick.' },
+  { src: 'stand-print1', text: 'The X in the middle opens like scissors and pushes the two rails apart.' },
+  { src: 'stand-print5', text: 'The laptop sits on the two rails, with air under it.' },
+].map((s) => ({ ...s, photo: m.photos!.find((p) => p.src === s.src)! }));
+---
+<Base title="A stand made of joints" description="A laptop stand in fourteen parts that folds flat. The hard part was joints that lock and still fold." image="render/laptop-stand.webp" field="mint" glb={r.glb}>
+  <div class="on-mint">
+    <div class="wrap grid items-center gap-x-14 gap-y-6 pt-6 pb-12 lg:grid-cols-12 lg:pt-8 lg:pb-16">
+      <div class="lg:col-span-7"><Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} className="h-[min(26rem,56svh)] lg:h-[min(40rem,calc(100svh-11rem))]" /></div>
+      <div class="max-lg:order-first lg:col-span-5">
+        <h1 class="text-title">A stand made of joints</h1>
+        <p class="mt-5 max-w-prose text-lead">It has fourteen parts, and most of them are there so that it can fold.</p>
+        <p class="mt-4 max-w-prose text-lg">A joint that is too tight won’t fold. One that is too loose won’t lock. These have to click firmly at a set height, hold up a laptop, and then let go again. Getting those gaps right was the hard part of the two days it took to design.</p>
+      </div>
+    </div>
+  </div>
+  <ol class="wrap grid gap-x-5 gap-y-8 pt-14 sm:grid-cols-3 lg:pt-20">
+    {steps.map(({ photo, text }) => (
+      <li>
+        <Picture photo={{ ...photo, pos: '50% 60%' }} sizes="(min-width: 640px) 31vw, 100vw" class="aspect-4/5 h-auto! rounded-lg" />
+        <p class="mt-3 max-w-prose text-lg">{text}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="wrap pt-14 lg:pt-28">
+    <h2 class="text-head">After more than six months</h2>
+    <p class="mt-4 max-w-prose text-lg">It has been in use every day since, and none of the joints has failed. It takes about two hours to print in white PLA.</p>
+  </div>
+  <StoryEnd slug={m.slug} />
+</Base>

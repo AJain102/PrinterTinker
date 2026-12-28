@@ -24,6 +24,7 @@ const poster = { src: url(`render/${p.slug}-poster.webp`), w: 1600, h: 1200 };
     <div class="space-y-3 text-lg lg:col-span-5">
       <p>{p.facts}</p>
       <p>{p.size}, from {p.parts} parts in the CAD file. The colors here are not all the real ones.</p>
+      <p><a href={url(`team/${p.slug}/case-study/`)} class="link">Read how it was designed</a></p>
       <p><a href={url(`team/${other.slug}/`)} class="link">See the {other.name}</a></p>
     </div>
   </div>

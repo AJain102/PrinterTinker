@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { unpack } from '../viewer/parts';
 import { onPause, opened, paused } from './idle';
+import { night, onNight } from './night';
 import { createWorld, ease, loadModel } from './world';
 
 /** The letters in each file, in the order they are stored. 100 units are one em. */
@@ -25,7 +26,21 @@ export async function loadGlyphs(src: string) {
   });
   return found;
 }
-export const glyphMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.2 });
+/** The dark faces turn white at night. */
+const face = { value: new THREE.Color() };
+export const glyphMaterial = () => {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.2 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.face = face;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 face;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(face, diffuseColor.rgb, smoothstep(0.02, 0.5, vColor.b));');
+  };
+  const paint = () => void face.value.set(night() ? '#e9f0f8' : FRONT);
+  paint();
+  onNight(paint);
+  return material;
+};
 
 interface Letter {
   mesh: THREE.Mesh;

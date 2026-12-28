@@ -1,5 +1,6 @@
 import { onPause } from './idle';
 import { init as loops } from './loops';
+import { init as night } from './night';
 import { init as opening } from './opening';
 import { init as pointer } from './pointer';
 import { init as reveal } from './reveal';
@@ -8,6 +9,7 @@ import { init as trail } from './trail';
 opening();
 pointer();
 loops();
+night();
 reveal();
 trail();
 onPause((value) => document.documentElement.toggleAttribute('data-paused', value));

@@ -1,0 +1,48 @@
+---
+import Clip from '../../../components/Clip.astro';
+import Picture from '../../../components/Picture.astro';
+import StoryEnd from '../../../components/StoryEnd.astro';
+import plate from '../../../data/worm-plate.json';
+import Base from '../../../layouts/Base.astro';
+import { bySlug } from '../../../lib/models';
+import { render } from '../../../lib/renders';
+import Viewer from '../../../viewer/Viewer';
+const m = bySlug('worm-fidget');
+const r = render(m.slug)!;
+---
+<Base title="The fidget that would not bend" description="The first worm fidget came off the printer in one stiff piece. The second is 24 flat pieces that snap together, and it bends." image="render/worm-fidget.webp" field="fog">
+  <section class="bg-fog">
+    <div class="wrap grid items-center gap-x-14 gap-y-8 pt-6 pb-14 lg:grid-cols-12 lg:pt-10 lg:pb-20">
+      <div class="lg:col-span-5">
+        <h1 class="text-title">The fidget that would not bend</h1>
+        <p class="mt-5 max-w-prose text-lead">I printed the first version in one piece. It came out stiff.</p>
+        <p class="mt-4 max-w-prose text-lg">A shape like this only moves if every crossing is a small hinge. So I drew it again, with every strip as a piece of its own.</p>
+      </div>
+      <Clip {...m.video!} class="aspect-4/3 w-full rounded-lg object-cover lg:col-span-7" />
+    </div>
+  </section>
+
+  <section class="wrap grid items-center gap-x-14 gap-y-8 py-14 lg:grid-cols-12 lg:py-20">
+    <svg viewBox="-1 -1 259 256" role="img" aria-label="Outlines of the 24 flat pieces as they lie on the printer. Twelve are marked 1 to 12 and twelve are marked A to L." class="w-full lg:col-span-7">
+      <path d={plate.pieces.join('')} class="fill-sky stroke-ink" stroke-width="0.5" fill-rule="evenodd" />
+      <path d={plate.marks.join('')} class="fill-ink" fill-rule="evenodd" />
+    </svg>
+    <div class="lg:col-span-5">
+      <h2 class="text-head">24 flat pieces</h2>
+      <p class="mt-4 max-w-prose text-lg">This is the print file, seen from above. Each piece is an oval, 1.2 mm thick. Twelve have slots from below and are marked 1 to 12. Twelve have slots from above and are marked A to L.</p>
+      <p class="mt-4 max-w-prose text-lg">The marks give the order. The ovals grow toward the middle and shrink again, and some differ by only a few millimeters, so without marks it would be a jigsaw puzzle with no picture.</p>
+      <p class="mt-4 max-w-prose text-lg">Look closely at the slots. The numbered ones have a narrow neck, and the lettered ones end in a thin bridge with a hole behind it. The neck snaps over the bridge, so the pieces can turn but not fall out.</p>
+    </div>
+  </section>
+
+  <section class="wrap grid items-start gap-x-5 gap-y-8 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <Viewer client:visible assemble name={m.name} src={r.glb} poster={r} lean={26} parts={r.parts} className="h-[min(26rem,60svh)] rounded-lg bg-fog lg:h-136" />
+    </div>
+    <div class="grid grid-cols-2 gap-3 lg:col-span-6 lg:h-136 lg:gap-5">
+      {m.photos!.map((photo) => <Picture {photo} sizes="(min-width: 1024px) 24vw, 48vw" class="rounded-lg max-lg:aspect-3/4 lg:h-136!" />)}
+    </div>
+    <p class="max-w-prose text-lg lg:col-span-6">Put together, it squeezes round or stretches long. It took three hours to print, in blue and red PLA.</p>
+  </section>
+  <StoryEnd slug={m.slug} />
+</Base>

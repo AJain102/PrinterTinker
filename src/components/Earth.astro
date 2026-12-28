@@ -63,6 +63,10 @@ const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, h
   .is-live canvas {
     opacity: 1;
   }
+  /* The lamp above the page adds its own light to the room. */
+  :global(.night) .earth:not([data-now='earth']) canvas {
+    filter: brightness(0.58);
+  }
   canvas:active {
     cursor: grabbing !important;
   }
@@ -126,7 +130,7 @@ const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, h
     gap: 0.75rem;
   }
   [data-skip]:not(:hover) {
-    background: rgb(255 255 255 / 0.85);
+    background: color-mix(in srgb, var(--color-white) 85%, #0000);
   }
   .is-off .tools,
   .earth:not([data-now='shop']) .when-shop,

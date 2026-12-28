@@ -1,0 +1,51 @@
+---
+import Picture from '../../../components/Picture.astro';
+import StoryEnd from '../../../components/StoryEnd.astro';
+import Base from '../../../layouts/Base.astro';
+import { bySlug } from '../../../lib/models';
+import { render } from '../../../lib/renders';
+import { url } from '../../../lib/site';
+import Viewer from '../../../viewer/Viewer';
+const m = bySlug('jss-temple');
+const r = render(m.slug)!;
+const photo = (src: string) => m.photos!.find((p) => p.src === src)!;
+---
+<Base title="A temple in ten prints" description="The miniature Jain temple is 79 cm tall. It was cut into ten pieces, printed over six days and put together." image="render/jss-temple.webp" field="fog" glb={url('3d/temple-pieces.glb')}>
+  <section class="bg-fog">
+    <div class="wrap grid items-center gap-x-14 gap-y-6 pt-6 pb-12 lg:grid-cols-12 lg:pt-8 lg:pb-16">
+      <div class="lg:col-span-5">
+        <h1 class="text-title">A temple in ten prints</h1>
+        <p class="mt-5 max-w-prose text-lead">The Jain Society of Seattle uses it to hold a deity figurine at events. It is 79 cm tall, so it had to be cut up before it could be printed.</p>
+        <p class="mt-4 max-w-prose text-lg">None of the ten pieces is taller than 25 cm. The base is in quarters. So is the roof. The dome and the finial on top are one print each.</p>
+      </div>
+      <div class="lg:col-span-7"><Viewer client:load eager assemble name="The temple in ten pieces" src={url('3d/temple-pieces.glb')} poster={r} side={30} lean={12} parts={10} fill={0.95} className="h-[min(30rem,64svh)] lg:h-[min(46rem,calc(100svh-10rem))]" /></div>
+    </div>
+  </section>
+
+  <section class="wrap grid items-center gap-x-14 gap-y-8 py-14 lg:grid-cols-12 lg:py-20">
+    <div class="lg:col-span-6">
+      <h2 class="text-head">First, five days of drawing</h2>
+      <p class="mt-4 max-w-prose text-lg">I modeled all of it from scratch in Fusion 360: four steps, four turned columns, an arch with scallops on each side, a curved dome and a stacked finial.</p>
+      <h2 class="mt-10 text-head">Then, where to cut</h2>
+      <p class="mt-4 max-w-prose text-lg">Two cuts run straight down the middle, so one base quarter is a corner of the steps with half a column on it. The columns are cut halfway up.</p>
+      <p class="mt-4 max-w-prose text-lg">The roof quarters are upside down in the print files. That way the flat cut under the dome lies on the bed, and the arches and columns grow up from it.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-3 lg:col-span-6 lg:gap-5">
+      {['temple-cad2', 'temple-cad7'].map((src) => <Picture photo={{ ...photo(src), whole: true }} sizes="(min-width: 1024px) 24vw, 48vw" class="aspect-3/4 rounded-lg bg-fog" />)}
+    </div>
+  </section>
+
+  <section class="on-ink bg-ink text-white">
+    <div class="wrap grid items-center gap-x-14 gap-y-8 py-14 lg:grid-cols-12 lg:py-20">
+      <div class="grid grid-cols-2 gap-3 lg:col-span-7 lg:gap-5">
+        {['temple-print1', 'temple-print2'].map((src) => <Picture photo={photo(src)} sizes="(min-width: 1024px) 28vw, 48vw" class="aspect-3/4 rounded-lg" />)}
+      </div>
+      <div class="lg:col-span-5">
+        <h2 class="text-head">Six days of printing</h2>
+        <p class="mt-4 max-w-prose text-lg">All of it is white PLA. In the first photo you can still find the cuts: one runs up the front of the dome’s base, and one goes around each column.</p>
+        <p class="mt-4 max-w-prose text-lg">In the second photo it is at an event for the Jain Society, dressed up with gold trim, strings of pearls and flowers.</p>
+      </div>
+    </div>
+  </section>
+  <StoryEnd slug={m.slug} />
+</Base>

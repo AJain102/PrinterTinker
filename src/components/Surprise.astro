@@ -1,0 +1,16 @@
+---
+import Button from './Button.astro';
+import { models } from '../lib/models';
+import { url } from '../lib/site';
+const { quiet, class: className } = Astro.props as { quiet?: boolean; class?: string };
+---
+{/* A normal link, so the browser can load the page ahead. It gets a new model each time the page is shown. */}
+<span data-surprise={models.map((m) => m.slug).join(' ')} class={className}><Button {quiet} href={url(`models/${models[0].slug}/`)}>Surprise me</Button></span>
+<script>
+  addEventListener('pageshow', () => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-surprise]')) {
+      const slugs = el.dataset.surprise!.split(' ').filter((slug) => !location.pathname.includes(`/${slug}/`));
+      el.querySelector('a')!.href = `${import.meta.env.BASE_URL}models/${slugs[Math.floor(Math.random() * slugs.length)]}/`;
+    }
+  });
+</script>

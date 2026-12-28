@@ -1,0 +1,31 @@
+---
+import CaseStudy, { type Step } from './CaseStudy';
+import Button from './Button.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+import { teamBySlug } from '../lib/team';
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  steps: Step[];
+}
+const { slug, title, description, steps } = Astro.props;
+const p = teamBySlug(slug);
+const { name, side, lean, parts, motion } = p;
+const src = url(`3d/${slug}.glb`);
+---
+<Base {title} {description} image={`render/${slug}.webp`} field={p.field} glb={src}>
+  <div class={`on-${p.field}`}>
+    <div class="wrap pt-6 pb-12 lg:pt-10 lg:pb-16">
+      <h1 class="max-w-6xl text-title">{title}</h1>
+      <div class="mt-6 max-w-[68ch] space-y-4 text-lead"><slot name="problem" /></div>
+    </div>
+  </div>
+  <div class="wrap pt-0 lg:pt-10"><CaseStudy client:load {...{ name, side, lean, parts, motion, steps, src }} poster={{ src: url(`render/${slug}-poster.webp`), w: 1600, h: 1200 }} /></div>
+  <slot />
+  <div class="wrap flex flex-wrap items-center gap-x-8 gap-y-4 py-14 lg:py-20">
+    <Button href={url(`team/${slug}/`)}>Take the {name.split(' ').pop()} apart</Button>
+    <a href={url('team/')} class="link py-2 text-lg">Back to Team projects</a>
+  </div>
+</Base>

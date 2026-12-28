@@ -1,0 +1,61 @@
+---
+import CasePage from '../../../components/CasePage.astro';
+const handbook = 'https://www.nasa.gov/wp-content/uploads/2026/08/2027-herc-handbook-layout-aug6-508-1.pdf';
+const steps = [
+  {
+    system: 'Frame',
+    title: 'A frame that folds',
+    need: 'NASA: folded up, the rover has to fit in a cube with 5-foot sides. Ready to drive, it can be 5 feet wide at most.',
+    text: 'Our rover is 2 m long, so the front of the frame folds. A hinge block on each side joins the long side rails to a short section that carries the front axle. It is 1.48 m wide, which leaves less than 5 cm to spare.',
+  },
+  {
+    system: 'Wheels',
+    title: 'Wheels nobody sells',
+    need: 'NASA: teams design and make their own wheels, tread and spokes included, and there can’t be air in them. Only the hub may be bought.',
+    text: 'There are four, 635 mm across. Each one is an aluminum rim on eight spokes. A rubber strip around the outside is the tread.',
+  },
+  {
+    system: 'Drivetrain',
+    title: 'Pedals, and nothing to help them',
+    need: 'NASA: people power it. Springs, flywheels and batteries are not allowed. A rider’s feet stay at least 12 inches off the ground.',
+    text: 'Each rider has a crank and a chain to the rear axle. At the bottom of a turn the pedals are still 36 cm up, or 14 inches. One brake lever pulls a cable that splits and works a disc on each side, because the brakes have to hold the rover and both riders on a 30-degree slope.',
+  },
+  {
+    system: 'Steering',
+    title: 'Steering in a tight circle',
+    need: 'NASA: it has to turn within a 10-foot radius.',
+    text: 'The steering wheel turns a column. A drag link carries that forward to a tie rod, and the tie rod turns both front wheels on their kingpins.',
+  },
+  {
+    system: 'Seats',
+    title: 'Seats you stay in',
+    need: 'NASA: each rider needs a belt that holds in a sudden stop. Three-point belts are preferred.',
+    text: 'Both seats have a lap belt and a shoulder belt, and a hoop behind them that the shoulder belts hang from. The gray riders in the model are there to check that people fit.',
+  },
+  {
+    system: 'Task tool',
+    title: 'A camera on a mast',
+    need: 'NASA: a radio voice asks for photos of a square, circle or triangle through a color filter, and for the distance to one of them. They are up to 50 feet away.',
+    text: 'The mast at the front holds a camera that pans and tilts on two servos, with a filter wheel in front of it. A Raspberry Pi Zero runs it. The thin rod is the antenna that picks up NASA’s radio.',
+  },
+];
+---
+<CasePage slug="herc-rover" title="Designing a rover from a rulebook" description="NASA’s Human Exploration Rover Challenge has a rulebook. This is what the rules turned into in CAD, from a folding frame to homemade wheels." {steps}>
+  <Fragment slot="problem">
+    <p>In NASA’s Human Exploration Rover Challenge, two riders pedal a rover their team built over a half-mile course. There are ten obstacles, including boulders, loose sand and a 5-foot hill, and eight minutes to finish.</p>
+    <p>The <a href={handbook} class="link">2027 handbook</a> says what the rover may and may not be. I lead the CAD, so a lot of my work is turning its rules into parts. Here are six of them.</p>
+  </Fragment>
+  <section class="on-ink bg-ink text-white">
+    <div class="wrap grid gap-x-14 gap-y-10 py-14 lg:grid-cols-2 lg:py-20">
+      <div>
+        <h2 class="text-title">What changed: the rims</h2>
+        <p class="mt-5 max-w-prose text-lg">The first plan was to cut the rims out of a sheet of aluminum. The sheet is 48 inches long, and a 25-inch wheel needs about 78 inches of rim. Every rim would have needed two joints.</p>
+        <p class="mt-4 max-w-prose text-lg">Now the parts list has one long flat bar for each wheel, cut to 80 inches and rolled into a circle. That is one joint per wheel instead of two.</p>
+      </div>
+      <div class="lg:self-end">
+        <h2 class="text-head">The result comes in April</h2>
+        <p class="mt-4 max-w-prose text-lg">The competition is April 22 to 24, 2027, in Huntsville, Alabama. Until then this is a design, and the model on this page is where it stands: 111 parts, drawn in Onshape.</p>
+      </div>
+    </div>
+  </section>
+</CasePage>

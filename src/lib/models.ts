@@ -133,7 +133,7 @@ export const projects: Model[] = [
     line: 'Adjustable version of V1.',
     body: [
       'V1 had one fixed angle. For V2 I started over and gave it a ratcheted base that locks at several angles.',
-      'It is also wider, so bigger phones fit. The adjustable hinge is why it took five hours to design instead of two.',
+      'The adjustable hinge is why it took five hours to design instead of two.',
     ],
     facts: 'Fusion 360, white PLA. An hour to print.',
     photos: [

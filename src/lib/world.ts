@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { night, onNight } from './night';
 
 export const loadModel = async (src: string) => (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(src)).scene;
 /** Moves a value toward another at the same speed on every screen. */
@@ -17,13 +18,22 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
   const camera = new THREE.PerspectiveCamera(fov);
   const sun = new THREE.DirectionalLight('#fff', 2.1);
   sun.position.set(-4, 9, 6);
-  scene.add(sun, new THREE.HemisphereLight('#ffffff', '#8fa3b8', 0.55));
+  const sky = new THREE.HemisphereLight('#ffffff', '#8fa3b8');
+  scene.add(sun, sky);
   // Something to reflect, so plastic looks like plastic.
   const studio = new THREE.PMREMGenerator(renderer);
   const room = studio.fromScene(new RoomEnvironment(), 0.04);
   studio.dispose();
   scene.environment = room.texture;
-  scene.environmentIntensity = 0.42;
+  // At night only the lamp above the page is on.
+  const light = () => {
+    const dark = night();
+    sun.color.set(dark ? '#d5e5ff' : '#ffffff');
+    sun.intensity = dark ? 1.5 : 2.1;
+    sky.intensity = dark ? 0.16 : 0.55;
+    scene.environmentIntensity = dark ? 0.24 : 0.42;
+  };
+  light();
   if (shadow) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -71,6 +81,11 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
     wake();
   });
   resized.observe(canvas);
+  const stopNight = onNight(() => {
+    light();
+    renderer.render(scene, camera);
+    wake();
+  });
   const visible = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
     if (seen) return wake();
@@ -85,6 +100,7 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
     dispose() {
       cancelAnimationFrame(raf);
       resized.disconnect();
+      stopNight();
       visible.disconnect();
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;

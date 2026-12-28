@@ -4,7 +4,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { unpack } from '../viewer/parts';
+import { night, onNight } from './night';
 
+/** All drawn lines share it, so they turn light when the room goes dark. */
+const ink = new THREE.Color();
+const inked = <T extends { color: THREE.Color }>(material: T) => Object.assign(material, { color: ink });
 const ACCENT = '#e8684a';
 const INK = '#16223a';
 const GHOST = 0.5;
@@ -118,11 +122,12 @@ function build({ geometry, size }: Loaded, color: string) {
     solid,
     // Above the cut: a pale body with its CAD edges.
     new THREE.Mesh(geometry, ghost),
-    new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.5, clippingPlanes: [unprinted] })),
+    new THREE.LineSegments(edges, inked(new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5, clippingPlanes: [unprinted] }))),
   );
 
   const footprint = Math.max(size.x, size.z);
-  const grid = new THREE.GridHelper(footprint * 1.5, 12, INK, INK);
+  const grid = new THREE.GridHelper(footprint * 1.5, 12, '#fff', '#fff');
+  inked(grid.material);
   grid.position.y = -size.y * 0.002 - 0.05;
   grid.material.transparent = true;
   grid.material.opacity = 0.18;
@@ -141,14 +146,14 @@ function build({ geometry, size }: Loaded, color: string) {
   // The real outline of the layer being printed, and a nozzle that follows it.
   const triangles = geometry.attributes.position.array;
   const outline = new THREE.BufferAttribute(new Float32Array((triangles.length / 9) * 6), 3).setUsage(THREE.DynamicDrawUsage);
-  const path = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', outline), new THREE.LineBasicMaterial({ color: INK }));
+  const path = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', outline), inked(new THREE.LineBasicMaterial()));
   path.frustumCulled = false;
 
   const tip = footprint * 0.038;
   const nozzle = new THREE.Group();
   const metal = { depthTest: false, transparent: true }; // always in front, so the model never hides it
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.6, tip * 0.12, tip, 20).translate(0, tip / 2, 0), new THREE.MeshBasicMaterial({ color: ACCENT, ...metal }));
-  const block = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.75, tip * 0.75, tip * 1.1, 20).translate(0, tip * 1.55, 0), new THREE.MeshBasicMaterial({ color: INK, ...metal }));
+  const block = new THREE.Mesh(new THREE.CylinderGeometry(tip * 0.75, tip * 0.75, tip * 1.1, 20).translate(0, tip * 1.55, 0), inked(new THREE.MeshBasicMaterial(metal)));
   cone.renderOrder = 2;
   block.renderOrder = 3;
   nozzle.add(cone, block);
@@ -243,7 +248,15 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 20000);
   const sun = new THREE.DirectionalLight('#fff', 2.3);
   sun.position.set(-1, 1.6, 1.4);
-  scene.add(sun, new THREE.HemisphereLight('#fff', '#8d938f', 1.7));
+  const sky = new THREE.HemisphereLight('#fff', '#8d938f');
+  scene.add(sun, sky);
+  const light = () => {
+    const dark = night();
+    ink.set(dark ? '#cfe0f5' : INK);
+    sun.intensity = dark ? 1.9 : 2.3;
+    sky.intensity = dark ? 0.7 : 1.7;
+  };
+  light();
 
   let model = build(first, options.color);
   scene.add(model.root);
@@ -310,6 +323,7 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
   camera.updateMatrix();
   const observer = new ResizeObserver(fit);
   observer.observe(canvas);
+  const stopNight = onNight(() => (light(), render()));
   const drop = () => {
     if (!leaving) return;
     scene.remove(leaving.model.root);
@@ -374,6 +388,7 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
     dispose() {
       gone = true;
       observer.disconnect();
+      stopNight();
       controls?.dispose();
       cancelAnimationFrame(queued);
       free(scene);

@@ -1,0 +1,26 @@
+---
+import Compare, { type Choice } from '../../components/Compare';
+import Base from '../../layouts/Base.astro';
+import { models } from '../../lib/models';
+import { render } from '../../lib/renders';
+import { url } from '../../lib/site';
+const choices: Choice[] = [
+  ...models.flatMap((m): Choice[] => {
+    const r = render(m.slug);
+    if (!r) return [];
+    const [x0, , , y1] = r.box;
+    return [{ id: m.slug, name: m.name, kind: m.kind, src: r.glb, mm: r.mm, href: url(`models/${m.slug}/`), image: { src: r.src, w: r.w / r.k, h: r.h / r.k, left: x0 / r.k, bottom: (r.h - y1) / r.k } }];
+  }),
+  { id: 'phone', name: 'A phone', kind: 'Everyday things', mm: [71.6, 147.6, 7.8] },
+  { id: 'quarter', name: 'A quarter', kind: 'Everyday things', mm: [24.26, 24.26, 1.75], round: true },
+];
+---
+<Base title="Compare sizes" description="Pick any two models and see them side by side at the same scale, or next to a phone or a quarter." image="render/jss-temple.webp" field="fog">
+  <section class="bg-fog">
+    <div class="wrap pt-4 lg:pt-6">
+      <h1 class="text-title">Side by side</h1>
+      <p class="mt-3 max-w-xl text-lead">Pick any two. They stand on the same floor at the same scale.</p>
+    </div>
+    <Compare client:load {choices} first={['jss-temple', 'phone-stand-v2']} />
+  </section>
+</Base>

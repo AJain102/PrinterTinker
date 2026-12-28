@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { prepare, type Motion } from '../viewer/parts';
 import { paused } from './idle';
+import { night, onNight } from './night';
 import { createWorld, ease, loadModel } from './world';
 
 /** The ground repeats after this many units. The rover is about 2 units long. */
@@ -73,8 +74,7 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
   });
   const { scene, camera } = world;
   scene.add(rig);
-  const haze = getComputedStyle(band).getPropertyValue('--haze').trim();
-  scene.fog = new THREE.Fog(haze, 9, 34);
+  const fog = (scene.fog = new THREE.Fog('#fff', 9, 34));
 
   const heights = shapeGround(drives);
   const map = new THREE.DataTexture(Uint16Array.from(heights, (h) => THREE.DataUtils.toHalfFloat(h)), GRID, GRID, THREE.RedFormat, THREE.HalfFloatType);
@@ -93,9 +93,9 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
 
   const uniforms = { uMap: { value: map }, uAt: { value: new THREE.Vector2() } };
   const ground = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, envMapIntensity: 0.6 });
-  const [low, high] = drives ? ['#4a8a70', '#b3d3c2'] : ['#6ba4d6', '#cbd8e4'];
+  const [low, high] = [{ value: new THREE.Color() }, { value: new THREE.Color() }];
   ground.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms, { uLow: { value: new THREE.Color(low) }, uHigh: { value: new THREE.Color(high) } });
+    Object.assign(shader.uniforms, uniforms, { uLow: low, uHigh: high });
     const reads = `uniform sampler2D uMap; uniform vec2 uAt; varying float vHigh; float rise(vec2 p){ return texture2D(uMap, (p + uAt) / ${TILE.toFixed(1)}).r; }`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${reads}`)
@@ -128,6 +128,16 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
   stuff.receiveShadow = drives;
   stuff.frustumCulled = false;
   scene.add(stuff);
+  const paint = () => {
+    const dark = night();
+    fog.color.set(getComputedStyle(band).getPropertyValue('--haze').trim());
+    const [a, b] = drives ? (dark ? ['#1d4a3b', '#4f8a72'] : ['#4a8a70', '#b3d3c2']) : dark ? ['#15304f', '#46648a'] : ['#6ba4d6', '#cbd8e4'];
+    low.value.set(a);
+    high.value.set(b);
+    if (!drives) stuff.material.emissiveIntensity = dark ? 0.06 : 0.3;
+  };
+  paint();
+  onNight(paint);
   const things = Array.from({ length: many }, (_, i) => {
     if (drives) {
       const size = 0.035 + next() ** 4 * 0.42;

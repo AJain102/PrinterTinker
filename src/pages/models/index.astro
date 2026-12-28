@@ -4,6 +4,9 @@ import Library from '../../components/Library';
 import Earth from '../../components/Earth.astro';
 import Pile from '../../components/Pile.astro';
 import { cards } from '../../lib/cards';
+import Surprise from '../../components/Surprise.astro';
+import { url } from '../../lib/site';
+import { stories } from '../../lib/stories';
 import { kinds } from '../../lib/models';
 ---
 <Base title="3D models" description={`${cards.length} models made in CAD, from a miniature temple to a spinner ring. Turn each one around, take it apart and download the file.`} image="render/planetary-gear-spinner.webp" field="fog">
@@ -12,6 +15,7 @@ import { kinds } from '../../lib/models';
     <div class="wrap world-words">
       <h1 id="world" class="text-title">3D models</h1>
       <p class="mt-3 max-w-xs text-lead lg:max-w-60"><span class="with-earth">All {cards.length} go around the Earth. Spin it, or click one to open it. </span><a href="#list" class="link pointer-events-auto">See the list</a></p>
+      <Surprise quiet class="pointer-events-auto mt-4 inline-block" />
     </div>
   </section>
   <Pile>
@@ -20,9 +24,17 @@ import { kinds } from '../../lib/models';
       <p class="mt-4 max-w-md text-lead">Grab one and throw it, or click it to take it apart.</p>
     </div>
   </Pile>
+  <section class="wrap grid gap-x-14 gap-y-6 pt-14 lg:grid-cols-12 lg:pt-20" aria-labelledby="stories">
+    <h2 id="stories" class="text-title lg:col-span-5">How four of them came to be</h2>
+    <ul class="divide-y divide-steel border-y border-steel lg:col-span-7">
+      {stories.map((s) => (
+        <li><a href={url(`models/${s.slug}/story/`)} class="group block py-4"><span class="text-head font-bold underline-offset-4 [font-stretch:112%] group-hover:underline">{s.title}</span><span class="mt-1 block text-lg">{s.line}</span></a></li>
+      ))}
+    </ul>
+  </section>
   <section id="list" class="wrap pt-10 pb-20 lg:pt-14" aria-labelledby="all">
     <h2 id="all" class="text-title">All {cards.length}</h2>
-    <p class="mt-4 mb-8 max-w-2xl text-lead">Turn them, take them apart and download the files. The first {cards.filter((c) => c.printed).length} are printed and have photos.</p>
+    <p class="mt-4 mb-8 max-w-2xl text-lead">Turn them, take them apart and download the files. The first {cards.filter((c) => c.printed).length} are printed and have photos. You can also <a href={url('models/compare/')} class="link">put any two side by side</a>.</p>
     <Library client:load cards={cards} kinds={kinds} />
   </section>
 </Base>

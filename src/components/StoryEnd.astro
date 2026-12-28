@@ -1,0 +1,15 @@
+---
+import Button from './Button.astro';
+import { bySlug } from '../lib/models';
+import { url } from '../lib/site';
+import { stories } from '../lib/stories';
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const next = stories[(stories.findIndex((s) => s.slug === slug) + 1) % stories.length];
+---
+<div class="wrap flex flex-wrap items-center gap-x-8 gap-y-4 py-14 lg:py-20">
+  <Button href={url(`models/${slug}/`)}>Open {bySlug(slug).name}</Button>
+  <p class="text-lg">Next story: <a href={url(`models/${next.slug}/story/`)} class="link inline-block py-2">{next.title}</a></p>
+</div>

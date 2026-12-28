@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { onPause, still as calm } from '../lib/idle';
-import type { SceneProps } from './Scene';
+import Filaments from './Filaments';
+import type { Linkage, SceneProps } from './Scene';
 import type { Motion } from './parts';
 
 const load = () => import('./Scene');
@@ -24,9 +25,10 @@ interface Props {
   parts?: number;
   /** Names the motion button, for example "Drive it" and "Stop driving". Without `parts`, the file says how they move. `auto` starts by itself. */
   motion?: { start: string; stop: string; parts?: Motion[]; auto?: boolean };
-  /** Colors to try it in. */
-  swatches?: { name: string; color: string }[];
+  /** Lets the visitor print it in other filaments. */
+  filaments?: boolean;
   only?: string;
+  linkage?: Linkage;
   /** Shows the name of the part under the cursor or finger. */
   names?: boolean;
   eager?: boolean;
@@ -38,8 +40,8 @@ interface Props {
   children?: ReactNode;
 }
 
-/** A model that can be turned, taken apart, recolored and set in motion. Shows its picture until the 3D has loaded. */
-export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, shade, parts = 2, motion, swatches, only, names, eager, assemble, className = '', children }: Props) {
+/** A model that can be turned, taken apart, printed in other colors and set in motion. Shows its picture until the 3D has loaded. */
+export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, shade, parts = 2, motion, filaments, only, linkage, names, eager, assemble, className = '', children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const nudge = useRef<(sideways: number, up: number) => void>(undefined);
   const [near, setNear] = useState(false);
@@ -53,10 +55,13 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
   /** The visitor used the motion button, so it no longer follows the page. */
   const [asked, setAsked] = useState(false);
   const [turning, setTurning] = useState(true);
-  const [color, setColor] = useState<string>();
+  /** The colors in the file, the ones chosen instead, and the one that is being changed. */
+  const [own, setOwn] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const [which, setWhich] = useState('');
   const [part, setPart] = useState<string>();
 
-  useEffect(() => () => (setReady(false), setApart(false), setMoving(!!motion?.auto), setAsked(false), setColor(undefined)), [src]);
+  useEffect(() => () => (setReady(false), setApart(false), setMoving(!!motion?.auto), setAsked(false), setChosen({})), [src]);
   useEffect(() => onPause((value) => (setPaused(value), setStill(calm()))), []);
   useEffect(() => void (eager && load()), []);
   useEffect(() => {
@@ -74,13 +79,16 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
 
   const runs = moving && (asked || !paused);
   const props: SceneProps = {
-    src, side, lean, fill, shade, only, color, still, nudge, apart,
+    src, side, lean, fill, shade, only, linkage, still, nudge, apart,
     assemble: assemble && parts > 1,
     motions: motion?.parts,
     moving: runs && seen && !apart,
     turning: turning && !paused && seen && !part,
     onReady: () => setReady(true),
     onPart: names ? setPart : undefined,
+    colors: chosen,
+    onColors: filaments ? (colors) => (setOwn(colors), setWhich(colors[0])) : undefined,
+    onPick: filaments && own.length > 1 ? setWhich : undefined,
   };
   return (
     <div className="flex min-h-0 flex-col">
@@ -121,7 +129,7 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
         {names && <p className="pointer-events-none absolute bottom-3 left-4 font-semibold" aria-live="polite">{part}</p>}
       </div>
       {!broken && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
+        <div className="viewer-buttons flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
           {parts > 1 && (
             <button type="button" className="button fill button-small" data-magnetic onClick={() => setApart(!apart)}>
               <span data-magnetic-label>{apart ? 'Put it together' : 'Take it apart'}</span>
@@ -135,18 +143,10 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
           {!paused && (
             <button type="button" className="link min-h-11 px-1" onClick={() => setTurning(!turning)}>{turning ? 'Stop turning' : 'Turn slowly'}</button>
           )}
-          {swatches && (
-            <div role="group" aria-label="Try another color" className="ml-auto flex">
-              {swatches.map((swatch) => (
-                <button key={swatch.color} type="button" aria-pressed={color === swatch.color} aria-label={swatch.name} title={swatch.name} onClick={() => setColor(color === swatch.color ? undefined : swatch.color)} className="group grid size-9 place-items-center pointer-coarse:size-11">
-                  <span className="size-6 border border-ink/30 outline-offset-2 transition-transform duration-150 group-hover:scale-115 group-aria-pressed:outline-2" style={{ background: swatch.color }} />
-                </button>
-              ))}
-            </div>
-          )}
           {children}
         </div>
       )}
+      {filaments && !broken && <Filaments {...{ own, chosen, which }} onWhich={setWhich} onChoose={setChosen} />}
     </div>
   );
 }
