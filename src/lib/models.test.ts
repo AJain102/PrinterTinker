@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import renders from '../data/renders.json' with { type: 'json' };
 import { kinds, models } from './models.ts';
@@ -22,11 +22,6 @@ test('every model has its own address and all of its files', () => {
     }
     assert.deepEqual(missing(files), [], slug);
   }
-});
-
-test('every model that is thrown on the home page has its small file', () => {
-  const picks = readFileSync('src/pages/index.astro', 'utf8').match(/const picks = \[(.+?)\]/)![1].match(/[\w-]+/g)!;
-  assert.deepEqual(missing(picks.map((slug) => `3d/pile/${slug}.glb`)), []);
 });
 
 test('every team project has its picture and 3D file', () => {

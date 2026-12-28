@@ -1,46 +1,35 @@
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
-import { unpack } from '../viewer/parts';
-import { createWorld, loadModel } from './world';
+import { onPause, paused } from './idle';
+import { loadToy, type Toy } from './toy';
+import { createWorld, ease } from './world';
 
-export interface Toy {
+export interface Pick {
   slug: string;
   name: string;
   src: string;
   href: string;
 }
-interface Thing extends Toy {
+interface Thing extends Pick {
   body: CANNON.Body;
-  group: THREE.Group;
+  toy: Toy;
+  /** Its place in the air, from the left (0) to the right (1), and the moment it was last touched. */
+  slot: number;
+  touched: number;
+  spin: CANNON.Vec3;
 }
+/** Seconds they lie still, and seconds they float. */
+const [REST, FLOAT] = [4.5, 8];
 /** Half the depth of the box they lie in. The longest side of every model is about 1. */
 const DEEP = 1.15;
 const TILT = 0.34;
+/** Seconds in one step of the simulation. */
+const STEP = 1 / 90;
 
-/** The model at one size around its middle, and a simple solid of about the same shape for it to bump into things with. */
-async function load(toy: Toy, size: number): Promise<Thing> {
-  const scene = await loadModel(toy.src);
-  scene.updateMatrixWorld(true);
-  const group = new THREE.Group();
-  const box = new THREE.Box3();
-  const parts: { shape: THREE.BufferGeometry; color: THREE.Color }[] = [];
-  scene.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) return;
-    const shape = unpack(node);
-    shape.computeBoundingBox();
-    box.union(shape.boundingBox!);
-    parts.push({ shape, color: (node.material as THREE.MeshStandardMaterial).color });
-  });
-  const span = box.getSize(new THREE.Vector3());
-  const middle = box.getCenter(new THREE.Vector3());
-  const k = size / Math.max(span.x, span.y, span.z);
-  for (const { shape, color } of parts) {
-    shape.translate(-middle.x, -middle.y, -middle.z).scale(k, k, k);
-    const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
-    mesh.castShadow = mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  const [x, y, z] = span.multiplyScalar(k).toArray();
+/** The model, and a simple solid of about the same shape for it to bump into things with. */
+async function load(pick: Pick, size: number, i: number): Promise<Thing> {
+  const toy = await loadToy(pick.src, size);
+  const [x, y, z] = toy.span.toArray();
   const body = new CANNON.Body({ mass: Math.max(0.25, x * y * z) * 2, linearDamping: 0.08, angularDamping: 0.2, allowSleep: true, sleepSpeedLimit: 0.18, sleepTimeLimit: 0.6 });
   const alike = (a: number, b: number) => Math.abs(a - b) < 0.12 * Math.max(a, b);
   const turn = new CANNON.Quaternion();
@@ -49,11 +38,11 @@ async function load(toy: Toy, size: number): Promise<Thing> {
   else if (alike(x, y)) body.addShape(new CANNON.Cylinder(x / 2, x / 2, z, 14), undefined, turn.setFromEuler(Math.PI / 2, 0, 0));
   else if (alike(y, z)) body.addShape(new CANNON.Cylinder(y / 2, y / 2, x, 14), undefined, turn.setFromEuler(0, 0, Math.PI / 2));
   else body.addShape(new CANNON.Box(new CANNON.Vec3(x / 2, y / 2, z / 2)));
-  return { ...toy, body, group };
+  return { ...pick, body, toy, slot: 0, touched: -9, spin: new CANNON.Vec3(((i % 3) - 1) * 0.5, i % 2 ? 0.7 : -0.7, ((i % 4) - 1.5) * 0.25) };
 }
 
-/** Real models fall into the page and lie in a pile. Grab one and throw it. A tap opens it. */
-export async function createPile(stage: HTMLElement, toys: Toy[]) {
+/** Real models fall into the page and lie in a pile. After a while they float up, show how they move, and drop again. Grab one and throw it. A tap opens it. */
+export async function createPile(stage: HTMLElement, picks: Pick[]) {
   const canvas = stage.querySelector('canvas')!;
   const label = stage.querySelector<HTMLElement>('[data-label]')!;
   const small = canvas.clientWidth < 1000;
@@ -76,13 +65,15 @@ export async function createPile(stage: HTMLElement, toys: Toy[]) {
 
   const things: Thing[] = [];
   let wide = 4;
+  let tall = 3.5;
   const world = createWorld(canvas, {
     fov: 20,
     shadow: 8,
     onSize(w, h) {
       const { camera } = world;
-      // The view is 3.5 units high, or 4.2 wide on a phone.
-      const high = Math.max(3.5, 4.2 / (w / h));
+      // The view is 4.1 units high, or 4.2 wide on a phone.
+      const high = Math.max(4.1, 4.2 / (w / h));
+      tall = high * 0.86; // the top is behind the heading
       const far = high / 2 / Math.tan((camera.fov * Math.PI) / 360);
       camera.position.set(0, Math.sin(TILT) * far + high * 0.4, Math.cos(TILT) * far);
       camera.lookAt(0, high * 0.4, 0);
@@ -100,15 +91,15 @@ export async function createPile(stage: HTMLElement, toys: Toy[]) {
   ground.receiveShadow = true;
   world.scene.add(ground);
 
-  const loaded = await Promise.all(toys.slice(0, small ? 10 : toys.length).map((toy) => load(toy, small ? 1.05 : 1.3)));
+  const loaded = await Promise.all(picks.slice(0, small ? 10 : picks.length).map((pick, i) => load(pick, small ? 1.05 : 1.3, i)));
   loaded.forEach((thing, i) => {
-    const { body, group } = thing;
+    const { body, toy } = thing;
     const across = ((i * 0.618) % 1) * 2 - 1;
     body.position.set(across * (wide - 0.9), 4.5 + i * 0.75, ((i % 3) - 1) * 0.3);
     body.quaternion.setFromEuler(i, i * 1.7, i * 0.6);
     body.angularVelocity.set((i % 3) - 1, (i % 4) - 2, (i % 5) - 2);
     space.addBody(body);
-    world.scene.add(group);
+    world.scene.add(toy.group);
     things.push(thing);
   });
 
@@ -127,8 +118,8 @@ export async function createPile(stage: HTMLElement, toys: Toy[]) {
   };
   const under = (e: { clientX: number; clientY: number }) => {
     aim(e);
-    const [hit] = ray.intersectObjects(things.map((t) => t.group));
-    const thing = hit && things.find((t) => t.group === hit.object.parent);
+    const [hit] = ray.intersectObjects(things.map((t) => t.toy.group));
+    const thing = hit && things.find((t) => t.toy.group === hit.object.parent!.parent);
     return thing && { thing, point: hit.point };
   };
   const name = (thing?: Thing) => {
@@ -171,6 +162,8 @@ export async function createPile(stage: HTMLElement, toys: Toy[]) {
     const speed = held.body.velocity.length();
     if (speed > 14) held.body.velocity.scale(14 / speed, held.body.velocity);
     const { href } = held;
+    held.touched = time;
+    quiet = 0;
     held = grip = undefined;
     name();
     if (e.type === 'pointerup' && !moved && performance.now() - start.at < 350) location.href = href;
@@ -186,24 +179,63 @@ export async function createPile(stage: HTMLElement, toys: Toy[]) {
     body.angularVelocity.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
     world.wake();
   };
-  stage.querySelector('[data-toss]')?.addEventListener('click', () => things.forEach((thing) => toss(thing, 6)));
+  stage.querySelector('[data-toss]')?.addEventListener('click', () => {
+    floating = quiet = 0;
+    things.forEach((thing) => toss(thing, 6));
+  });
 
+  // The loop has no seam: it is one long simulation in which gravity lets go and comes back, in a wave from left to right.
+  let time = 0;
+  let quiet = 0;
+  let floating = 0;
   let settled = 0;
+  const lift = () => {
+    floating = FLOAT;
+    // Everybody goes to the nearest free place, so few of them cross.
+    [...things].sort((a, b) => a.body.position.x - b.body.position.x).forEach((thing, i) => {
+      thing.slot = (i + 0.5) / things.length;
+      thing.body.wakeUp();
+    });
+  };
+  const force = new CANNON.Vec3();
+  const airborne = (thing: Thing) => floating && thing !== held && FLOAT - floating > thing.slot * 1.1 && floating > (1 - thing.slot) * 1.1 && time - thing.touched > 1.4;
+  // Before every step of the simulation, a soft spring pulls each floating model to its place, and it keeps turning slowly.
+  space.addEventListener('preStep', () =>
+    things.forEach((thing, i) => {
+      if (!airborne(thing)) return;
+      const { body: { position: p, velocity: v, angularVelocity: w, mass }, slot, spin } = thing;
+      const x = (slot * 2 - 1) * (wide - 0.55);
+      const y = tall * (0.4 + 0.26 * (((i * 0.618) % 1) - 0.5) + (i % 2 ? 0.13 : -0.1)) + Math.sin(time * 0.9 + i * 1.9) * 0.09;
+      force.set((x - p.x) * 5 - v.x * 3.4, 11 + (y - p.y) * 5 - v.y * 3.4, ((i % 2 ? -0.45 : 0.45) - p.z) * 5 - v.z * 3.4).scale(mass, force);
+      thing.body.applyForce(force);
+      thing.body.wakeUp();
+      w.set(ease(w.x, spin.x, 1.6, STEP), ease(w.y, spin.y, 1.6, STEP), ease(w.z, spin.z, 1.6, STEP));
+    }),
+  );
   world.run((dt) => {
-    space.step(1 / 90, dt, 5);
-    for (const { body, group } of things) {
+    const calm = paused();
+    time += dt;
+    if (held) quiet = 0;
+    else if (!floating) quiet += dt;
+    if (!calm && !floating && quiet > REST) lift();
+    if (floating && (calm || (floating -= dt) <= 0)) (floating = 0), (quiet = -1.5);
+
+    for (const thing of things) thing.toy.play(thing === held || (!!airborne(thing) && FLOAT - floating > thing.slot * 1.1 + 0.9 && floating > 2.6), dt);
+    space.step(STEP, dt, 5);
+    for (const { body, toy } of things) {
       // Whatever slips out through a corner comes back from above.
       if (body.position.y < -1 || Math.abs(body.position.x) > wide + 1.5 || Math.abs(body.position.z) > DEEP + 1.5) {
         body.position.set(0, 5, 0);
         body.velocity.setZero();
       }
-      group.position.copy(body.interpolatedPosition as unknown as THREE.Vector3);
-      group.quaternion.copy(body.interpolatedQuaternion as unknown as THREE.Quaternion);
+      toy.group.position.copy(body.interpolatedPosition as unknown as THREE.Vector3);
+      toy.group.quaternion.copy(body.interpolatedQuaternion as unknown as THREE.Quaternion);
     }
-    const asleep = !held && things.every(({ body }) => body.sleepState === CANNON.Body.SLEEPING);
+    const asleep = calm && !held && things.every(({ body }) => body.sleepState === CANNON.Body.SLEEPING);
     settled = asleep ? settled + 1 : 0;
     return settled < 3;
   });
+  onPause(world.wake);
   stage.dataset.live = '';
   return world;
 }

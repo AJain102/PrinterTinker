@@ -23,7 +23,6 @@ const steps = [
   ['Printing', 'Forty-five minutes in gray PLA.'],
   ['In use', 'It charges a phone and an Apple Watch in one spot. Then I drew V2, because the angle was fixed.'],
 ];
-// The home page throws these around, so each needs a light file in public/3d/pile.
 const picks = ['planetary-gear-spinner', 'flexi-octopus', 'wobble-eye-monster', 'chess-queen-passthrough', 'iris-shutter-fidget', 'two-way-bolt', 'space-rocket-passthrough', 'peekaboo-turtle', 'triple-gear-spinner', 'mini-racer', 'heart-passthrough', 'infinity-cube', 'snowflake-spinner', 'hex-bubble-popper', 'twist-ball-passthrough'].flatMap((slug) => cards.find((c) => c.slug === slug) ?? []);
 const news = [
   ['Code Ninjas', 'I taught about 50 students in one year: robotics, 3D printing, CAD, JavaScript and Unity.'],
@@ -129,7 +128,7 @@ const news = [
   if (!still()) {
     whenNear(document.querySelector('.hero-name')!, async () => (await import('../lib/letters')).createLetters(document.querySelector<HTMLElement>('.hero-name')!));
     const pile = document.querySelector<HTMLElement>('[data-pile]')!;
-    const toys = [...pile.querySelectorAll<HTMLAnchorElement>('[data-toy]')].map((a) => ({ slug: a.dataset.toy!, name: a.textContent!.trim(), href: a.href, src: `${import.meta.env.BASE_URL}3d/pile/${a.dataset.toy}.glb` }));
+    const toys = [...pile.querySelectorAll<HTMLAnchorElement>('[data-toy]')].map((a) => ({ slug: a.dataset.toy!, name: a.textContent!.trim(), href: a.href, src: `${import.meta.env.BASE_URL}3d/${a.dataset.toy}.glb` }));
     whenNear(pile, async () => {
       try {
         await (await import('../lib/pile')).createPile(pile, toys);
@@ -253,10 +252,13 @@ const news = [
   }
 
   .pile {
+    overflow: clip;
     margin-top: 1rem;
     padding-block: 2.5rem 2.5rem;
   }
   .pile-top {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -267,11 +269,12 @@ const news = [
     position: relative;
     height: clamp(24rem, 66svh, 40rem);
   }
+  /* It reaches up behind the heading, so nothing is cut off when it flies high. */
   .pile-stage canvas {
     position: absolute;
-    inset: 0;
+    inset: -5.5rem 0 0;
     width: 100%;
-    height: 100%;
+    height: calc(100% + 5.5rem);
   }
   .pile-label {
     position: absolute;

@@ -19,7 +19,7 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 | Change the resume | Replace `public/ansh-jain-resume.pdf`. Take the home address and phone number out first |
 | Add or edit a printed model | `projects` in `src/lib/models.ts` |
 | Add or edit a model that is not printed | `src/data/library.json` |
-| Change the models that can be thrown on the home page | `picks` in `src/pages/index.astro`, each with a small file in `public/3d/pile` |
+| Change the models that can be thrown on the home page | `picks` in `src/pages/index.astro` |
 | Add or edit a team project | `src/lib/team.ts` |
 | Add a team, job, talk or award | `src/lib/resume.ts` |
 | Change the About page, school or skills | `src/pages/about.astro` |

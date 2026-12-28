@@ -1,62 +1,39 @@
 ---
 import { cards } from '../lib/cards';
-import { COLUMNS } from '../lib/globe-sheet';
 import { url } from '../lib/site';
 
-/** All models around a ball. Each one is a normal link, moved into place by globe.ts. */
-const rows = Math.ceil(cards.length / COLUMNS);
+/** The same models are links in the list below, so this is only shown to people who can see it. */
+const entries = cards.flatMap(({ slug, name, href, glb, moves }) => (glb ? [{ slug, name, href, src: glb, moves }] : []));
 ---
-<div class="globe" data-globe style={`--sheet:url(${url('globe.webp')});--columns:${COLUMNS};--rows:${rows}`}>
-  <ul aria-hidden="true">
-    {cards.map(({ href, name }, i) => (
-      <li><a href={href} aria-label={name} draggable="false" tabindex="-1" style={`--at:${((i % COLUMNS) / (COLUMNS - 1)) * 100}% ${(Math.floor(i / COLUMNS) / (rows - 1)) * 100}%`}></a></li>
-    ))}
-  </ul>
-  <p class="globe-name" aria-hidden="true"></p>
+<div class="globe" aria-hidden="true" data-file={url('3d/globe.glb')} data-entries={JSON.stringify(entries)}>
+  <canvas></canvas>
+  <p data-name></p>
 </div>
 <script>
-  import { init } from '../lib/globe';
-  init();
+  import { whenNear } from '../lib/idle';
+  const globe = document.querySelector<HTMLElement>('.globe')!;
+  whenNear(globe, async () => (await import('../lib/globe')).createGlobe(globe, globe.dataset.file!, JSON.parse(globe.dataset.entries!)));
 </script>
 <style>
   .globe {
     position: relative;
     height: 100%;
+    overflow: clip;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     touch-action: pan-y;
     cursor: grab;
     user-select: none;
-    contain: layout;
-    overflow: clip;
   }
-  .globe:active {
+  canvas:active {
     cursor: grabbing;
   }
-  li {
+  p {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--cell, 6rem);
-    height: var(--cell, 6rem);
-    margin: calc(var(--cell, 6rem) / -2);
-    will-change: transform;
-  }
-  a {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-    background: var(--sheet) var(--at) / calc(var(--columns) * 100%) calc(var(--rows) * 100%);
-    transition: scale 300ms var(--ease-out-expo);
-    -webkit-user-drag: none;
-  }
-  @media (hover: hover) {
-    a:hover {
-      scale: 1.35;
-    }
-  }
-  .globe-name {
-    position: absolute;
-    z-index: 2000;
     top: 0;
     left: 0;
     padding: 0.3rem 0.75rem;
@@ -66,8 +43,9 @@ const rows = Math.ceil(cards.length / COLUMNS);
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
+    transition: opacity 200ms;
   }
-  .globe-name.is-on {
+  p:global(.is-on) {
     opacity: 1;
   }
 </style>

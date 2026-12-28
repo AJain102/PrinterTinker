@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export const loadModel = async (src: string) => (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(src)).scene;
@@ -14,9 +15,15 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(fov);
-  const sun = new THREE.DirectionalLight('#fff', 2.3);
+  const sun = new THREE.DirectionalLight('#fff', 2.1);
   sun.position.set(-4, 9, 6);
-  scene.add(sun, new THREE.HemisphereLight('#ffffff', '#a9b8c6', 2.1));
+  scene.add(sun, new THREE.HemisphereLight('#ffffff', '#8fa3b8', 0.55));
+  // Something to reflect, so plastic looks like plastic.
+  const studio = new THREE.PMREMGenerator(renderer);
+  const room = studio.fromScene(new RoomEnvironment(), 0.04);
+  studio.dispose();
+  scene.environment = room.texture;
+  scene.environmentIntensity = 0.42;
   if (shadow) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -83,6 +90,7 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
         o.geometry.dispose();
         for (const material of [o.material].flat()) material.dispose();
       });
+      room.dispose();
       renderer.dispose();
     },
   };
