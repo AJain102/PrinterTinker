@@ -1,4 +1,6 @@
 ---
+import { readFileSync } from 'node:fs';
+import { imageMetadata } from 'astro/assets/utils';
 import type { Photo } from '../lib/projects';
 import { url } from '../lib/site';
 interface Props {
@@ -8,11 +10,15 @@ interface Props {
   class?: string;
 }
 const { photo, sizes, eager, class: className } = Astro.props;
+// The browser keeps the right space free while the picture loads.
+const { width, height } = await imageMetadata(readFileSync(`public/media/${photo.src}.webp`), photo.src);
 ---
 <img
   src={url(`media/${photo.src}.webp`)}
-  srcset={`${url(`media/${photo.src}-s.webp`)} 640w, ${url(`media/${photo.src}.webp`)} 1400w`}
+  srcset={`${url(`media/${photo.src}-s.webp`)} ${Math.min(640, width)}w, ${url(`media/${photo.src}.webp`)} ${width}w`}
   sizes={sizes}
+  width={width}
+  height={height}
   alt={photo.alt}
   loading={eager ? 'eager' : 'lazy'}
   decoding="async"

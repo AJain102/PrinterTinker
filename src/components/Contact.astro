@@ -1,0 +1,9 @@
+---
+import { email, feedbackOpen, url } from '../lib/site';
+---
+<section class="wrap pb-20 lg:pb-28">
+  <p class="max-w-prose text-lg lg:text-xl">
+    Have a question about a project? Write to <a href={`mailto:${email}`} class="link font-semibold">{email}</a>.{' '}
+    {feedbackOpen && <>If I made you something, <a href={url('feedback/')} class="link font-semibold">tell me how it’s holding up</a>.</>}
+  </p>
+</section>

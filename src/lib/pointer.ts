@@ -139,7 +139,7 @@ export function init(root: ParentNode = document) {
   const left = new WeakMap<HTMLElement, number>();
   hover('.fill', {
     enter(el) {
-      if (performance.now() - (left.get(el) ?? -1e4) < 500) return; // still sliding out, so let it turn around
+      if (performance.now() - (left.get(el) ?? -1e4) < 180) return; // still sliding out, so let it turn around
       el.dataset.cut = '';
       side(el);
       void el.offsetWidth; // park the block on that side before it animates

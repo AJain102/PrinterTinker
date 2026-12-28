@@ -13,7 +13,7 @@ const isDrawing = (photo: Photo) => photo.src.includes('-cad');
 
 /** One large frame, with a thumbnail for each photo, the video and the 3D model. */
 export default function MediaSwitcher({ name, photos, video, model }: Media & { name: string }) {
-  const [shown, setShown] = useState<string>(photos[0].src);
+  const [shown, setShown] = useState<string>(photos[0]?.src ?? 'model');
   // The one before stays underneath while the new one prints over it.
   const [before, setBefore] = useState<string>();
   const show = (next: string) => {
@@ -21,14 +21,16 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
     setBefore(shown);
     setShown(next);
   };
+  // A wide picture that has to be seen whole gets a wide frame, and so does a 3D model on its own.
+  const wide = !photos.length || photos[0].whole;
   const isPhoto = photos.some((p) => p.src === shown);
   const visible = photos.filter((p) => p.src === shown || (isPhoto && p.src === before)).sort((a) => (a.src === shown ? 1 : -1));
-  const thumb = 'relative size-16 shrink-0 overflow-hidden rounded-xl bg-sky outline-offset-2 aria-pressed:outline-3 aria-pressed:outline-blue lg:size-20';
+  const thumb = 'relative size-16 shrink-0 overflow-hidden rounded-[2px] bg-sky outline-offset-2 aria-pressed:outline-3 aria-pressed:outline-blue lg:size-20';
 
   return (
     // Wide screens: thumbnails down the side, and a tall frame because the photos are tall.
-    <div className="lg:flex lg:h-[clamp(28rem,calc(100svh-11rem),42.5rem)] lg:flex-row-reverse lg:gap-4">
-      <div className="relative aspect-[4/5] w-full max-lg:max-h-[calc(100svh-9rem)] max-lg:min-h-56 overflow-hidden rounded-2xl bg-sky lg:aspect-auto lg:min-w-0 lg:flex-1 lg:rounded-3xl">
+    <div className={wide ? 'lg:flex lg:flex-row-reverse lg:gap-4' : 'lg:flex lg:h-[clamp(28rem,calc(100svh-11rem),42.5rem)] lg:flex-row-reverse lg:gap-4'}>
+      <div className={`relative w-full overflow-hidden rounded-[2px] bg-sky max-lg:max-h-[calc(100svh-9rem)] max-lg:min-h-56 lg:min-w-0 lg:flex-1 ${wide ? 'aspect-[4/3] lg:self-start' : 'aspect-[4/5] lg:aspect-auto'}`}>
         {visible.map((photo) => (
           <div key={photo.src} className={`sheet bg-sky ${before && photo.src === shown ? 'sheet-print' : ''}`} aria-hidden={photo.src !== shown || undefined}>
             <img
@@ -46,7 +48,7 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
         )}
         {shown === 'model' && model && <ModelViewer {...model} name={name} />}
       </div>
-      <div className="-m-1 mt-2 flex gap-2.5 overflow-x-auto p-1.5 lg:mt-0 lg:-m-1.5 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto" role="group" aria-label="Photos and models">
+      {photos.length + Number(!!video) + Number(!!model) > 1 && <div className="-m-1 mt-2 flex gap-2.5 overflow-x-auto p-1.5 lg:mt-0 lg:-m-1.5 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto" role="group" aria-label="Photos and models">
         {model && (
           <button className={`${thumb} font-semibold`} aria-pressed={shown === 'model'} aria-label="3D model" onClick={() => show('model')}>
             3D
@@ -63,7 +65,7 @@ export default function MediaSwitcher({ name, photos, video, model }: Media & { 
             <img src={p.small} alt="" style={{ objectPosition: p.pos }} className="h-full w-full object-cover" />
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

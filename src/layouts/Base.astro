@@ -1,13 +1,12 @@
 ---
 import '../styles/global.css';
-import Button from '../components/Button.astro';
-import { email, feedbackOpen, resumeFile, siteName, siteTagline, url } from '../lib/site';
+import { email, feedbackOpen, resumeFile, siteName, siteTagline, updated, url } from '../lib/site';
 interface Props {
   title?: string;
   description: string;
   image?: string;
 }
-const { title, description, image = 'temple-print1' } = Astro.props;
+const { title, description, image = 'temple-print2' } = Astro.props;
 const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | ${siteTagline}`;
 const here = Astro.url.pathname;
 const links = [['work/', 'Projects'], ['experience/', 'Experience'], ['about/', 'About']];
@@ -36,16 +35,16 @@ const links = [['work/', 'Projects'], ['experience/', 'Experience'], ['about/', 
             <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined} class="px-2 py-3 min-[360px]:px-2.5 sm:px-4 sm:py-2 pointer-coarse:py-3">{label}</a>
           ))}
         </nav>
-        <Button href={`mailto:${email}`} quiet class="max-md:hidden! py-2! pointer-coarse:py-3!">Email me</Button>
+        <a href={`mailto:${email}`} class="link py-2 font-semibold max-md:hidden pointer-coarse:py-3">Email me</a>
       </div>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main" class="flex-1"><slot /></main>
     <footer class="bg-ink text-paper">
-      <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm">
+      <div class="wrap flex flex-wrap items-center gap-x-8 gap-y-1 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <a href={`mailto:${email}`} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">{email}</a>
-        <button type="button" data-pause class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline motion-reduce:hidden">Pause animations</button>
         <a href={url(resumeFile)} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Resume (PDF)</a>
         <a href={url('feedback/')} class="py-2 pointer-coarse:py-3 underline-offset-4 hover:underline">Feedback{!feedbackOpen && ', coming soon'}</a>
+        <p class="py-2 lg:ml-auto">Last updated {updated}</p>
       </div>
     </footer>
     <script>

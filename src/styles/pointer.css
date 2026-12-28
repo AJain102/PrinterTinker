@@ -3,29 +3,24 @@
 .button {
   display: inline-flex;
   align-items: center;
-  border-radius: 99px;
+  border-radius: 6px;
   padding: 0.75rem 1.35rem;
   background: var(--color-orange);
   color: var(--color-ink);
   font-weight: 650;
   line-height: 1.25;
-  transition: scale 350ms var(--ease-out-expo);
-}
-.button-quiet {
-  background: transparent;
-  color: inherit;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition: scale 150ms ease;
 }
 .button [data-magnetic-label] {
   display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.6rem;
 }
 :is(.button, [data-press]):active {
   scale: 0.95;
 }
 [data-press] {
-  transition: scale 350ms var(--ease-out-expo);
+  transition: scale 150ms ease;
 }
 
 /* A block of color behind the content. The script sets --fx and --fy to the side the cursor used. */
@@ -41,10 +36,10 @@
   z-index: -1;
   background: var(--fill, var(--color-ink));
   transform: translate(var(--fx, 0%), var(--fy, 102%));
-  transition: transform 500ms var(--ease-out-expo);
+  transition: transform 180ms ease;
 }
 .fill {
-  transition: color 0s 70ms, scale 350ms var(--ease-out-expo); /* text flips once the block is behind it */
+  transition: color 0s 40ms, scale 150ms ease; /* text flips once the block is behind it */
 }
 .fill:focus-visible::before {
   transform: none;
@@ -81,7 +76,7 @@
   z-index: 40;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 200ms, scale 400ms var(--ease-out-expo);
+  transition: opacity 200ms, scale 150ms ease;
 }
 .pt-tag.is-on {
   opacity: 1;
@@ -90,7 +85,7 @@
 .pt-tag {
   z-index: 41;
   padding: 0.3rem 0.75rem;
-  border-radius: 99px;
+  border-radius: 4px;
   font-size: 0.875rem;
   background: var(--color-ink);
   color: var(--color-paper);
@@ -114,7 +109,7 @@
   background: var(--color-orange);
   transform-origin: 0 0;
   transform: translate(var(--x, 0), calc(var(--y, 0px) + var(--h, 0) * 1px - 5px)) scale(var(--w, 0), 3);
-  transition: transform 450ms var(--ease-out-expo);
+  transition: transform 180ms ease;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {

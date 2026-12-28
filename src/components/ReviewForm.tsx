@@ -53,14 +53,14 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
 
   if (state === 'sent')
     return (
-      <div role="status" className="rounded-2xl bg-sky p-8 md:p-12">
+      <div role="status" className="rounded-md bg-sky p-8 md:p-12">
         <p className="font-display text-3xl font-semibold">Got it. Thank you.</p>
         <p className="mt-6 max-w-md text-lg">Your photo gets checked first, then it shows up on this page.</p>
       </div>
     );
 
   return (
-    <form onSubmit={submit} className="grid gap-7 rounded-2xl bg-sky p-5 md:p-8">
+    <form onSubmit={submit} className="grid gap-7 rounded-md bg-sky p-5 md:p-8">
       <Field label="What did I make you?">
         <select required value={item} onChange={(e) => setItem(e.target.value)} className="field">
           <option value="" disabled>
@@ -88,11 +88,11 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
             required
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => setPreview(e.target.files?.[0] && URL.createObjectURL(e.target.files[0]))}
-            className="field file:mr-4 file:rounded-full file:bg-ink file:px-4 file:py-2 file:text-paper file:font-semibold"
+            className="field file:mr-4 file:rounded-md file:bg-ink file:px-4 file:py-2 file:text-paper file:font-semibold"
           />
         </Field>
-        {preview && <img src={preview} alt="The photo you picked" className="mt-4 max-h-64 rounded-xl" />}
-        <p className="mt-3 text-sm">Just the item, please, no faces. The photo’s location is removed before it is sent.</p>
+        {preview && <img src={preview} alt="The photo you picked" className="mt-4 max-h-64" />}
+        <p className="mt-3">Just the item, please, no faces. The photo’s location is removed before it is sent.</p>
       </div>
 
       <fieldset>
@@ -101,7 +101,7 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
           {[1, 2, 3, 4, 5].map((n) => (
             <label
               key={n}
-              className="-ml-px grid size-12 cursor-pointer place-items-center border border-ink bg-paper first:rounded-l-xl last:rounded-r-xl font-semibold first:ml-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="-ml-px grid size-12 cursor-pointer place-items-center border border-ink bg-paper first:rounded-l-md last:rounded-r-md font-semibold first:ml-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <input type="radio" name="rating" value={n} required className="sr-only" />
               {n}
@@ -119,12 +119,12 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
       <label className="flex items-start gap-3">
-        <input type="checkbox" required className="mt-1 size-5 shrink-0 " />
+        <input type="checkbox" required className="mt-1 size-5 shrink-0" />
         <span>My photo, first name and comment can be shown on this website.</span>
       </label>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-ink px-4 py-3 text-paper">
+        <p role="alert" className="rounded-md bg-ink px-4 py-3 text-paper">
           {error}
         </p>
       )}

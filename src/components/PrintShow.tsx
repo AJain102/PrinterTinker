@@ -91,7 +91,6 @@ export default function PrintShow({ models }: { models: Model[] }) {
           return update();
         }
         update();
-        if (!slide) document.dispatchEvent(new Event('nextprint')); // the name makes room, see loops.ts
         const next = (index + 1) % models.length;
         if (next !== index) stage.preload(models[next]).catch(() => {});
         run = gsap
@@ -159,7 +158,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
         />
         {state === 'failed' && <p className="absolute inset-0 grid place-items-center p-8">The 3D view needs WebGL, which is off in this browser.</p>}
       </div>
-      <div className="flex items-center justify-between gap-2 text-sm sm:gap-4">
+      <div className="flex items-center justify-between gap-2 sm:gap-4">
         <a href={model.href} className="min-w-0 py-2 leading-tight underline-offset-4 hover:underline max-sm:flex max-sm:min-h-11 max-sm:flex-col max-sm:justify-center max-sm:py-0 pointer-coarse:py-3 max-sm:pointer-coarse:py-0">
           <span className="font-semibold">{model.name}</span> <span ref={readout} className="tabular-nums" />
         </a>

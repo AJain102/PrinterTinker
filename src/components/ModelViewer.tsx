@@ -79,15 +79,15 @@ export default function ModelViewer({ src, color, up, name }: { src: string; col
           }}
           className="absolute inset-0 h-full w-full cursor-grab -outline-offset-4 active:cursor-grabbing"
         />
-        {state === 'ready' && <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-sm">Drag to turn it</p>}
+        {state === 'ready' && <p className="pointer-events-none absolute inset-x-0 top-4 text-center">Drag to turn it</p>}
         {state !== 'ready' && (
           <p className="absolute inset-0 grid place-items-center">
             {state === 'loading' ? 'Loading the model' : 'The 3D view needs WebGL, which is off in this browser'}
           </p>
         )}
       </div>
-      <div className="flex items-center gap-4 px-4 pb-4 text-sm pointer-coarse:pb-2 sm:px-5">
-        <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="rounded-full bg-ink shrink-0 px-4 py-2.5 font-semibold pointer-coarse:py-3 text-paper">
+      <div className="flex items-center gap-4 px-4 pb-4 pointer-coarse:pb-2 sm:px-5">
+        <button type="button" disabled={state !== 'ready'} onClick={() => print.current()} className="rounded-md bg-ink shrink-0 px-4 py-2.5 font-semibold pointer-coarse:py-3 text-paper">
           Print again
         </button>
         <span className="max-sm:hidden">Drawing</span>

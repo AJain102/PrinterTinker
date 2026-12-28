@@ -23,6 +23,8 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 | Add a download to a print | Put `<slug>.stl` in `public/files`, or `<slug>.zip` for several parts |
 | Add or edit the Fusion 360 models | `src/lib/fusion-models.ts` |
 | Add or edit a team project | `teamProjects` in `src/lib/projects.ts` |
+| Move a print to a large page | Add `story: true` to it in `src/lib/projects.ts` |
+| Change the date in the footer | `updated` in `src/lib/site.ts` |
 | Add a team, job, talk or award | `src/lib/resume.ts` |
 | Change the About page, school or skills | `src/pages/about.astro` |
 | Change the colors or fonts | `@theme` at the top of `src/styles/global.css` |

@@ -18,8 +18,8 @@
   --font-display: 'Gabarito Variable', sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  --default-transition-duration: 600ms;
+  --default-transition-timing-function: ease;
+  --default-transition-duration: 150ms;
 }
 
 @view-transition {
@@ -56,12 +56,20 @@
     text-wrap: balance;
   }
   ::selection {
-    background: var(--color-orange);
+    background: var(--color-sky);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 3px solid var(--color-orange);
+    outline: 3px solid var(--color-blue);
     outline-offset: 3px;
+  }
+  footer :focus-visible {
+    outline-color: var(--color-sky);
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
   }
   button,
   select,
@@ -79,13 +87,13 @@
     padding-inline: var(--edge);
   }
 
-  /* The arrow leaves through the top right while its twin comes in from the bottom left. */
+  /* The arrow leaves on the side it points to while its twin comes in behind it. */
   .arrow {
     position: relative;
     display: inline-block;
     overflow: hidden;
-    width: 0.75em;
-    height: 0.75em;
+    width: 1em;
+    height: 1em;
     flex: none;
   }
   .arrow svg {
@@ -93,13 +101,13 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    transition: transform 500ms var(--ease-out-expo);
+    transition: transform 180ms ease;
   }
   .arrow svg:last-child {
-    transform: translate(-105%, 105%);
+    transform: translateX(-105%);
   }
   :is(a, button):is(:active, :focus-visible) .arrow svg:first-child {
-    transform: translate(105%, -105%);
+    transform: translateX(105%);
   }
   :is(a, button):is(:active, :focus-visible) .arrow svg:last-child {
     transform: none;
@@ -107,10 +115,37 @@
   /* Phones keep :hover on after a tap, so it is only for a real pointer. */
   @media (hover: hover) {
     :is(a, button):hover .arrow svg:first-child {
-      transform: translate(105%, -105%);
+      transform: translateX(105%);
     }
     :is(a, button):hover .arrow svg:last-child {
       transform: none;
+    }
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 150ms ease;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--color-blue);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* A picture with its name under it, leading to a project. */
+  .tile-name {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .tile:hover .tile-name {
+      text-decoration-line: underline;
     }
   }
 
@@ -156,7 +191,7 @@
     width: 100%;
     margin-top: 0.4rem;
     border: 1px solid var(--color-ink);
-    border-radius: 0.75rem;
+    border-radius: 6px;
     background: var(--color-paper);
     padding: 0.7rem 0.9rem;
   }

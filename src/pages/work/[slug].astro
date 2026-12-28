@@ -1,12 +1,12 @@
 ---
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { imageMetadata } from 'astro/assets/utils';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import MediaSwitcher from '../../components/MediaSwitcher';
 import Next from '../../components/Next.astro';
 import Picture from '../../components/Picture.astro';
-import Specs from '../../components/Specs.astro';
-import { allProjects } from '../../lib/projects';
+import { allProjects, bySlug } from '../../lib/projects';
 import { feedbackOpen, url } from '../../lib/site';
 
 export const getStaticPaths = () =>
@@ -26,50 +26,71 @@ const file = kind && {
   href: url(`files/${p.slug}.${kind}`),
   about: `${kind === 'zip' ? 'STL files in a zip' : 'STL'}, ${(statSync(`public/files/${p.slug}.${kind}`).size / 1e6).toFixed(1)} MB`,
 };
-const back = 'inline-block py-2 pointer-coarse:py-2.5 font-semibold underline-offset-4 hover:underline';
+const other = p.see && bySlug(p.see);
+// The large pages show every photo in its own shape. A row of them lines up because each one grows by how wide it is.
+const more = await Promise.all(
+  p.photos.slice(1).map(async (photo) => {
+    const { width, height } = await imageMetadata(readFileSync(`public/media/${photo.src}.webp`), photo.src);
+    return { photo, ratio: width / height };
+  }),
+);
 ---
 <Base title={p.name} description={`${p.line} ${p.body[0]}`} image={p.photos[0]?.src}>
-  {p.kind !== 'Team' ? (
-    <article class="wrap py-8 lg:py-10">
-      <a href={url('work/')} class={`${back} text-blue`}>All projects</a>
-      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-14">
-        <header class="lg:col-span-5">
-          <h1 class="text-4xl lg:text-6xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
-          <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-2xl" data-enter="1">{p.line}</p>
-        </header>
-        <div class="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1" data-enter="1">
-          <MediaSwitcher client:load name={p.name} {...media} />
+  <article class="wrap pt-6 pb-14 lg:pt-8 lg:pb-20">
+    <a href={url('work/')} class="inline-block py-2 font-semibold text-blue underline-offset-4 hover:underline pointer-coarse:py-2.5">All projects</a>
+    {p.kind === 'Team' ? (
+      <Fragment>
+        <h1 class="mt-3 text-4xl lg:text-6xl">{p.name}</h1>
+        <Picture photo={p.photos[0]} sizes="(min-width: 1216px) 60rem, 100vw" class="mt-6 h-auto! max-w-240" eager />
+        <div class="mt-8 max-w-prose space-y-4 text-lg lg:text-xl">
+          <p class="font-display text-xl font-semibold lg:text-2xl">{p.line}</p>
+          {p.body.map((text) => <p>{text}</p>)}
+          <p class="text-base">{p.facts}</p>
         </div>
-        <div class="lg:col-span-5" data-enter="2">
-          <div class="max-w-prose space-y-4 text-lg">{p.body.map((text) => <p>{text}</p>)}</div>
-          <Specs specs={p.specs} />
-          {file && (
-            <div class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Button href={file.href} download>Download the 3D file{kind === 'zip' && 's'}</Button>
-              <span>{file.about}</span>
-            </div>
+      </Fragment>
+    ) : p.story ? (
+      <Fragment>
+        <div class="mt-3 grid gap-x-14 gap-y-8 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h1 class="text-4xl lg:text-6xl">{p.name}</h1>
+            <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-2xl">{p.line}</p>
+            <div class="mt-6 max-w-prose space-y-4 text-lg lg:text-xl">{p.body.map((text) => <p>{text}</p>)}</div>
+            {other && <p class="mt-4 text-lg"><a href={url(`work/${other.slug}/`)} class="link font-semibold">See {other.name}</a></p>}
+            <p class="mt-6">{p.facts}</p>
+          </div>
+          <div class:list={['lg:col-span-7', more.length === 1 && 'grid grid-cols-2 items-start gap-3 lg:gap-6']}>
+            <Picture photo={p.photos[0]} sizes="(min-width: 1024px) 55vw, 100vw" class={more.length === 1 ? 'h-auto!' : 'h-auto! max-h-[46rem] lg:ml-auto lg:w-auto!'} eager />
+            {more.length === 1 && <Picture photo={more[0].photo} sizes="(min-width: 1024px) 27vw, 50vw" class="h-auto!" />}
+          </div>
+        </div>
+        {more.length > 1 && <div class="mt-4 flex gap-3 max-sm:flex-wrap lg:mt-14 lg:gap-6">
+          {more.map(({ photo, ratio }) => (
+            <div style={`flex:${ratio} 1 0%;max-width:${ratio * 40}rem`} class="min-w-[45%] sm:min-w-0"><Picture photo={photo} sizes="(min-width: 1024px) 40vw, 50vw" class="h-auto!" /></div>
+          ))}
+        </div>}
+        <div class="mt-10 grid gap-x-14 gap-y-6 lg:mt-16 lg:grid-cols-12">
+          <div class="lg:col-span-8"><MediaSwitcher client:visible name={p.name} {...media} photos={[]} /></div>
+          <div class="lg:col-span-4">{file && (
+            <p class="flex flex-wrap items-center gap-x-4 gap-y-2"><Button href={file.href} download>Download the 3D file{kind === 'zip' && 's'}</Button> <span>{file.about}</span></p>
           )}
-          {feedbackOpen && <div class="mt-8"><Button href={`${url('feedback/')}?item=${p.slug}`} quiet>Leave feedback</Button></div>}
+          {feedbackOpen && <p class="mt-6">Did I make you one? <a href={`${url('feedback/')}?item=${p.slug}`} class="link font-semibold">Tell me how it’s holding up</a>.</p>}</div>
         </div>
-      </div>
-    </article>
-  ) : (
-    <article>
-      <header class="bg-orange">
-        <div class="wrap pt-8 pb-10 lg:pt-10 lg:pb-16">
-          <a href={url('work/')} class={back}>All projects</a>
-          <h1 class="mt-10 text-5xl lg:mt-24 lg:text-8xl" data-enter="0" data-enter-as="mask"><span>{p.name}</span></h1>
-          <p class="font-display mt-4 text-xl leading-snug font-semibold lg:text-3xl" data-enter="1">{p.line}</p>
+      </Fragment>
+    ) : (
+      <div class="mt-3 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-14">
+        <div class="lg:col-span-5">
+          <h1 class="text-4xl lg:text-5xl">{p.name}</h1>
+          <p class="font-display mt-3 text-xl leading-snug font-semibold">{p.line}</p>
+          <div class="mt-5 max-w-prose space-y-4 text-lg">{p.body.map((text) => <p>{text}</p>)}</div>
+          <p class="mt-5">{p.facts}</p>
+          <div class="mt-8">{file && (
+            <p class="flex flex-wrap items-center gap-x-4 gap-y-2"><Button href={file.href} download>Download the 3D file{kind === 'zip' && 's'}</Button> <span>{file.about}</span></p>
+          )}
+          {feedbackOpen && <p class="mt-6">Did I make you one? <a href={`${url('feedback/')}?item=${p.slug}`} class="link font-semibold">Tell me how it’s holding up</a>.</p>}</div>
         </div>
-      </header>
-      <div class="wrap grid gap-x-14 py-10 lg:grid-cols-12 lg:py-16" data-enter="2">
-        {p.photos.map((photo) => (
-          <div class="mb-10 lg:order-last lg:col-span-12 lg:mt-14 lg:mb-0"><Picture photo={photo} sizes="(min-width: 1216px) 60rem, 100vw" class="mx-auto h-auto! max-w-240" /></div>
-        ))}
-        <div class="max-w-prose space-y-4 text-lg lg:col-span-7 lg:text-xl">{p.body.map((text) => <p>{text}</p>)}</div>
-        <div class="lg:col-span-4 lg:col-start-9 lg:-mt-8"><Specs specs={p.specs} /></div>
+        <div class="min-w-0 lg:col-span-7"><MediaSwitcher client:load name={p.name} {...media} /></div>
       </div>
-    </article>
-  )}
+    )}
+  </article>
   <Next href={url(`work/${next.slug}/`)} label="Next project" title={next.name} photo={next.photos[0]} />
 </Base>

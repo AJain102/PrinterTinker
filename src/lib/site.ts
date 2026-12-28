@@ -1,10 +1,13 @@
 // Working title. When the name is decided, change it here and it changes everywhere.
 export const siteName = 'Ansh Jain';
-export const siteTagline = 'Designer, robot builder, teacher';
+export const siteTagline = 'CAD and robotics';
 export const email = 'anshjain1310@outlook.com';
 
 /** The copy in public/ has no home address, phone number or citizenship. Keep it that way when you replace it. */
 export const resumeFile = 'ansh-jain-resume.pdf';
+
+/** In the footer. Change it by hand when something new goes up. */
+export const updated = 'December 2026';
 
 /** Prefix a path inside the site with the folder it is hosted in. */
 export const url = (path = '') => import.meta.env.BASE_URL + path;
