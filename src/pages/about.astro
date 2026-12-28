@@ -1,20 +1,24 @@
 ---
+import Button from '../components/Button.astro';
 import Contact from '../components/Contact.astro';
 import Picture from '../components/Picture.astro';
-import StandStory from '../components/StandStory.astro';
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/site';
+import { resumeFile, url } from '../lib/site';
 
-const skills = [
-  ['CAD and 3D', 'Fusion 360, TinkerCAD, Onshape, Blender, 3D printing, and several CAD courses'],
-  ['Code', 'Python, Scratch, VEX IQ, JavaScript, Unity'],
-  ['Robotics', 'VEX IQ, FIRST LEGO League, autonomous routines, motors and sensors'],
-  ['People', 'Public speaking, mentoring, leading a team'],
-  ['Languages', 'English (native), Hindi (bilingual)'],
+const numbers = [
+  ['150+', 'volunteer hours, with Toastmasters, the Jain Society of Seattle and Scouts'],
+  ['4.0', 'GPA'],
+  ['49+', 'students taught at Code Ninjas in one year'],
+  ['15+', 'Scout outings and activities led as Patrol Leader'],
+  ['10+', 'new sixth graders helped into middle school with Knight Crew'],
 ];
-const schools = [
-  ['Tesla STEM High School', '2026 to 2030', '4.0 GPA'],
-  ['Inglewood Middle School', '2023 to 2026', 'Hindi Seal of Biliteracy, Knight Crew mentor in 8th grade'],
+// The place, and what it was for.
+const wins = [
+  ['Top 5', 'FIRST LEGO League', 'Crimson Comets, the team I mentor, also won the Best Innovation Project Award and advanced to semifinals.', '2026'],
+  ['Top 15', 'Science Olympiad', 'In Washington State, in two events: Machines and Circuit Lab.', '2025 to 2026'],
+  ['Top 20', 'VEX IQ', 'In Washington State. I was the team captain and wrote all of the code.', '2022 to 2024'],
+  ['2nd', 'Toastmasters speech contest', 'I also earned Competent Communicator and Advanced Communicator Bronze.', '2024 to 2026'],
+  ['7th', 'Original Oratory', 'At the Bear Creek Invitational, in Speech and Debate.', '2026'],
 ];
 const floaters = [
   { slug: 'spiral-fidget', x: 0.24, y: 0.27, z: 0.5, size: 0.24 },
@@ -23,7 +27,7 @@ const floaters = [
   { slug: 'cable-winder', x: 0.23, y: 0.75, z: 0.25, size: 0.14 },
 ];
 ---
-<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School. He designs in CAD, builds robots, teaches and gives speeches." image="media/ansh.webp" field="sky">
+<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School. 150+ volunteer hours, a 4.0 GPA, and placements in robotics, Science Olympiad and speech." image="media/ansh.webp" field="sky">
   <section class="top">
     <div class="wrap top-in">
       <h1 class="text-page">About me</h1>
@@ -39,25 +43,42 @@ const floaters = [
     </div>
   </section>
 
-  <section class="wrap facts" aria-label="School and skills">
-    <h2 class="text-title">School</h2>
-    <ul class="grid gap-x-10 gap-y-6 sm:grid-cols-2" data-in-group="rise">
-      {schools.map(([name, when, note]) => <li><p class="text-head font-bold [font-stretch:112%]">{name}</p><p class="mt-2 text-lead">{when}. {note}</p></li>)}
-    </ul>
-    <h2 class="text-title">Skills</h2>
-    <dl data-in-group="rise">
-      {skills.map(([group, items]) => <div class="skill"><dt class="text-head font-bold [font-stretch:112%]">{group}</dt><dd class="text-lead">{items}</dd></div>)}
-    </dl>
+  <section class="numbers" aria-labelledby="numbers">
+    <div class="wrap">
+      <h2 id="numbers" class="text-title">In numbers</h2>
+      <dl class="number-grid" data-letters={url('3d/digits.glb')} data-sway="-0.3">
+        {numbers.map(([number, text]) => <div><dt data-solid class="big">{number}</dt><dd class="text-lead">{text}</dd></div>)}
+      </dl>
+    </div>
   </section>
 
-  <div class="bg-fog"><StandStory /></div>
-  <div class="pt-14 lg:pt-20"><Contact /></div>
+  <section class="wrap wins" aria-labelledby="wins">
+    <h2 id="wins" class="text-title">Accomplishments</h2>
+    <ul data-letters={url('3d/digits.glb')} data-sway="0.28">
+      {wins.map(([place, name, text, when]) => (
+        <li>
+          <p data-solid class="place">{place}</p>
+          <div class="block" data-tilt="8">
+            <h3 class="text-head font-bold [font-stretch:112%]">{name}</h3>
+            <p class="mt-2 text-lg">{text}</p>
+            <p class="mt-3 font-semibold text-blue">{when}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-14 max-w-3xl text-lead">I also have the Hindi Seal of Biliteracy. Everything I did, year by year, is under <a href={url('experience/')} class="link">Experience</a>.</p>
+    <p class="mt-6"><Button href={url(resumeFile)}>Open my resume (PDF)</Button></p>
+  </section>
+  <Contact />
 </Base>
 
 <script>
   import { still, whenNear } from '../lib/idle';
   const canvas = document.querySelector<HTMLCanvasElement>('[data-floaters]')!;
-  if (!still()) whenNear(canvas, async () => (await import('../lib/floaters')).createFloaters(canvas));
+  if (!still()) {
+    whenNear(canvas, async () => (await import('../lib/floaters')).createFloaters(canvas));
+    for (const list of document.querySelectorAll<HTMLElement>('[data-letters]')) whenNear(list, async () => (await import('../lib/letters')).createLetters(list));
+  }
 </script>
 <style>
   .top {
@@ -82,17 +103,81 @@ const floaters = [
     height: 140%;
     pointer-events: none;
   }
-  .facts {
+  .numbers {
+    background: linear-gradient(var(--color-white), var(--color-fog) 30% 70%, var(--color-white));
+    padding-block: 3rem 4rem;
+  }
+  .number-grid,
+  .wins ul {
+    position: relative;
     display: grid;
-    gap: 1.5rem 4rem;
-    padding-block: 2rem 4.5rem;
+    gap: 2.5rem 3rem;
+    margin-top: 2.5rem;
   }
-  .facts h2:not(:first-child) {
-    margin-top: 2rem;
+  /* The solid letters cover the plain ones, with room to turn. */
+  [data-letters] :global(canvas) {
+    position: absolute;
+    inset: -3rem calc(-1 * var(--edge));
+    width: calc(100% + 2 * var(--edge));
+    height: calc(100% + 6rem);
+    max-width: none;
+    pointer-events: none;
   }
-  .skill {
-    padding-block: 1rem;
-    border-top: 2px solid var(--color-steel);
+  [data-letters]:global(.is-solid) [data-solid] {
+    color: transparent;
+  }
+  .big,
+  .place {
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .big {
+    font-size: clamp(4.5rem, 9vw, 9rem);
+  }
+  .number-grid > :first-child .big {
+    font-size: clamp(6rem, 21vw, 20rem);
+    line-height: 0.95;
+  }
+  dd {
+    max-width: 24rem;
+    margin-top: 0.75rem;
+  }
+  .wins {
+    padding-block: 3rem 5rem;
+  }
+  .place {
+    font-size: clamp(3.5rem, 5.6vw, 5.5rem);
+  }
+  /* Every place stands on its own block. */
+  .block {
+    height: 100%;
+    margin-top: 0.6rem;
+    border-radius: 6px;
+    background: var(--color-fog);
+    padding: 1.5rem 1.5rem 1.75rem;
+    box-shadow: 0 14px 0 var(--color-blue), 0 40px 40px -18px rgb(22 34 58 / 0.35);
+  }
+  .wins li {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding-bottom: 14px;
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .number-grid,
+    .wins ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .number-grid > :first-child,
+    .wins li:first-child {
+      grid-column: 1 / -1;
+    }
+    .top-photo {
+      width: 24rem;
+      margin-inline: auto;
+    }
   }
   @media (min-width: 1024px) {
     .top-in {
@@ -113,18 +198,33 @@ const floaters = [
       height: auto;
       margin: 5.5rem 13% 3rem;
     }
-    .facts {
-      grid-template-columns: 4fr 8fr;
-      row-gap: 4.5rem;
+    .numbers {
       padding-block: 4rem 6rem;
     }
-    .facts h2:not(:first-child) {
-      margin-top: 0;
+    .number-grid {
+      grid-template-columns: repeat(4, 1fr);
     }
-    .skill {
-      display: grid;
-      grid-template-columns: 14rem 1fr;
-      align-items: baseline;
+    .number-grid > :first-child {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: end;
+      gap: 3rem;
+    }
+    .number-grid > :first-child dd {
+      padding-bottom: 1.5rem;
+    }
+    .wins {
+      padding-block: 4rem 6rem;
+    }
+    .wins ul {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4rem 2.5rem;
+    }
+    .wins li {
+      grid-column: span 2;
+    }
+    .wins li:nth-child(n + 4) {
+      grid-column: span 3;
     }
   }
 </style>

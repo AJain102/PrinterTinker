@@ -1,10 +1,31 @@
 import * as THREE from 'three';
 import { unpack } from '../viewer/parts';
+import { onPause, paused } from './idle';
 import { createWorld, ease, loadModel } from './world';
 
-/** The letters in letters.glb, in the order they are stored. 100 units are one em. */
-const STORED = 'AnshJai';
+/** The letters in each file, in the order they are stored. 100 units are one em. */
+const STORED = { letters: 'AnshJai', digits: '0123456789+.Topdtnh' };
 const REST = -0.05;
+
+const [FRONT, SIDE] = ['#0d1628', '#3f86e8'];
+/** The solid letters of a file: dark on the face, blue around the edge. */
+export async function loadGlyphs(src: string) {
+  const model = await loadModel(src);
+  model.updateMatrixWorld(true);
+  const stored = src.includes('digits') ? STORED.digits : STORED.letters;
+  const [front, side, mixed] = [new THREE.Color(FRONT), new THREE.Color(SIDE), new THREE.Color()];
+  const found = new Map<string, THREE.BufferGeometry>();
+  model.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    const shape = unpack(node);
+    const normal = shape.getAttribute('normal');
+    const colors = new THREE.Float32BufferAttribute(normal.count * 3, 3);
+    for (let i = 0; i < normal.count; i++) mixed.lerpColors(side, front, THREE.MathUtils.smoothstep(Math.abs(normal.getZ(i)), 0.55, 0.95)).toArray(colors.array, i * 3);
+    found.set(stored[found.size], shape.setAttribute('color', colors));
+  });
+  return found;
+}
+export const glyphMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.2 });
 
 interface Letter {
   mesh: THREE.Mesh;
@@ -16,27 +37,52 @@ interface Letter {
   rise: number;
 }
 
-/** Puts solid 3D letters exactly where the heading's own letters are. They lean toward the pointer, and spin when touched. */
-export async function createLetters(heading: HTMLElement) {
-  const model = await loadModel(heading.dataset.letters!);
-  model.updateMatrixWorld(true);
-  const shapes: THREE.BufferGeometry[] = [];
-  const [front, side, mixed] = [new THREE.Color('#0d1628'), new THREE.Color('#3f86e8'), new THREE.Color()];
-  model.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) return;
-    const shape = unpack(node);
-    const normal = shape.getAttribute('normal');
-    const colors = new THREE.Float32BufferAttribute(normal.count * 3, 3);
-    // Dark on the face, blue around the edge.
-    for (let i = 0; i < normal.count; i++) mixed.lerpColors(side, front, THREE.MathUtils.smoothstep(Math.abs(normal.getZ(i)), 0.55, 0.95)).toArray(colors.array, i * 3);
-    shapes.push(shape.setAttribute('color', colors));
+/** Fills the group with the text of an element, one solid letter where each letter is. One unit is one pixel, measured from a point on the page. */
+export function standOn(el: HTMLElement, group: THREE.Group, glyphs: Map<string, THREE.BufferGeometry>, material: THREE.Material, left: number, top: number) {
+  const style = getComputedStyle(el);
+  const size = parseFloat(style.fontSize);
+  const pen = document.createElement('canvas').getContext('2d')!;
+  pen.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('0');
+  const text = el.firstChild as Text;
+  [...text.data].forEach((letter, i) => {
+    const range = document.createRange();
+    range.setStart(text, i);
+    range.setEnd(text, i + 1);
+    const box = range.getBoundingClientRect();
+    let mesh = group.children[i] as THREE.Mesh | undefined;
+    if (!mesh) {
+      const shape = glyphs.get(letter)!.clone();
+      shape.computeBoundingBox();
+      const middle = shape.boundingBox!.getCenter(new THREE.Vector3());
+      shape.translate(-middle.x, -middle.y, -middle.z);
+      mesh = new THREE.Mesh(shape, material);
+      mesh.userData.middle = middle;
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
+    const scale = size / 100;
+    const { middle } = mesh.userData as { middle: THREE.Vector3 };
+    mesh.scale.setScalar(scale);
+    mesh.position.set(box.left - left + middle.x * scale, top - (box.top + box.height / 2 + (up - down) / 2) + middle.y * scale, 14 * scale);
   });
+}
+
+/**
+ * Puts solid 3D letters exactly where the element's own letters are, or those of every [data-solid] in it. They lean toward the pointer, and spin when touched.
+ * With data-sway they also turn a little by themselves.
+ */
+export async function createLetters(heading: HTMLElement) {
+  const shapes = await loadGlyphs(heading.dataset.letters!);
+  const parts = [...heading.querySelectorAll<HTMLElement>('[data-solid]')];
+  if (!parts.length) parts.push(heading);
+  const sway = +(heading.dataset.sway ?? 0);
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = 'hero-letters';
   heading.append(canvas);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.2 });
+  const material = glyphMaterial();
   const letters: Letter[] = [];
   const mouse = { x: 0, y: 0, on: 0 };
   const lean = { x: 0, y: 0 };
@@ -53,46 +99,51 @@ export async function createLetters(heading: HTMLElement) {
     camera.updateProjectionMatrix();
     origin = canvas.getBoundingClientRect();
 
-    const style = getComputedStyle(heading);
-    const size = parseFloat(style.fontSize);
-    const pen = document.createElement('canvas').getContext('2d')!;
-    pen.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
-    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('A');
     let n = 0;
-    const texts = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-    while (texts.nextNode()) {
-      const text = texts.currentNode as Text;
-      [...text.data].forEach((letter, i) => {
-        const shape = shapes[STORED.indexOf(letter)];
-        if (!letter.trim() || !shape) return;
-        const range = document.createRange();
-        range.setStart(text, i);
-        range.setEnd(text, i + 1);
-        const box = range.getBoundingClientRect();
-        if (!letters[n]) {
-          letters.push({ mesh: new THREE.Mesh(shape.clone(), material), box, spin: 0, speed: 0, wait: n * 0.07, rise: 0 });
-          scene.add(letters[n].mesh);
-          const g = letters[n].mesh.geometry;
-          g.computeBoundingBox();
-          const middle = g.boundingBox!.getCenter(new THREE.Vector3());
-          g.translate(-middle.x, -middle.y, -middle.z);
-          letters[n].mesh.userData.middle = middle;
-        }
-        const one = letters[n++];
-        const middle: THREE.Vector3 = one.mesh.userData.middle;
-        const scale = size / 100;
-        one.box = box;
-        one.mesh.scale.set(scale, scale, scale * 0.6);
-        const base = box.top + box.height / 2 + ((up - down) / 2);
-        one.mesh.userData.home = [box.left - origin.left - w / 2 + middle.x * scale, h / 2 - (base - origin.top) + middle.y * scale];
-        [one.mesh.position.x, one.mesh.position.y] = one.mesh.userData.home;
-      });
-    }
+    parts.forEach((part) => {
+      const style = getComputedStyle(part);
+      const size = parseFloat(style.fontSize);
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('A');
+      const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text;
+        [...text.data].forEach((letter, i) => {
+          const shape = shapes.get(letter);
+          if (!shape) return;
+          const range = document.createRange();
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const box = range.getBoundingClientRect();
+          if (!letters[n]) {
+            letters.push({ mesh: new THREE.Mesh(shape.clone(), material), box, spin: 0, speed: 0, wait: n * 0.07, rise: 0 });
+            scene.add(letters[n].mesh);
+            const g = letters[n].mesh.geometry;
+            g.computeBoundingBox();
+            const middle = g.boundingBox!.getCenter(new THREE.Vector3());
+            g.translate(-middle.x, -middle.y, -middle.z);
+            letters[n].mesh.userData.middle = middle;
+          }
+          const one = letters[n++];
+          const middle: THREE.Vector3 = one.mesh.userData.middle;
+          const scale = size / 100;
+          one.box = box;
+          one.mesh.scale.set(scale, scale, scale * (sway ? 1 : 0.6));
+          const base = box.top + box.height / 2 + (up - down) / 2;
+          one.mesh.userData.home = [box.left - origin.left - w / 2 + middle.x * scale, h / 2 - (base - origin.top) + middle.y * scale];
+          [one.mesh.position.x, one.mesh.position.y] = one.mesh.userData.home;
+        });
+      }
+    });
   };
   const world = createWorld(canvas, { fov: 15, onSize: place });
   await document.fonts.ready;
 
+  let time = 0;
   world.run((dt) => {
+    const swaying = !!sway && !paused();
+    if (swaying) time += dt;
     lean.x = ease(lean.x, mouse.x * mouse.on, 7, dt);
     lean.y = ease(lean.y, mouse.y * mouse.on, 7, dt);
     let moving = Math.abs(lean.x - mouse.x * mouse.on) + Math.abs(lean.y - mouse.y * mouse.on) > 0.002;
@@ -111,12 +162,13 @@ export async function createLetters(heading: HTMLElement) {
       const [x, y] = l.mesh.userData.home as [number, number];
       // Letters near the pointer turn the most.
       const near = 0.55 + 0.75 * Math.exp(-(((x / innerWidth) * 2 - lean.x) ** 2) * 2.2);
-      l.mesh.rotation.set(REST + lean.y * 0.24 * near, l.spin + (lean.x - x / innerWidth) * 0.36 * near, 0);
+      l.mesh.rotation.set(REST + lean.y * 0.24 * near, l.spin + (lean.x - x / innerWidth) * 0.36 * near + (sway ? sway * (0.55 + 0.45 * Math.sin(time * 0.9 + x * 0.004)) : 0), 0);
       l.mesh.position.set(x, y, Math.abs(Math.sin(l.spin / 2)) * 60);
     }
     first = first && letters.some((l) => l.wait > 0);
-    return moving;
+    return moving || swaying;
   });
+  onPause(world.wake);
   heading.classList.add('is-solid');
 
   const poke = (x: number, y: number) => {

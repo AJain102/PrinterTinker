@@ -66,35 +66,3 @@
     transition-duration: 1ms !important;
   }
 }
-
-/* The phone stand that draws and prints itself. Without scripts all three steps and the photo just show. */
-[data-step] {
-  transition: opacity 400ms, transform 600ms var(--ease-out-expo);
-}
-:is([data-step='next'], [data-step='done']) {
-  opacity: 0.68;
-}
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  [data-step='next'] {
-    opacity: 0;
-    transform: translateY(1.5rem);
-  }
-  [data-step='done'] {
-    opacity: 0;
-    transform: translateY(-1.5rem);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-photo] {
-    transform: translateY(101%);
-    transition: transform 900ms var(--ease-out-expo);
-  }
-  [data-photo] > * {
-    transform: translateY(-101%);
-    transition: transform 900ms var(--ease-out-expo);
-  }
-  [data-photo][data-on],
-  [data-photo][data-on] > * {
-    transform: none;
-  }
-}

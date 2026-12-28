@@ -19,7 +19,7 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 | Change the resume | Replace `public/ansh-jain-resume.pdf`. Take the home address and phone number out first |
 | Add or edit a printed model | `projects` in `src/lib/models.ts` |
 | Add or edit a model that is not printed | `src/data/library.json` |
-| Change the models that can be thrown on the home page | `picks` in `src/pages/index.astro` |
+| Change the models that can be thrown on the 3D models page | `picks` in `src/components/Pile.astro` |
 | Add or edit a team project | `src/lib/team.ts` |
 | Add a team, job, talk or award | `src/lib/resume.ts` |
 | Change the About page, school or skills | `src/pages/about.astro` |
@@ -39,7 +39,7 @@ They are all named after the model's `slug`, the last part of its address.
 | `src/data/renders.json` | The size of that picture and of the real thing in millimetres |
 | `public/files/<slug>.stl` or `<slug>.zip` | The download |
 
-The Earth on the home page uses NASA's Blue Marble pictures and height map, which are free for anyone to use.
+The Earth on the 3D models page uses NASA's Blue Marble pictures and height map, which are free for anyone to use.
 
 Photos go in `public/media`, each one twice: `name.webp` (1400 px wide) and `name-s.webp` (640 px wide).
 `npm test` tells you if a file is missing. The files of team projects belong to the team, so they are never in `public/files`.

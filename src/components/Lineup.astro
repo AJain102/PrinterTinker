@@ -15,9 +15,10 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
 ---
 {/* Every print stands on one line at the same scale. --mm is one millimetre. Phones scroll it sideways. */}
 <div class="lineup" style={`--wide:${wide.toFixed(0)}`}>
-  <ul data-in-group="drop">
+  <canvas aria-hidden="true"></canvas>
+  <ul>
     {things.map(({ slug, name, r, w, h }) => (
-      <li style={`width:calc(var(--mm)*${w.toFixed(1)});height:calc(var(--mm)*${h.toFixed(1)})`}>
+      <li data-src={r.glb} data-wide={w.toFixed(1)} data-long={Math.max(...r.mm)} style={`width:calc(var(--mm)*${w.toFixed(1)});height:calc(var(--mm)*${h.toFixed(1)})`}>
         <a href={url(`models/${slug}/`)} data-cursor={name} class="group block size-full">
           <img
             data-model={slug}
@@ -28,7 +29,7 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
             height={r.h}
             alt={name}
             loading="lazy"
-            class="transition-transform duration-500 ease-out-expo group-hover:-translate-y-2"
+            class="transition-opacity duration-300"
             style={`width:calc(var(--mm)*${(r.w / r.k).toFixed(1)});left:calc(var(--mm)*${(-r.box[0] / r.k).toFixed(1)});top:calc(var(--mm)*${(-r.box[1] / r.k).toFixed(1)})`}
           />
         </a>
@@ -36,14 +37,46 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
     ))}
   </ul>
 </div>
+<script>
+  import { still, whenNear } from '../lib/idle';
+  // The pictures stay until the models have loaded, and for visitors who ask for less motion.
+  const row = document.querySelector<HTMLElement>('.lineup')!;
+  if (!still()) whenNear(row, async () => (await import('../lib/lineup')).createLineup(row));
+</script>
 <style define:vars={{ gap: GAP }}>
   .lineup {
     --mm: max(0.5px, min((100vw - 2 * var(--edge)) / var(--wide), (108rem - 2 * var(--edge)) / var(--wide)));
     overflow-x: auto;
-    padding: 1.5rem var(--edge) 3rem;
+    padding: 3rem var(--edge) 7rem;
     scrollbar-width: thin;
+    display: grid;
+    justify-content: start;
+  }
+  canvas,
+  ul {
+    grid-area: 1 / 1;
+  }
+  /* As wide as the row and a bit more, so nothing is cut off when it turns. */
+  canvas {
+    position: relative;
+    z-index: 0;
+    width: calc(100% + 2 * var(--edge));
+    height: calc(100% + 10rem);
+    max-width: none;
+    margin: -3rem calc(-1 * var(--edge)) -7rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+  .lineup:global(.is-solid) canvas {
+    opacity: 1;
+  }
+  .lineup:global(.is-solid) img {
+    opacity: 0;
   }
   ul {
+    position: relative;
+    z-index: 1;
     display: flex;
     width: max-content;
     margin-inline: auto;

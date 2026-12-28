@@ -1,6 +1,25 @@
 import * as THREE from 'three';
 import { onPause, paused } from './idle';
+import { glyphMaterial, loadGlyphs, standOn } from './letters';
 import { createWorld, ease } from './world';
+
+/** The hot end of a printer: brass tip, heater block, cooling fins. The tip is at the origin and it points down the z axis. */
+export function createHotEnd() {
+  const head = new THREE.Group();
+  const add = (shape: THREE.BufferGeometry, color: string, z: number, metal = 0) => {
+    const mesh = new THREE.Mesh(shape.rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color, roughness: metal ? 0.3 : 0.5, metalness: metal }));
+    mesh.position.z = z;
+    mesh.castShadow = true;
+    head.add(mesh);
+  };
+  add(new THREE.CylinderGeometry(9, 2.2, 14, 24), '#d3a45c', 10, 0.75);
+  add(new THREE.CylinderGeometry(10, 10, 6, 6), '#d3a45c', 20, 0.75);
+  add(new THREE.BoxGeometry(34, 16, 24), '#e8684a', 32);
+  add(new THREE.CylinderGeometry(5, 5, 14, 20), '#aab6c4', 46, 0.8);
+  for (let i = 0; i < 6; i++) add(new THREE.CylinderGeometry(16, 16, 3.2, 32), '#aab6c4', 54 + i * 7, 0.7);
+  add(new THREE.CylinderGeometry(8, 8, 44, 24), '#8b98a8', 72, 0.7);
+  return head;
+}
 
 /**
  * The line on the Experience page as a real strand of filament. It is laid down from the title to the last entry as you scroll,
@@ -41,24 +60,30 @@ export function createFilament(trail: HTMLElement, canvas: HTMLCanvasElement) {
   start.castShadow = true;
   scene.add(strand, floor, start);
 
-  // The hot end of a printer: brass tip, heater block, cooling fins.
-  const head = new THREE.Group();
-  const add = (shape: THREE.BufferGeometry, color: string, z: number, metal = 0) => {
-    const mesh = new THREE.Mesh(shape.rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color, roughness: metal ? 0.3 : 0.5, metalness: metal }));
-    mesh.position.z = z;
-    mesh.castShadow = true;
-    head.add(mesh);
-  };
-  add(new THREE.CylinderGeometry(9, 2.2, 14, 24), '#d3a45c', 10, 0.75);
-  add(new THREE.CylinderGeometry(10, 10, 6, 6), '#d3a45c', 20, 0.75);
-  add(new THREE.BoxGeometry(34, 16, 24), '#e8684a', 32);
-  add(new THREE.CylinderGeometry(5, 5, 14, 20), '#aab6c4', 46, 0.8);
-  for (let i = 0; i < 6; i++) add(new THREE.CylinderGeometry(16, 16, 3.2, 32), '#aab6c4', 54 + i * 7, 0.7);
-  add(new THREE.CylinderGeometry(8, 8, 44, 24), '#8b98a8', 72, 0.7);
+  const head = createHotEnd();
   head.rotation.set(-0.62, 0.3, 0);
   const size = innerWidth < 1024 ? 0.55 : 1;
   head.scale.setScalar(size);
   scene.add(head);
+
+  // The years stand on the page as solid numbers.
+  const years: { el: HTMLElement; mesh: THREE.Group }[] = [];
+  loadGlyphs(`${import.meta.env.BASE_URL}3d/digits.glb`).then((glyphs) => {
+    const material = glyphMaterial();
+    for (const el of trail.querySelectorAll<HTMLElement>('[data-year]')) {
+      const mesh = new THREE.Group();
+      years.push({ el, mesh });
+      scene.add(mesh);
+    }
+    placeYears = () => {
+      const box = trail.getBoundingClientRect();
+      for (const { el, mesh } of years) standOn(el, mesh, glyphs, material, box.left + box.width / 2, box.top);
+    };
+    placeYears();
+    trail.classList.add('has-years');
+    world.wake();
+  }, console.error);
+  let placeYears = () => {};
 
   let path: THREE.CatmullRomCurve3 | undefined;
   let tall = 0;
@@ -108,6 +133,7 @@ export function createFilament(trail: HTMLElement, canvas: HTMLCanvasElement) {
     at = spots.map(([, y]) => y);
     floor.scale.set(w * 1.5, tall * 1.2, 1);
     floor.position.y = -tall / 2;
+    placeYears();
     follow();
     if (first) now = goal * 0.4;
     first = false;
@@ -147,6 +173,11 @@ export function createFilament(trail: HTMLElement, canvas: HTMLCanvasElement) {
     path.getPointAt(Math.min(1, lo / rings), tip);
     head.position.copy(tip).setZ(tip.z + thick * 0.6);
     head.rotation.z = Math.sin(now * 0.012) * 0.1;
+    // They turn as they pass by.
+    for (const { mesh } of years) mesh.children.forEach((digit) => {
+      const from = (mesh.position.y + digit.position.y - camera.position.y) / view.height;
+      digit.rotation.set(from * 0.9 - 0.05, Math.max(-0.7, Math.min(0.7, (camera.position.x - digit.position.x) / view.width * 0.6 - 0.25)), 0);
+    });
     stops.forEach((stop, i) => stop.classList.toggle('on', now >= at[i] - 8));
     return now !== goal;
   });

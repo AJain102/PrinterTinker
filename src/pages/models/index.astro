@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Library from '../../components/Library';
-import Lineup from '../../components/Lineup.astro';
+import Earth from '../../components/Earth.astro';
 import Pile from '../../components/Pile.astro';
 import { cards } from '../../lib/cards';
 import { kinds } from '../../lib/models';
@@ -13,12 +13,12 @@ import { kinds } from '../../lib/models';
       <p class="mt-4 max-w-md text-lead">Grab one and throw it, or click it to take it apart. All {cards.length} are in <a href="#list" class="link relative z-10">the list</a>.</p>
     </div>
   </Pile>
-  <section aria-labelledby="scale" class="pt-14 lg:pt-20">
-    <div class="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
-      <h2 id="scale" class="text-title">Side by side</h2>
-      <p class="max-w-md text-lead" data-in="rise">The printed ones, all to the same scale. The temple is 79 cm tall and took six days.</p>
+  <section class="world" aria-labelledby="world">
+    <Earth />
+    <div class="wrap world-words">
+      <h2 id="world" class="text-title">All {cards.length} <br class="max-lg:hidden" />in orbit</h2>
+      <p class="mt-3 max-w-xs text-lead lg:max-w-60">Spin the Earth, or click a model to open it.</p>
     </div>
-    <Lineup />
   </section>
   <section id="list" class="wrap pt-10 pb-20 lg:pt-14" aria-labelledby="all">
     <h2 id="all" class="text-title">All {cards.length}</h2>
@@ -26,3 +26,28 @@ import { kinds } from '../../lib/models';
     <Library client:load cards={cards} kinds={kinds} />
   </section>
 </Base>
+
+<style>
+  .world {
+    position: relative;
+    height: calc(100svh - var(--header));
+    min-height: 36rem;
+    max-height: 66rem;
+    overflow: clip;
+    background: linear-gradient(var(--color-white), var(--color-sky) 55%, var(--color-white));
+  }
+  /* Without WebGL there is no Earth. The list below has every model. */
+  .world:has(:global(.is-off)) {
+    display: none;
+  }
+  .world-words {
+    position: relative;
+    padding-top: 2rem;
+    pointer-events: none;
+  }
+  @media (max-width: 767px) {
+    .world {
+      max-height: 44rem;
+    }
+  }
+</style>

@@ -7,26 +7,42 @@ export interface Entry {
   slug: string;
   name: string;
   href: string;
+  /** A model without a 3D file goes around as its photo. */
+  photo?: string;
 }
 interface Satellite extends Entry {
   mesh: THREE.Mesh;
-  ring: number;
+  ring: Ring;
   at: number;
   grown: number;
 }
+/** One ring of models: its radius, how far above the middle it is, how many models are on it, and how fast it turns. */
+interface Ring {
+  r: number;
+  y: number;
+  n: number;
+  speed: number;
+}
+/** Wide screens get three flat rings. Narrow ones get belts close around the Earth, like lines of latitude. */
+const RINGS = {
+  wide: [{ r: 1.45, y: 0, n: 31, speed: 0.075 }, { r: 1.83, y: 0, n: 39, speed: 0.06 }, { r: 2.22, y: 0, n: 47, speed: 0.048 }],
+  narrow: [-62, -37, -12, 12, 37, 62].map((lat, i) => ({ r: 1.42 * Math.cos((lat * Math.PI) / 180), y: 1.42 * Math.sin((lat * Math.PI) / 180), n: [12, 21, 26, 26, 21, 11][i], speed: i % 2 ? -0.07 : 0.07 })),
+};
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 /** How far the highest mountains stick out of a ball with a radius of 1. The real ones would be thinner than a hair. */
 const RELIEF = 0.11;
+/** The longest side of a model next to the Earth. */
+const SIZE = 0.28;
 /** Over the Rocky Mountains, where the camera arrives. */
 const LON = -108;
 const REST = 0.42;
-/** Seconds in the workshop, on the way up to the clouds, and from there to the whole Earth. */
-const [STAY, CLIMB, LAND] = [1.7, 4.6, 3.4];
+/** Seconds at the printer, on the way up to the clouds, and from there to the whole Earth. */
+const [STAY, CLIMB, LAND] = [2.6, 4.6, 3.4];
 /** The camera's way out of the workshop: where it is, and what it looks at. */
 const WAY: [number, number, number, number, number, number][] = [
-  [0.5, 1.36, -1.35, 0.06, 1.12, -2.7],
-  [0.72, 1.45, -0.75, 0.1, 1.1, -2.5],
+  [-0.05, 1.2, -1.3, 0.22, 1.13, -2.2],
+  [0.42, 1.34, -0.85, 0.2, 1.12, -2.3],
   [1.3, 1.95, 3.2, 0.2, 1.0, -2],
   [5.5, 6.5, 14, 2.4, 1.8, -1.5],
   [17, 30, 40, 4, 0, 0],
@@ -91,9 +107,13 @@ async function buildEarth(base: string, small: boolean) {
   return { ball, air, uniforms };
 }
 
+/** The printer in the workshop: the height of its bed, how tall the print is, and how far the nozzle rises for the last layer. */
+const [BED, TALL, TOP] = [0.889, 0.378, 0.112];
+
 /** A made-up workshop on a made-up street, with the light already painted on. */
 async function buildWorkshop(base: string) {
-  const [model, ...maps] = await Promise.all([loadModel(`${base}workshop.glb`), ...['desk', 'room', 'near', 'far'].map((name) => texture(`${base}workshop-${name}.webp`))]);
+  const names = ['desk', 'printer', 'room', 'near', 'far'];
+  const [model, ...maps] = await Promise.all([loadModel(`${base}workshop.glb`), ...names.map((name) => texture(`${base}workshop-${name}.webp`))]);
   const paint = maps.map((map) => {
     map.flipY = false;
     return new THREE.MeshBasicMaterial({ map });
@@ -103,21 +123,11 @@ async function buildWorkshop(base: string) {
   model.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
     // The small models carry their colors themselves.
-    node.material = node.geometry.hasAttribute('color') ? small : paint[Math.max(0, ['desk', 'room', 'near', 'far'].indexOf(node.name))];
+    node.material = node.geometry.hasAttribute('color') ? small : paint[Math.max(0, names.indexOf(node.name === 'beam' || node.name === 'nozzle' ? 'printer' : node.name))];
     part[node.name] = node;
   });
   const group = new THREE.Group().add(model);
 
-  /** Lets a part turn around a joint. */
-  const joint = (name: string, x: number, y: number, z: number) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, y, z);
-    part[name].parent!.updateWorldMatrix(true, false);
-    group.add(pivot);
-    pivot.attach(part[name]);
-    return pivot;
-  };
-  const [head, left, right] = [joint('head', -0.1, 1.19, -2.95), joint('armL', -0.37, 0.83, -2.86), joint('armR', 0.17, 0.83, -2.86)];
   const [beam, nozzle] = [part.beam.position.clone(), part.nozzle.position.clone()];
   const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   part.print.material = new THREE.MeshBasicMaterial({ vertexColors: true, clippingPlanes: [cut], side: THREE.DoubleSide });
@@ -146,17 +156,13 @@ async function buildWorkshop(base: string) {
 
   return {
     group,
-    /** He types and looks over at the printer. The printer prints. */
+    /** The printer prints. */
     play(time: number) {
-      const look = smooth(clamp((Math.sin(time * 0.9 - 0.4) - 0.1) * 2.2));
-      head.rotation.set(0.1 - look * 0.02 + Math.sin(time * 2.1) * 0.012, look * 0.62, 0);
-      left.rotation.set(Math.max(0, Math.sin(time * 13)) * 0.05 * (1 - look), Math.sin(time * 3.1) * 0.03, 0);
-      right.rotation.set(Math.max(0, Math.sin(time * 11 + 2)) * 0.05 * (1 - look), Math.sin(time * 2.7) * 0.03, 0);
-      const done = (0.18 + time * 0.09) % 1;
-      cut.constant = 0.862 + done * 0.17;
-      const down = -0.19 + done * 0.17;
-      part.beam.position.y = beam.y + down;
-      part.nozzle.position.set(nozzle.x + Math.sin(time * 7) * 0.05, nozzle.y + down, nozzle.z);
+      const done = (0.3 + time * 0.055) % 1;
+      cut.constant = BED + done * TALL;
+      const down = done * TALL - TALL;
+      part.beam.position.y = beam.y + TOP + down;
+      part.nozzle.position.set(nozzle.x + Math.sin(time * 5) * 0.055, nozzle.y + TOP + down, nozzle.z);
     },
     dispose() {
       for (const map of [...maps, fluff]) map.dispose();
@@ -165,7 +171,7 @@ async function buildWorkshop(base: string) {
 }
 
 /**
- * The home page's Earth. The opening starts in the workshop, goes out through the open door, up through the clouds and back until the whole Earth is in view.
+ * The Earth on the 3D models page, with every model around it. The opening starts at a 3D printer, goes out through the open door, up through the clouds and back until the whole Earth is in view.
  * Drag to spin it, point at mountains to lift them, click a model to open it.
  */
 export async function createEarth(stage: HTMLElement, entries: Entry[], opening: boolean) {
@@ -173,12 +179,14 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
   const tag = stage.querySelector<HTMLElement>('[data-name]')!;
   const base = stage.dataset.base!;
   const small = innerWidth < 1024 || matchMedia('(pointer: coarse)').matches;
+  const narrow = canvas.clientWidth < 760;
+  const rings = narrow ? RINGS.narrow : RINGS.wide;
   const earthReady = Promise.all([buildEarth(base, small), loadModel(`${base}orbit.glb`)]);
   // If the workshop cannot load, the page opens with the Earth.
   let shop = opening ? await buildWorkshop(base).catch(console.error) : undefined;
 
   /** Where the middle of the scene is on the page: beside the words, or above them. */
-  let [wide, tall, side, up, fit, words] = [1, 1, 0, 0, 1, 0];
+  let [wide, tall, side, up, fit] = [1, 1, 0, 0, 1];
   const world = createWorld(canvas, {
     fov: 22,
     onSize(w, h) {
@@ -187,9 +195,8 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
       const box = canvas.getBoundingClientRect();
       side = (spot.left + spot.width / 2 - box.left - w / 2) / w;
       up = (spot.top + spot.height / 2 - box.top - h / 2) / h;
-      fit = Math.min(spot.width, spot.height) / h;
-      // On a computer the words sit left of the Earth. On a phone they sit under it.
-      words = innerWidth < 1024 ? 0 : (stage.parentElement!.querySelector('.hero-low')?.lastElementChild?.previousElementSibling?.getBoundingClientRect().right ?? 0) - box.left;
+      // The rings are wider than the Earth, and have to fit too.
+      fit = Math.min(spot.height, spot.width / (narrow ? 1.5 : 2.4)) / h;
       frame();
     },
   });
@@ -201,7 +208,7 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
   const planet = new THREE.Group();
   planet.visible = false;
   scene.add(planet);
-  const tilt = [new THREE.Euler(0.36, 0, -0.3), new THREE.Euler(-0.24, 0, 0.42)].map((e) => new THREE.Quaternion().setFromEuler(e));
+  const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(narrow ? 0.2 : 0.34, 0, narrow ? -0.2 : -0.13));
   const models: Satellite[] = [];
   earthReady.then(([built, orbit]) => {
     earth = built;
@@ -218,14 +225,17 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
       for (let i = 0; i < packed.count; i++) colors.setXYZ(i, packed.getX(i), packed.getY(i), packed.getZ(i));
       found.set(node.name, unpack(node).setAttribute('color', colors));
     });
-    const known = entries.filter(({ slug }) => found.has(slug));
+    const known = entries.filter(({ slug, photo }) => found.has(slug) || photo);
     known.forEach((entry, i) => {
-      const mesh = new THREE.Mesh(found.get(entry.slug), material);
+      const flat = !found.has(entry.slug);
+      const mesh = new THREE.Mesh(flat ? new THREE.BoxGeometry(1, 1, 0.06) : found.get(entry.slug), flat ? new THREE.MeshStandardMaterial({ roughness: 0.6 }) : material);
+      if (flat) texture(entry.photo!).then((map) => ((mesh.material as THREE.MeshStandardMaterial).map = map, (mesh.material as THREE.Material).needsUpdate = true), console.error);
       mesh.visible = false;
       scene.add(mesh);
-      const ring = i % 2;
-      const on = Math.ceil((known.length - ring) / 2);
-      models.push({ ...entry, mesh, ring, at: (Math.floor(i / 2) / on) * Math.PI * 2, grown: 1 });
+      // The first models are the printed ones. They spread out over all rings.
+      let place = (i * 47) % known.length;
+      const ring = rings.find(({ n }) => (place -= n) < 0) ?? rings[rings.length - 1];
+      models.push({ ...entry, mesh, ring, at: ((place + ring.n) / ring.n) * Math.PI * 2, grown: 1 });
     });
     renderer.compile(scene, camera);
     world.wake();
@@ -236,8 +246,9 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
   const target = new THREE.Vector3();
 
   /** Seconds since the opening began. Past the end, the Earth just turns. */
-  let t = shop ? 0 : STAY + CLIMB + 0.3;
+  let t = shop ? 0 : STAY + CLIMB + (opening ? 0.3 : LAND + 2);
   let time = 0;
+  let going = false;
   let lonely = 0;
   const top = STAY + CLIMB;
   /** The whole view in one place: called for every frame and after every change of size. */
@@ -245,14 +256,16 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
     const inside = !!shop && t < top;
     const k = inside ? 0 : 1 - (1 - clamp((t - top) / LAND)) ** 3.2;
     const shift = inside ? 0.62 + 0.38 * clamp(t / top) : 1;
-    camera.setViewOffset(wide, tall, -side * wide * shift, -up * tall * shift, wide, tall);
+    // In the workshop the middle is a bit to the right, away from the words.
+    const aside = inside && !narrow ? 0.11 : 0;
+    camera.setViewOffset(wide, tall, -(side * shift + aside * (1 - clamp(t / top))) * wide, -up * tall * shift, wide, tall);
     if (inside) {
       const go = clamp(t / STAY) * 0.6;
       const u = t < STAY ? go / 6 : (0.6 + 5.4 * (((t - STAY) / CLIMB) ** 1.18)) / 6;
       eye.getPoint(clamp(u), camera.position);
       aim.getPoint(clamp(u), target);
-      const narrow = Math.max(1, 0.95 / (wide / tall));
-      camera.fov = (Math.atan(Math.tan((40 * Math.PI) / 360) * narrow) * 360) / Math.PI;
+      const wider = Math.max(1, 0.95 / (wide / tall));
+      camera.fov = (Math.atan(Math.tan((40 * Math.PI) / 360) * wider) * 360) / Math.PI;
       camera.near = Math.max(0.05, camera.position.distanceTo(target) * 0.04);
       camera.far = 900;
       camera.lookAt(target);
@@ -265,7 +278,7 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
       const lean = (1 - k) * 0.5;
       camera.position.set(0, -Math.sin(lean) * d * 0.55, Math.cos(lean) * d);
       camera.lookAt(0, (1 - k) * 0.42, 0);
-      [camera.near, camera.far] = [Math.max(0.02, d - 2.6), d + 3];
+      [camera.near, camera.far] = [Math.max(0.02, d - 3), d + 3];
     }
     camera.updateProjectionMatrix();
   }
@@ -291,7 +304,7 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
   world.run((dt) => {
     const calm = paused();
     // The Earth waits behind the clouds until it has loaded.
-    if (!(t < top && t + dt >= top && !earth) && (t < top || earth)) t += dt;
+    if ((going || t > 0) && !(t < top && t + dt >= top && !earth) && (t < top || earth)) t += dt;
     if (!calm || t < top + LAND) time += dt;
     const inside = !!shop && t < top;
     if (inside) shop!.play(time);
@@ -317,30 +330,28 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
     }
     spin.setFromEuler(angles.set(pitch, yaw, 0, 'XYZ'));
     planet.quaternion.copy(spin);
-    if (!calm && !over) swing += dt * 0.11;
+    if (!calm && !over) swing += dt;
 
     // The models go around it like satellites, and slide out of the way of the mountains.
     const out = smooth(clamp((t - top - LAND * 0.45) / 1.6));
     for (const one of models) {
       const { mesh, ring, at } = one;
-      const a = at + swing * (ring ? -1 : 1) + (yaw - start) * 0.12;
-      const r = (ring ? 1.4 : 1.3) * (0.8 + 0.2 * out);
-      mesh.position.copy(place.set(Math.cos(a) * r, 0, Math.sin(a) * r).applyQuaternion(tilt[ring]));
-      // They shrink away before they reach the words.
-      const clear = words ? smooth(clamp((((place.copy(mesh.position).project(camera).x + 1) / 2) * wide - words - 20) / 70)) : 1;
+      const a = at + swing * ring.speed + (yaw - start) * 0.1;
+      const r = ring.r * (0.72 + 0.28 * out);
+      mesh.position.copy(place.set(Math.cos(a) * r, ring.y, Math.sin(a) * r).applyQuaternion(tilt));
       mesh.rotation.set(0.35, time * 0.35 + at * 3, 0);
-      one.grown = ease(one.grown, one === over ? 1.5 : 1, 12, dt);
-      mesh.scale.setScalar(Math.max(0.001, 0.2 * out * one.grown * clear));
+      one.grown = ease(one.grown, one === over ? 1.6 : 1, 12, dt);
+      mesh.scale.setScalar(Math.max(0.001, SIZE * out * one.grown));
       mesh.visible = out > 0;
     }
     frame();
     tag.classList.toggle('is-on', !!over);
     if (over) {
       if (tag.textContent !== over.name) tag.textContent = over.name;
-      const p = place.copy(over.mesh.position).setY(over.mesh.position.y - 0.17).project(camera);
+      const p = place.copy(over.mesh.position).setY(over.mesh.position.y - SIZE * 0.8).project(camera);
       tag.style.translate = `${Math.max(4, Math.min(wide - tag.offsetWidth - 4, ((p.x + 1) / 2) * wide - tag.offsetWidth / 2))}px ${Math.min(tall - tag.offsetHeight - 4, ((1 - p.y) / 2) * tall + 4)}px`;
     }
-    return !calm || !!down || t < top + LAND + 2 || Math.abs(height - wanted) + Math.abs(near - lift) + Math.abs(vy) + Math.abs(vp) > 0.004 || models.some((s) => Math.abs(s.grown - (s === over ? 1.5 : 1)) > 0.01);
+    return !calm || !!down || t < top + LAND + 2 || Math.abs(height - wanted) + Math.abs(near - lift) + Math.abs(vy) + Math.abs(vp) > 0.004 || models.some((s) => Math.abs(s.grown - (s === over ? 1.6 : 1)) > 0.01);
   });
   onPause(world.wake);
 
@@ -402,6 +413,11 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
   });
 
   return {
+    /** The printer prints until somebody looks. Then the camera leaves. */
+    go() {
+      going = true;
+      world.wake();
+    },
     /** Jumps to the Earth. */
     skip() {
       if (t < top) t = top;

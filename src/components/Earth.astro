@@ -2,7 +2,7 @@
 import { cards } from '../lib/cards';
 import { url } from '../lib/site';
 
-const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
+const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, href, photo: glb ? undefined : image.src }));
 ---
 {/* Fills its parent. The parent's [data-spot] says where on the page the Earth goes. Every model in it is also a link on the 3D models page. */}
 <div class="earth" data-earth data-base={url('3d/')} data-entries={JSON.stringify(entries)} data-now="shop">
@@ -18,30 +18,31 @@ const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
   </div>
 </div>
 <script>
-  import { still } from '../lib/idle';
+  import { still, whenNear } from '../lib/idle';
   const stage = document.querySelector<HTMLElement>('[data-earth]')!;
-  // The opening plays for somebody who arrives or reloads, not for somebody who comes back from another page of the site.
   const kind = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
-  const inside = document.referrer.startsWith(location.origin) && kind !== 'reload';
-  const opening = !still() && kind !== 'back_forward' && !inside && !location.hash;
+  const opening = !still() && kind !== 'back_forward';
   if (!opening) stage.dataset.now = 'earth';
-  const build = async () => {
-    const { createEarth } = await import('../lib/earth');
-    const earth = await createEarth(stage, JSON.parse(stage.dataset.entries!), opening);
-    stage.classList.add('is-live');
-    stage.querySelector('[data-skip]')!.addEventListener('click', earth.skip);
-    stage.querySelector('[data-replay]')!.addEventListener('click', earth.replay);
-    stage.querySelector<HTMLInputElement>('[data-raise]')!.addEventListener('input', (e) => earth.raise(+(e.target as HTMLInputElement).value / 100));
-    // Somebody who scrolls on has seen enough of the opening.
-    addEventListener('scroll', () => scrollY > innerHeight * 0.6 && earth.skip(), { passive: true });
-  };
-  const failed = (error: unknown) => {
-    stage.classList.add('is-off');
-    console.error(error);
-  };
-  // A page that Chrome prepares in the background waits until it is really opened.
-  if ((document as { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', () => build().catch(failed), { once: true });
-  else build().catch(failed);
+  whenNear(stage, async () => {
+    try {
+      const { createEarth } = await import('../lib/earth');
+      const earth = await createEarth(stage, JSON.parse(stage.dataset.entries!), opening);
+      stage.classList.add('is-live');
+      stage.querySelector('[data-skip]')!.addEventListener('click', earth.skip);
+      stage.querySelector('[data-replay]')!.addEventListener('click', earth.replay);
+      stage.querySelector<HTMLInputElement>('[data-raise]')!.addEventListener('input', (e) => earth.raise(+(e.target as HTMLInputElement).value / 100));
+      // The opening waits until most of it can be seen.
+      const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        earth.go();
+      }, { threshold: 0.6 });
+      seen.observe(stage);
+    } catch (error) {
+      stage.classList.add('is-off');
+      throw error;
+    }
+  });
 </script>
 <style>
   .earth,
@@ -65,7 +66,7 @@ const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
     cursor: grabbing !important;
   }
   .veil {
-    background: var(--color-fog);
+    background: var(--color-white);
     opacity: 0;
     pointer-events: none;
   }
@@ -73,7 +74,7 @@ const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
   .calm {
     position: absolute;
     inset: 0;
-    background: linear-gradient(var(--color-fog) 10%, #0000 26% 52%, var(--color-fog) 68%);
+    background: linear-gradient(var(--color-white) 18%, #0000 36%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 700ms 500ms;
@@ -83,7 +84,7 @@ const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
   }
   .spot {
     position: absolute;
-    inset: 4.75rem 1rem 18.5rem;
+    inset: 13rem 0 4rem;
     pointer-events: none;
   }
   .tag {
@@ -148,10 +149,10 @@ const entries = cards.map(({ slug, name, href }) => ({ slug, name, href }));
   }
   @media (min-width: 1024px) {
     .calm {
-      background: linear-gradient(90deg, var(--color-fog) 24%, #0000 46%);
+      background: linear-gradient(100deg, var(--color-white) 20%, #0000 48%);
     }
     .spot {
-      inset: 2.5rem 3vw 3.5rem 40%;
+      inset: 6.5rem 0 6rem min(13%, 12rem);
     }
   }
   @media (prefers-reduced-motion: reduce) {
