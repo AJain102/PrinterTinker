@@ -21,6 +21,7 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 | Add or edit a print | `projects` in `src/lib/projects.ts` |
 | Take a print's download off the site | Delete its file from `public/files` |
 | Add a download to a print | Put `<slug>.stl` in `public/files`, or `<slug>.zip` for several parts |
+| Add or edit the Fusion 360 models | `src/lib/fusion-models.ts` |
 | Add or edit a team project | `teamProjects` in `src/lib/projects.ts` |
 | Add a team, job, talk or award | `src/lib/resume.ts` |
 | Change the About page, school or skills | `src/pages/about.astro` |

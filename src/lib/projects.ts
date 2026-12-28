@@ -1,3 +1,5 @@
+import { fusionModels } from './fusion-models.ts';
+
 export type Kind = 'Fixes a problem' | 'Gift' | 'Fidget' | 'Community' | 'Team';
 
 export interface Photo {
@@ -477,7 +479,9 @@ export const teamProjects: Project[] = [
   },
 ];
 
-export const allProjects = [...projects, ...teamProjects];
+/** Everything in the grid on the Projects page. */
+export const models = [...projects, ...fusionModels];
+export const allProjects = [...models, ...teamProjects];
 
 export const bySlug = (slug: string) => allProjects.find((p) => p.slug === slug)!;
 export const spec = (p: Project, label: string) => p.specs.find(([l]) => l === label)?.[1];

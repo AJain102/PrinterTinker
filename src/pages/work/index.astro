@@ -4,7 +4,7 @@ import Arrow from '../../components/Arrow.astro';
 import Next from '../../components/Next.astro';
 import Picture from '../../components/Picture.astro';
 import TeamArt from '../../components/TeamArt.astro';
-import { projects, spec, teamProjects } from '../../lib/projects';
+import { models, spec, teamProjects } from '../../lib/projects';
 import { url } from '../../lib/site';
 
 // Team machines with a drawing that follows the real CAD. The others show words until there are photos.
@@ -32,9 +32,9 @@ const cardColors = ['bg-orange', 'bg-sky', 'bg-ink text-paper', 'bg-blue text-pa
       ))}
     </div>
 
-    <h2 class="mt-16 text-2xl lg:mt-20 lg:text-3xl">Designed and 3D printed</h2>
+    <h2 class="mt-16 text-2xl lg:mt-20 lg:text-3xl">3D models</h2>
     <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4 lg:gap-x-6 lg:gap-y-9" data-gallery>
-      {projects.map((p, i) => {
+      {models.map((p, i) => {
         const sizes = i ? '(min-width: 768px) 25vw, 50vw' : '(min-width: 768px) 50vw, 100vw';
         return (
           <li class:list={[i === 0 && 'col-span-2 row-span-2']}>
