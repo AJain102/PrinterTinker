@@ -5,7 +5,7 @@ import { url } from '../lib/site';
 const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, href, photo: glb ? undefined : image.src }));
 ---
 {/* Fills its parent. The parent's [data-spot] says where on the page the Earth goes. Every model in it is also a link on the 3D models page. */}
-<div class="earth" data-earth data-base={url('3d/')} data-entries={JSON.stringify(entries)} data-now="shop">
+<div class="earth" data-earth data-base={url('3d/')} data-entries={JSON.stringify(entries)} data-now="shop" data-wait=".is-live, .is-off">
   <canvas aria-hidden="true"></canvas>
   <div class="calm"></div>
   <div class="veil" data-veil></div>
@@ -18,7 +18,7 @@ const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, h
   </div>
 </div>
 <script>
-  import { still, whenNear } from '../lib/idle';
+  import { opened, still, whenNear } from '../lib/idle';
   const stage = document.querySelector<HTMLElement>('[data-earth]')!;
   const kind = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   const opening = !still() && kind !== 'back_forward';
@@ -31,6 +31,7 @@ const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, h
       stage.querySelector('[data-skip]')!.addEventListener('click', earth.skip);
       stage.querySelector('[data-replay]')!.addEventListener('click', earth.replay);
       stage.querySelector<HTMLInputElement>('[data-raise]')!.addEventListener('input', (e) => earth.raise(+(e.target as HTMLInputElement).value / 100));
+      await opened();
       // The opening waits until most of it can be seen.
       const seen = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
@@ -74,7 +75,7 @@ const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, h
   .calm {
     position: absolute;
     inset: 0;
-    background: linear-gradient(var(--color-white) 18%, #0000 36%);
+    background: linear-gradient(var(--color-fog) 18%, #0000 36%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 700ms 500ms;
@@ -149,7 +150,7 @@ const entries = cards.map(({ slug, name, href, glb, image }) => ({ slug, name, h
   }
   @media (min-width: 1024px) {
     .calm {
-      background: linear-gradient(100deg, var(--color-white) 20%, #0000 48%);
+      background: linear-gradient(100deg, var(--color-fog) 20%, #0000 48%);
     }
     .spot {
       inset: 6.5rem 0 6rem min(13%, 12rem);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { onPause, paused, setPaused, still } from '../lib/idle';
+import { onPause, opened, paused, setPaused, still } from '../lib/idle';
 import type { ModelOptions, Stage } from '../lib/stage';
 
 export interface Model extends ModelOptions {
@@ -126,10 +126,13 @@ export default function PrintShow({ models }: { models: Model[] }) {
         swing.kill();
         stage.dispose();
       };
-      await show(0);
+      frame.current!.dataset.ready = '';
+      await opened();
+      if (!gone) await show(0);
     })().catch((error) => {
       if (gone) return;
       console.error(error);
+      if (frame.current) frame.current.dataset.ready = '';
       setState('failed');
     });
     return () => {

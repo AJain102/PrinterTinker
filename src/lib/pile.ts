@@ -212,6 +212,11 @@ export async function createPile(stage: HTMLElement, picks: Pick[]) {
       w.set(ease(w.x, spin.x, 1.6, STEP), ease(w.y, spin.y, 1.6, STEP), ease(w.z, spin.z, 1.6, STEP));
     }),
   );
+  // They fall when somebody can see it.
+  await new Promise<void>((go) => {
+    const seen = new IntersectionObserver(([entry]) => entry.isIntersecting && (seen.disconnect(), go()), { threshold: 0.3 });
+    seen.observe(canvas);
+  });
   world.run((dt) => {
     const calm = paused();
     time += dt;

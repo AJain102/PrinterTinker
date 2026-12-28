@@ -32,12 +32,18 @@ export function setPaused(value: boolean) {
   document.dispatchEvent(new Event('motionpause'));
 }
 
+/** Waits until the loading screen is gone, so nobody misses the start of an animation. */
+export const opened = () => new Promise<void>((done) => (document.documentElement.classList.contains('is-opening') ? addEventListener('opened', () => done(), { once: true }) : done()));
+
 /** Builds a scene when its element comes near. Without WebGL the page keeps what it already shows. */
-export function whenNear(el: Element, build: () => Promise<unknown>) {
+export function whenNear(el: HTMLElement, build: () => Promise<unknown>) {
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
-    build().catch(console.error);
+    build().catch((error) => {
+      delete el.dataset.wait; // the loading screen should not wait for something that failed
+      console.error(error);
+    });
   }, { rootMargin: '40% 0px' });
   near.observe(el);
 }

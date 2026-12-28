@@ -7,19 +7,19 @@ import { cards } from '../../lib/cards';
 import { kinds } from '../../lib/models';
 ---
 <Base title="3D models" description={`${cards.length} models made in CAD, from a miniature temple to a spinner ring. Turn each one around, take it apart and download the file.`} image="render/planetary-gear-spinner.webp" field="fog">
-  <Pile>
-    <div class="wrap pt-2 lg:pt-4">
-      <h1 class="text-page">3D models</h1>
-      <p class="mt-4 max-w-md text-lead">Grab one and throw it, or click it to take it apart. All {cards.length} are in <a href="#list" class="link relative z-10">the list</a>.</p>
-    </div>
-  </Pile>
   <section class="world" aria-labelledby="world">
     <Earth />
     <div class="wrap world-words">
-      <h2 id="world" class="text-title">All {cards.length} <br class="max-lg:hidden" />in orbit</h2>
-      <p class="mt-3 max-w-xs text-lead lg:max-w-60">Spin the Earth, or click a model to open it.</p>
+      <h1 id="world" class="text-title">3D models</h1>
+      <p class="mt-3 max-w-xs text-lead lg:max-w-60"><span class="with-earth">All {cards.length} go around the Earth. Spin it, or click one to open it. </span><a href="#list" class="link pointer-events-auto">See the list</a></p>
     </div>
   </section>
+  <Pile>
+    <div class="wrap pt-2 lg:pt-4">
+      <h2 class="text-page">Throw them</h2>
+      <p class="mt-4 max-w-md text-lead">Grab one and throw it, or click it to take it apart.</p>
+    </div>
+  </Pile>
   <section id="list" class="wrap pt-10 pb-20 lg:pt-14" aria-labelledby="all">
     <h2 id="all" class="text-title">All {cards.length}</h2>
     <p class="mt-4 mb-8 max-w-2xl text-lead">Turn them, take them apart and download the files. The first {cards.filter((c) => c.printed).length} are printed and have photos.</p>
@@ -34,10 +34,15 @@ import { kinds } from '../../lib/models';
     min-height: 36rem;
     max-height: 66rem;
     overflow: clip;
-    background: linear-gradient(var(--color-white), var(--color-sky) 55%, var(--color-white));
+    background: linear-gradient(var(--color-fog), var(--color-sky) 55%, var(--color-fog));
   }
   /* Without WebGL there is no Earth. The list below has every model. */
   .world:has(:global(.is-off)) {
+    height: auto;
+    min-height: 0;
+    padding-bottom: 2rem;
+  }
+  .world:has(:global(.is-off)) :is(.with-earth, :global(.earth)) {
     display: none;
   }
   .world-words {

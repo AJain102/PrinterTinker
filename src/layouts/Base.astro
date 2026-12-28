@@ -42,12 +42,24 @@ const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experienc
         const root = document.documentElement;
         root.classList.add('anim');
         setTimeout(() => 'ready' in root.dataset || root.classList.remove('anim'), 4000);
+        // The loading screen shows once for each visit. If the scripts never arrive, it leaves by itself.
+        try {
+          if (!sessionStorage.getItem('opened')) {
+            sessionStorage.setItem('opened', '1');
+            root.classList.add('is-opening');
+            setTimeout(() => 'ready' in root.dataset || root.classList.remove('is-opening'), 6000);
+          }
+        } catch {} // storage can be blocked
       }
     </script>
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content={{ mint: '#c4e6d6', sky: '#b5dcf4', fog: '#e2eef8', none: '#ffffff' }[field ?? 'none']} />
   </head>
   <body>
+    <div class="opening" data-opening role="status">
+      <p class="opening-name" data-name={siteName} aria-hidden="true">{siteName}<span class="opening-nozzle"><svg viewBox="0 0 40 44"><path fill="#8b97a6" d="M12 0h16v18H12z" /><path fill="#e8684a" d="M4 16h32v14H4z" /><path fill="#16223a" d="M11 30h18l-7 14h-4z" /></svg></span></p>
+      <p class="opening-text"><span class="sr-only">Loading</span> <span data-percent aria-hidden="true">0%</span></p>
+    </div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-white">Skip to content</a>
     <header class:list={['site-header sticky top-0 z-30', field ? `on-${field}` : 'bg-white']}>
       <div class="wrap grid h-(--header) grid-cols-[1fr_auto_1fr] items-center gap-x-4 max-md:h-auto max-md:grid-cols-[1fr_auto] max-md:pt-1.5">

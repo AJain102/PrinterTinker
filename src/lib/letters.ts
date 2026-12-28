@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { unpack } from '../viewer/parts';
-import { onPause, paused } from './idle';
+import { onPause, opened, paused } from './idle';
 import { createWorld, ease, loadModel } from './world';
 
 /** The letters in each file, in the order they are stored. 100 units are one em. */
@@ -139,6 +139,8 @@ export async function createLetters(heading: HTMLElement) {
   };
   const world = createWorld(canvas, { fov: 15, onSize: place });
   await document.fonts.ready;
+  heading.classList.add('is-solid');
+  await opened();
 
   let time = 0;
   world.run((dt) => {
@@ -169,7 +171,6 @@ export async function createLetters(heading: HTMLElement) {
     return moving || swaying;
   });
   onPause(world.wake);
-  heading.classList.add('is-solid');
 
   const poke = (x: number, y: number) => {
     for (const l of letters) {

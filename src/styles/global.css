@@ -3,6 +3,7 @@
 @import './pointer.css';
 @import './print.css';
 @import './reveal.css';
+@import './opening.css';
 
 /* The colors come from the rover's own CAD: pale steel, navy and helmet blue. */
 @theme {

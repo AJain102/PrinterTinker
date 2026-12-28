@@ -23,8 +23,8 @@ const doors = [
 ---
 <Base field="fog" description="Ansh Jain is a freshman at Tesla STEM High School who leads the CAD for a two-seat rover, designs and prints his own models, and teaches robotics and coding.">
   <section class="hero bg-fog">
-    <h1 class="hero-name" data-letters={url('3d/letters.glb')}><span>Ansh</span> <span>Jain</span></h1>
-    <div class="hero-show"><PrintShow client:load models={shows} /></div>
+    <h1 class="hero-name" data-letters={url('3d/letters.glb')} data-wait=".is-solid"><span>Ansh</span> <span>Jain</span></h1>
+    <div class="hero-show" data-wait=":has([data-ready])"><PrintShow client:load models={shows} /></div>
     <div class="hero-words">
       <p class="text-head font-bold text-balance [font-stretch:112%]">I draw things in CAD, then print them.</p>
       <p class="mt-3 text-lead">I’m a freshman at Tesla STEM High School. I lead the CAD for our HERC rover, model aircraft parts, and teach robotics and coding.</p>
