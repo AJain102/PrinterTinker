@@ -50,8 +50,22 @@ const WAY: [number, number, number, number, number, number][] = [
   [44, 230, 110, 6, 0, -14],
 ];
 
-const texture = async (src: string, color = true) => {
-  const map = await new THREE.TextureLoader().loadAsync(src);
+/** AVIF is a third smaller, and this way it is unpacked away from the page, which keeps moving. Browsers that cannot do it get the other file. */
+const unpacked = async (src: string, imageOrientation: ImageOrientation) => {
+  const file = await fetch(src.replace(/(\/3d\/.*)\.(webp|jpg)$/, '$1.avif'));
+  if (!file.ok) throw new Error(`${file.status} ${src}`);
+  const map = new THREE.Texture(await createImageBitmap(await file.blob(), { imageOrientation }));
+  map.flipY = false;
+  map.needsUpdate = true;
+  return map;
+};
+/** The workshop's pictures are stored the way its 3D file wants them, all others the normal way up. */
+const texture = async (src: string, color = true, flip = true) => {
+  const map = await unpacked(src, flip ? 'flipY' : 'none').catch(async () => {
+    const plain = await new THREE.TextureLoader().loadAsync(src);
+    plain.flipY = flip;
+    return plain;
+  });
   if (color) map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   return map;
@@ -113,11 +127,8 @@ const [BED, TALL, TOP] = [0.889, 0.378, 0.112];
 /** A made-up workshop on a made-up street, with the light already painted on. */
 async function buildWorkshop(base: string) {
   const names = ['desk', 'printer', 'room', 'near', 'far'];
-  const [model, ...maps] = await Promise.all([loadModel(`${base}workshop.glb`), ...names.map((name) => texture(`${base}workshop-${name}.webp`))]);
-  const paint = maps.map((map) => {
-    map.flipY = false;
-    return new THREE.MeshBasicMaterial({ map });
-  });
+  const [model, ...maps] = await Promise.all([loadModel(`${base}workshop.glb`), ...names.map((name) => texture(`${base}workshop-${name}.webp`, true, false))]);
+  const paint = maps.map((map) => new THREE.MeshBasicMaterial({ map }));
   const small = new THREE.MeshBasicMaterial({ vertexColors: true });
   const part: Record<string, THREE.Mesh> = {};
   model.traverse((node) => {
@@ -181,9 +192,10 @@ export async function createEarth(stage: HTMLElement, entries: Entry[], opening:
   const small = innerWidth < 1024 || matchMedia('(pointer: coarse)').matches;
   const narrow = canvas.clientWidth < 760;
   const rings = narrow ? RINGS.narrow : RINGS.wide;
-  const earthReady = Promise.all([buildEarth(base, small), loadModel(`${base}orbit.glb`)]);
   // If the workshop cannot load, the page opens with the Earth.
   let shop = opening ? await buildWorkshop(base).catch(console.error) : undefined;
+  // After the workshop, so that the first thing on screen gets the whole connection.
+  const earthReady = Promise.all([buildEarth(base, small), loadModel(`${base}${small ? 'orbit-s' : 'orbit'}.glb`)]);
 
   /** Where the middle of the scene is on the page: beside the words, or above them. */
   let [wide, tall, side, up, fit] = [1, 1, 0, 0, 1];

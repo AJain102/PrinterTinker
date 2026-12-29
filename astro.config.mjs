@@ -1,6 +1,28 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+/** The 3D code sits behind two imports, so browsers find it late. This lists it in the head of every page that has something in 3D. */
+const early = {
+  name: 'early-3d',
+  hooks: {
+    'astro:build:done'({ dir, pages }) {
+      const out = fileURLToPath(dir);
+      const files = readdirSync(`${out}_astro`).filter((file) => /^(three|parts|world|meshopt_decoder\.module)\..*js$/.test(file));
+      if (!files.some((file) => file.startsWith('three.'))) throw new Error('early-3d: the 3D code has another name now');
+      const links = files.map((file) => `<link rel="modulepreload" href="/PrinterTinker/_astro/${file}">`).join('');
+      for (const { pathname } of pages) {
+        if (pathname.startsWith('feedback')) continue;
+        const page = `${out}${pathname}index.html`;
+        try {
+          writeFileSync(page, readFileSync(page, 'utf8').replace('</head>', `${links}</head>`));
+        } catch {} // 404.html has no 3D
+      }
+    },
+  },
+};
 
 // The models that had a page under /work/ in the first version of the site.
 const moved = [
@@ -24,6 +46,9 @@ export default defineConfig({
     '/work/vex-iq-robot': '/PrinterTinker/experience/#vex-iq',
     '/work/fll-robot': '/PrinterTinker/experience/#fll',
   },
-  integrations: [react()],
-  vite: { plugins: [tailwindcss()] },
+  integrations: [react(), early],
+  vite: {
+    plugins: [tailwindcss()],
+    build: { rollupOptions: { output: { manualChunks: (id) => (/node_modules\/three\/build\//.test(id) ? 'three' : undefined) } } },
+  },
 });

@@ -243,6 +243,7 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
   const first = await fetchModel(options);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking for errors makes the page wait for the graphics card
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 20000);

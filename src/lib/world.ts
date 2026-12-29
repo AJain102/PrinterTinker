@@ -14,6 +14,7 @@ export const ease = (from: number, to: number, rate: number, dt: number) => to +
  */
 export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, onSize }: { fov?: number; shadow?: number; onSize?(w: number, h: number): void } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking for errors makes the page wait for the graphics card
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(fov);
   const sun = new THREE.DirectionalLight('#fff', 2.1);

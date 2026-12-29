@@ -1,7 +1,7 @@
 /** Runs the loading screen, which only shows the first time the website is opened. The name fills up like a print until the page and its first 3D scene are ready. */
 const root = document.documentElement;
 /** The shortest it shows, in seconds, so it never just flashes, and the longest it can hold up a slow connection. */
-const [SHORT, LONG] = [1.3, 7];
+const [SHORT, LONG] = [0.9, 2.2];
 
 export function init() {
   if (!root.classList.contains('is-opening')) return;

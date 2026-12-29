@@ -290,7 +290,10 @@ export default function Scene({ shade = 0.2, ...props }: SceneProps) {
       camera={{ fov: FOV }}
       gl={{ alpha: true, antialias: true }}
       style={{ touchAction: 'pan-y pinch-zoom' }}
-      onCreated={({ gl }) => (gl.domElement.style.touchAction = 'pan-y pinch-zoom')}
+      onCreated={({ gl }) => {
+        gl.domElement.style.touchAction = 'pan-y pinch-zoom';
+        gl.debug.checkShaderErrors = import.meta.env.DEV; // asking for errors makes the page wait for the graphics card
+      }}
     >
       <Environment resolution={256} frames={1} environmentIntensity={dark ? 0.5 : 1}>
         <color attach="background" args={['#8f989f']} />

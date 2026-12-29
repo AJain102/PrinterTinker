@@ -24,7 +24,7 @@ const doors = [
   { id: 'about', name: 'About me', text: 'Who I am, and what I have done so far in numbers.', go: 'Read about me', to: 'about/', image: 'media/ansh-s.webp' },
 ];
 ---
-<Base field="fog" description="Ansh Jain is a freshman at Tesla STEM High School who leads the CAD for a two-seat rover, designs and prints his own models, and teaches robotics and coding.">
+<Base field="fog" glb={[url('3d/letters.glb'), shows[0].src]} description="Ansh Jain is a freshman at Tesla STEM High School who leads the CAD for a two-seat rover, designs and prints his own models, and teaches robotics and coding.">
   <section class="hero bg-fog">
     <h1 class="hero-name" data-letters={url('3d/letters.glb')} data-wait=".is-solid"><span>Ansh</span> <span>Jain</span></h1>
     <div class="hero-show" data-wait=":has([data-ready])"><PrintShow client:load models={shows} /></div>

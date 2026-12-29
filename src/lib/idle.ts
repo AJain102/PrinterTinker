@@ -35,12 +35,21 @@ export function setPaused(value: boolean) {
 /** Waits until the loading screen is gone, so nobody misses the start of an animation. */
 export const opened = () => new Promise<void>((done) => (document.documentElement.classList.contains('is-opening') ? addEventListener('opened', () => done(), { once: true }) : done()));
 
+/** The page has loaded and had a moment for its own 3D files, or somebody started to scroll. */
+const loaded = () => new Promise<void>((done) => {
+  addEventListener('scroll', () => done(), { once: true, passive: true });
+  const later = () => setTimeout(done, 1800);
+  if (document.readyState === 'complete') later();
+  else addEventListener('load', later, { once: true });
+});
 /** Builds a scene when its element comes near. Without WebGL the page keeps what it already shows. */
 export function whenNear(el: HTMLElement, build: () => Promise<unknown>) {
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
-    build().catch((error) => {
+    // What is further down waits until the first screen has its files, or until somebody scrolls.
+    const first = entry.boundingClientRect.top < innerHeight * 0.95 ? undefined : loaded();
+    Promise.resolve(first).then(build).catch((error) => {
       delete el.dataset.wait; // the loading screen should not wait for something that failed
       console.error(error);
     });

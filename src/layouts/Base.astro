@@ -9,8 +9,8 @@ interface Props {
   image?: string;
   /** The color behind the first part of the page, up to and including the bar at the top. */
   field?: 'mint' | 'sky' | 'fog';
-  /** The 3D file the page opens with, so it loads together with the page. */
-  glb?: string;
+  /** The 3D files the page opens with, so they load together with the page. */
+  glb?: string | string[];
 }
 const { title, description, image = 'share.jpg', field, glb } = Astro.props;
 const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | ${siteTagline}`;
@@ -34,7 +34,7 @@ const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experienc
     <meta property="og:image" content={new URL(url(image), Astro.site)} />
     <link rel="canonical" href={new URL(here, Astro.site)} />
     <link rel="preload" as="font" type="font/woff2" href={archivo} crossorigin />
-    {glb && <link rel="preload" as="fetch" href={glb} crossorigin />}
+    {glb && [glb].flat().map((file) => <link rel="preload" as="fetch" href={file} crossorigin />)}
     <script is:inline type="speculationrules" set:html={JSON.stringify(rules)} />
     <script is:inline>
       try {
