@@ -1,25 +1,26 @@
 ---
 import Button from '../components/Button.astro';
+import Picture from '../components/Picture.astro';
 import Base from '../layouts/Base.astro';
 import { bySlug } from '../lib/models';
 import { resume } from '../lib/resume';
 import { resumeFile, url } from '../lib/site';
 import { teamBySlug } from '../lib/team';
 
+/** The page of a model, and a photo of it when it exists. */
 const seen = (slug: string) => {
   const project = teamBySlug(slug);
-  return { name: (project ?? bySlug(slug)).name, href: url(`${project ? 'team' : 'models'}/${slug}/`) };
+  const { name } = project ?? bySlug(slug);
+  return { name, photo: project ? undefined : bySlug(slug).photos?.[1], href: url(`${project ? 'team' : 'models'}/${slug}/`) };
 };
-// Every other card is on the right.
-let count = 0;
 ---
 <Base title="Experience" description="Robotics, engineering teams, teaching, competitions and community work by Ansh Jain, from 2019 to now." field="fog">
-  <div class="page bg-fog">
-  <div class="wrap pt-1 pb-8 lg:pt-3 lg:pb-10">
+  <div class="bg-fog">
+  <div class="wrap pt-1 pb-10 lg:pt-3 lg:pb-14">
     <h1 class="text-page">Experience</h1>
     <div class="mt-6 flex flex-wrap items-center justify-between gap-x-12 gap-y-5">
-      <nav class="flex flex-wrap items-center gap-2" aria-label="Years" data-in-group="rise">
-        {resume.map(({ year }) => <a href={`#y${year}`} class="grid min-h-11 place-items-center rounded-lg bg-white px-3.5 font-medium tabular-nums transition-colors duration-150 hover:bg-steel">{year}</a>)}
+      <nav class="flex flex-wrap items-center gap-x-5" aria-label="Years">
+        {resume.map(({ year }) => <a href={`#y${year}`} class="link grid min-h-11 min-w-11 place-items-center tabular-nums">{year}</a>)}
       </nav>
       <Button href={url(resumeFile)}>Open my resume (PDF)</Button>
     </div>
@@ -33,29 +34,25 @@ let count = 0;
     <div class="wrap relative">
       {resume.map(({ year, entries }) => (
         <section class="year scroll-mt-28" id={`y${year}`} aria-labelledby={`y${year}-name`}>
-          <h2 id={`y${year}-name`} class="year-name" data-year>{year}</h2>
+          <h2 id={`y${year}-name`} class="year-name">{year}</h2>
           <ul>
             {entries.map((e) => {
               const model = e.see && seen(e.see);
-              const right = count++ % 2 === 1;
+              const main = !!model || e.main;
               return (
-                <li class:list={['stop scroll-mt-28', right && 'is-right']} id={e.id} data-stop>
+                <li class:list={['stop scroll-mt-28', main && 'is-main', model && 'has-picture']} id={e.id} data-stop>
                   <span data-node aria-hidden="true"></span>
-                  <div class="slab" data-slab={right ? -1 : 1}>
-                    <div class="slab-front">
-                      {model && (
-                        <a href={model.href} class="slab-model group block" data-cursor="Open in 3D">
-                          <img src={url(`render/${e.see}-s.webp`)} alt={`${model.name} in 3D`} loading="lazy" class="h-44 w-full object-contain lg:h-56" />
-                        </a>
-                      )}
-                      <p class="slab-when font-semibold text-blue">{e.when}</p>
-                      <h3 class="slab-name mt-1 text-head [font-stretch:112%]">{e.name}</h3>
-                      {e.role && <p class="mt-1 text-lg">{e.role}</p>}
-                      <p class="mt-2 text-lg">{e.result && <strong class="result">{e.result}</strong>} {e.text}</p>
-                    </div>
-                    <span class="slab-side" aria-hidden="true"></span>
-                    <span class="slab-under" aria-hidden="true"></span>
+                  <div>
+                    <h3 class:list={['[font-stretch:112%]', main ? 'text-[clamp(1.875rem,3vw,3rem)] leading-none tracking-[-0.03em]' : 'text-head']}>{e.name}</h3>
+                    <p class="mt-1.5 font-semibold">{e.role && `${e.role}, `}{e.when}</p>
+                    <p class:list={['mt-2 max-w-prose', main ? 'text-lead' : 'text-lg']}>{e.result && <strong>{e.result}</strong>} {e.text}</p>
+                    {model && <p class="mt-3"><a href={model.href} class="link inline-block py-2">Open the {model.name}</a></p>}
                   </div>
+                  {model && (
+                    model.photo
+                      ? <Picture photo={model.photo} sizes="(min-width: 1024px) 24vw, 80vw" class="picture is-photo h-auto! rounded-lg" />
+                      : <img src={url(`render/${e.see}-s.webp`)} srcset={`${url(`render/${e.see}-s.webp`)} 640w, ${url(`render/${e.see}.webp`)} 1600w`} sizes="(min-width: 1024px) 32vw, 80vw" alt={`${model.name}, drawn in CAD`} loading="lazy" class="picture" />
+                  )}
                 </li>
               );
             })}
@@ -69,9 +66,7 @@ let count = 0;
 
 <script>
   import { still } from '../lib/idle';
-  import { createSlabs } from '../lib/slabs';
   const trail = document.querySelector<HTMLElement>('[data-trail]')!;
-  if (!still()) createSlabs(trail);
   // Without WebGL the flat line stays.
   if (!still()) import('../lib/filament').then(({ createFilament }) => createFilament(trail, trail.querySelector('canvas')!)).catch(console.error);
 </script>
@@ -92,141 +87,126 @@ let count = 0;
     top: 0;
     width: 100%;
     height: 100svh;
-    z-index: 1;
   }
-  .trail:global(.is-live) :is(.trail-track, [data-trail-bar], [data-trail-dot]),
-  .trail:global(.is-live) [data-node] {
+  .trail:global(.is-live) :is(.trail-track, [data-trail-bar], [data-trail-dot], [data-node]) {
     visibility: hidden;
   }
+  /* The flat line, for browsers without 3D. It fills as the page is scrolled. */
+  .trail-track,
+  [data-trail-bar] {
+    position: absolute;
+    left: calc(var(--x) - 1.5px);
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--color-steel);
+  }
+  [data-trail-bar] {
+    background: var(--color-blue);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  [data-trail-dot] {
+    position: absolute;
+    left: calc(var(--x) - 0.5rem);
+    top: -0.5rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-blue);
+  }
+  [data-node] {
+    position: absolute;
+    left: calc(-2.75rem - 0.4375rem);
+    top: 0.5rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 3px solid var(--color-steel);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+  .on > [data-node] {
+    border-color: var(--color-blue);
+    background: var(--color-blue);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-trail-bar] {
+      transform: none;
+    }
+    [data-trail-dot] {
+      display: none;
+    }
+  }
+
   .year {
-    padding: 0.5rem 0 3rem 3rem;
+    padding: 0 0 3.5rem 3.5rem;
   }
   .year-name {
-    font-size: clamp(3.75rem, 12vw, 11rem);
+    font-size: clamp(2.75rem, 6vw, 6rem);
     font-weight: 800;
     font-stretch: 125%;
     line-height: 0.9;
-    letter-spacing: -0.045em;
-  }
-  .trail:global(.has-years) .year-name {
-    color: transparent;
+    letter-spacing: -0.04em;
   }
   ul {
     display: grid;
     gap: 2.75rem;
-    margin-top: 1.5rem;
-    perspective: 1500px;
+    margin-top: 1.75rem;
   }
   .stop {
     position: relative;
-    transform-style: preserve-3d;
   }
-  /* A thick slab with real sides. slabs.ts turns it as it scrolls past and toward the pointer. */
-  .slab {
-    --thick: 46px;
-    position: relative;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--rz, 0px));
-    transform-style: preserve-3d;
-  }
-  .slab-front {
-    position: relative;
-    background: var(--color-white);
-    padding: 1.25rem 1.25rem 1.5rem;
-    transform-style: preserve-3d;
-  }
-  .slab-side,
-  .slab-under {
-    position: absolute;
-    background: #3f86e8;
-  }
-  .slab-side {
-    top: 0;
-    right: 0;
-    width: var(--thick);
-    height: 100%;
-    transform: rotateY(90deg);
-    transform-origin: 100% 50%;
-  }
-  .is-right .slab-side {
-    right: auto;
-    left: 0;
-    transform: rotateY(-90deg);
-    transform-origin: 0 50%;
-  }
-  .slab-under {
-    bottom: 0;
-    left: 0;
+  .stop > :global(.picture) {
     width: 100%;
-    height: var(--thick);
-    background: #1f5fc4;
-    transform: rotateX(-90deg);
-    transform-origin: 50% 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-top: 1.25rem;
   }
-  /* Its shadow on the page. */
-  .slab::before {
-    content: '';
-    position: absolute;
-    inset: 6% 2% -7%;
-    background: rgb(22 34 58 / 0.34);
-    filter: blur(26px);
-    transform: translateZ(calc(var(--thick) * -1.8));
-  }
-  .slab-model {
-    transform: translateZ(70px);
-  }
-  .slab-name {
-    transform: translateZ(26px);
-  }
-  .slab-when {
-    transform: translateZ(14px);
-  }
-  .stop [data-node] {
-    left: calc(-2.25rem - 0.4375rem);
-    top: 1.6rem;
-  }
-  /* The big numbers stand on the first card, and need room above its date. */
-  @media (min-width: 640px) and (max-width: 1023px) {
-    ul {
-      margin-top: 3.5rem;
-    }
+  .stop > :global(.is-photo) {
+    aspect-ratio: 4 / 5;
+    max-width: 22rem;
+    object-fit: cover;
   }
   @media (min-width: 1024px) {
+    /* The year, a lane for the strand, and the entries. */
     .trail {
-      --x: 50%;
-    }
-    .slab-front {
-      padding: 1.75rem 2rem 2rem;
+      --year: clamp(15rem, 26vw, 27rem);
+      --lane: 9rem;
+      --x: calc(max(0px, (100vw - 108rem) / 2) + var(--edge) + var(--year) + var(--lane) / 2);
     }
     .year {
-      position: relative;
+      display: grid;
+      grid-template-columns: var(--year) 1fr;
       padding: 0 0 5rem;
     }
-    /* Two columns with a lane between them. The strand swings from one card to the next. */
     ul {
-      grid-template-columns: 1fr 1fr;
-      gap: 3.5rem 13rem;
-      margin-top: 2rem;
-    }
-    .stop {
-      grid-column: 1;
-    }
-    .stop.is-right {
-      grid-column: 2;
-    }
-    .stop.is-right:not(:first-child) {
-      margin-top: 5rem;
-    }
-    /* A year that starts on the right starts next to its number. */
-    .stop.is-right:first-child {
-      margin-top: calc(-1 * clamp(3.75rem, 12vw, 11rem));
+      gap: 3.5rem;
+      margin: 0;
+      padding-left: var(--lane);
     }
     .stop [data-node] {
-      left: auto;
-      right: -3.25rem;
+      left: calc(var(--lane) / -2 - 0.4375rem);
     }
-    .stop.is-right [data-node] {
-      right: auto;
-      left: -3.25rem;
+    .is-main [data-node] {
+      left: calc(var(--lane) * -0.5 - 0.4375rem);
+      top: 0.75rem;
+    }
+    .stop:not(.is-main):nth-child(odd) [data-node] {
+      left: calc(var(--lane) * -0.68 - 0.4375rem);
+    }
+    .has-picture {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: start;
+      gap: 2.5rem;
+    }
+    .stop > :global(.picture) {
+      max-width: none;
+      margin: 0;
+    }
+    .stop > :global(.is-photo) {
+      max-width: 22rem;
+      justify-self: center;
     }
   }
 </style>

@@ -3,7 +3,7 @@ import { cards } from '../lib/cards';
 
 const picks = ['planetary-gear-spinner', 'flexi-octopus', 'wobble-eye-monster', 'chess-queen-passthrough', 'iris-shutter-fidget', 'two-way-bolt', 'space-rocket-passthrough', 'peekaboo-turtle', 'triple-gear-spinner', 'mini-racer', 'heart-passthrough', 'infinity-cube', 'snowflake-spinner', 'hex-bubble-popper', 'twist-ball-passthrough'].flatMap((slug) => cards.find((c) => c.slug === slug) ?? []);
 ---
-{/* Models that fall into the page. The slot is the title they lie in front of. */}
+{/* A pile of models to throw around. The slot is the title they lie in front of. */}
 <div class="pile" data-pile>
   <slot />
   <div class="pile-stage pile-live">
@@ -11,7 +11,7 @@ const picks = ['planetary-gear-spinner', 'flexi-octopus', 'wobble-eye-monster', 
     <p class="wrap pile-label text-head font-bold" data-label aria-hidden="true"></p>
   </div>
   <div class="wrap pile-foot">
-    <button type="button" class="button fill button-small pile-live" data-magnetic data-toss><span data-magnetic-label>Toss them all</span></button>
+    <button type="button" class="button button-small pile-live" data-toss>Toss them all</button>
     <ul class="pile-names" aria-label="Models in the pile">
       {picks.map((c) => (
         <li>

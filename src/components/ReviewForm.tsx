@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 
 const OTHER = 'other';
 
@@ -17,6 +17,9 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string>();
 
+  /** A photo that arrived although the rest did not. Trying again uses it instead of sending another. */
+  const stored = useRef<{ file: File; name: string }>(undefined);
+
   // Project pages link here as feedback/?item=cable-winder
   useEffect(() => {
     const asked = new URLSearchParams(location.search).get('item');
@@ -34,16 +37,18 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
     setState('sending');
     setError(undefined);
     try {
-      const { cleanPhoto, sendReview } = await import('../lib/reviews');
-      const photo = await cleanPhoto(data.get('photo') as File).catch(() => {
-        throw new Error('That photo could not be opened. Try a JPG or PNG.');
-      });
-      await sendReview(
-        { item: item === OTHER ? text('otherItem') : item, name: text('name'), rating: Number(text('rating')), comment: text('comment') },
-        photo,
-      ).catch(() => {
+      const { cleanPhoto, sendPhoto, sendReview } = await import('../lib/reviews');
+      const file = data.get('photo') as File;
+      const failed = () => {
         throw new Error(`It did not send. Try again in a minute, or email it to ${email}.`);
-      });
+      };
+      if (stored.current?.file !== file) {
+        const photo = await cleanPhoto(file).catch(() => {
+          throw new Error('That photo could not be opened. Try a JPG or PNG.');
+        });
+        stored.current = { file, name: await sendPhoto(photo).catch(failed) };
+      }
+      await sendReview({ item: item === OTHER ? text('otherItem') : item, name: text('name'), rating: Number(text('rating')), comment: text('comment'), photo: stored.current.name }).catch(failed);
       setState('sent');
     } catch (e) {
       setError((e as Error).message);
@@ -128,7 +133,7 @@ export default function ReviewForm({ names, email }: { names: Record<string, str
           {error}
         </p>
       )}
-      <button disabled={state === 'sending'} className="fill button justify-self-start disabled:opacity-60">
+      <button disabled={state === 'sending'} className="button justify-self-start disabled:opacity-60">
         {state === 'sending' ? 'Sending' : 'Send feedback'}
       </button>
     </form>

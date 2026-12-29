@@ -40,40 +40,28 @@ const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experienc
       try {
         if (localStorage.getItem('night') === '1') document.documentElement.classList.add('night');
       } catch {} // storage can be blocked
-      // Things only start out hidden when there is a script to bring them in.
+      // Without scripts, or with reduced motion, pages show pictures instead of 3D.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const root = document.documentElement;
         root.classList.add('anim');
         setTimeout(() => 'ready' in root.dataset || root.classList.remove('anim'), 4000);
-        // The loading screen shows once for each visit. If the scripts never arrive, it leaves by itself.
-        try {
-          if (!sessionStorage.getItem('opened')) {
-            sessionStorage.setItem('opened', '1');
-            root.classList.add('is-opening');
-            setTimeout(() => 'ready' in root.dataset || root.classList.remove('is-opening'), 6000);
-          }
-        } catch {} // storage can be blocked
       }
     </script>
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content={{ mint: '#c4e6d6', sky: '#b5dcf4', fog: '#e2eef8', none: '#ffffff' }[field ?? 'none']} />
   </head>
   <body>
-    <div class="opening" data-opening role="status">
-      <p class="opening-name" data-name={siteName} aria-hidden="true">{siteName}<span class="opening-nozzle"><svg viewBox="0 0 40 44"><path fill="#8b97a6" d="M12 0h16v18H12z" /><path fill="#e8684a" d="M4 16h32v14H4z" /><path fill="currentColor" class="text-ink" d="M11 30h18l-7 14h-4z" /></svg></span></p>
-      <p class="opening-text"><span class="sr-only">Loading</span> <span data-percent aria-hidden="true">0%</span></p>
-    </div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-white">Skip to content</a>
     <header class:list={['site-header sticky top-0 z-30', field ? `on-${field}` : 'bg-white']}>
       <div class="wrap grid h-(--header) grid-cols-[1fr_auto_1fr] items-center gap-x-4 max-md:h-auto max-md:grid-cols-[1fr_auto] max-md:pt-1.5">
         <a href={url()} aria-current={here === url() ? 'page' : undefined} class="justify-self-start py-2.5 text-xl font-bold whitespace-nowrap underline-offset-4 [font-stretch:116%] hover:underline">{siteName}</a>
-        <nav class="flex font-medium max-md:order-last max-md:col-span-2 max-md:-mx-2.5 max-md:justify-between" aria-label="Main" data-marker>
+        <nav class="flex font-medium max-md:order-last max-md:col-span-2 max-md:-mx-2.5 max-md:justify-between" aria-label="Main">
           {links.map(([path, label]) => (
-            <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined} class="px-2.5 py-3 whitespace-nowrap max-[400px]:text-[0.9375rem] max-[359px]:px-2 max-[359px]:text-[0.8125rem] md:px-3 lg:px-4">{label}</a>
+            <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined} class="px-2.5 py-3 whitespace-nowrap decoration-blue decoration-3 underline-offset-8 hover:underline aria-[current]:underline max-[400px]:text-[0.9375rem] max-[359px]:px-2 max-[359px]:text-[0.8125rem] md:px-3 lg:px-4">{label}</a>
           ))}
         </nav>
         <div class="flex items-center gap-1 justify-self-end sm:gap-3">
-          <button type="button" class="night-switch grid size-11 place-items-center rounded-full transition-colors hover:text-blue" data-night aria-pressed="false" aria-label="Night workshop" title="Night workshop">
+          <button type="button" class="night-switch grid size-11 place-items-center rounded-full transition-colors hover:text-blue" data-night aria-pressed="false" aria-label="Night mode" title="Night mode">
             <svg class="moon size-5" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.2 1.6a8.6 8.6 0 1 0 10.2 10.2A7.2 7.2 0 0 1 8.2 1.6z" /></svg>
             <svg class="sun size-5" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.2" fill="currentColor" /><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 1.4v1.8M10 16.8v1.8M1.4 10h1.8M16.8 10h1.8M3.9 3.9l1.3 1.3M14.8 14.8l1.3 1.3M3.9 16.1l1.3-1.3M14.8 5.2l1.3-1.3" /></svg>
           </button>
@@ -81,8 +69,6 @@ const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experienc
         </div>
       </div>
     </header>
-    <div class="lamp-light" aria-hidden="true"></div>
-    <svg class="lamp" aria-hidden="true" viewBox="0 0 40 50"><path fill="#8b97a6" d="M12 0h16v14H12z" /><path fill="#e8684a" d="M4 12h32v16H4z" /><path fill="#fff" d="M8 28h24v4H8z" /><path fill="#c5d5e0" d="M12 32h16l-6 14h-4z" /></svg>
     <main id="main" class="flex-1"><slot /></main>
     <footer class="on-ink bg-ink text-white">
       <div class="wrap flex flex-wrap items-center gap-x-8 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">

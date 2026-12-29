@@ -1,5 +1,4 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { plays } from '../lib/plays';
 import Viewer from '../viewer/Viewer';
 
@@ -13,6 +12,8 @@ export interface Card {
   size?: string;
   /** The longest side in millimetres, for sorting. */
   span: number;
+  /** The first photo of the real print. */
+  photo?: { src: string; small: string; alt: string; w: number; h: number };
   image: { src: string; small: string; set?: string; w: number; h: number };
   glb?: string;
   lean?: number;
@@ -36,6 +37,8 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
   const [text, setText] = useState('');
   const [sort, setSort] = useState<Sort>('printed');
   const [shown, setShown] = useState(cards[0]);
+  /** The models that are not printed, too. */
+  const [all, setAll] = useState(false);
   const [wide, setWide] = useState(false);
   const dwell = useRef(0);
 
@@ -44,14 +47,15 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
     const at = new URLSearchParams(location.search);
     setKind(at.get('kind') ?? '');
     setText(at.get('find') ?? '');
+    setAll(at.has('all'));
     const query = matchMedia('(min-width: 1024px) and (hover: hover)');
     const tell = () => setWide(query.matches);
     tell();
     query.addEventListener('change', tell);
     return () => query.removeEventListener('change', tell);
   }, []);
-  const remember = (next: { kind?: string; find?: string }) => {
-    const at = new URLSearchParams(Object.entries({ kind, find: text, ...next }).filter(([, value]) => value));
+  const remember = (next: { kind?: string; find?: string; all?: string }) => {
+    const at = new URLSearchParams(Object.entries({ kind, find: text, all: all ? '1' : '', ...next }).filter(([, value]) => value));
     history.replaceState(history.state, '', at.size ? `?${at}` : location.pathname);
   };
 
@@ -65,31 +69,33 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
     return list.sort(sorts[sort][1]);
   }, [cards, kind, search, sort]);
 
-  // Without a search or a choice the page is a table of contents: a few of every kind, and a button for the rest.
-  const groups = kind || search || sort !== 'printed' ? [] : [PRINTED, ...kinds].map((name) => ({ name, all: cards.filter((c) => (name === PRINTED ? c.printed : c.kind === name && !c.printed)) })).filter(({ all }) => all.length);
+  // Without a search or a choice the page starts with the printed ones. The others come as a few of every kind, with a button for the rest.
+  const plain = !kind && !search && sort === 'printed';
+  const printed = cards.filter((c) => c.printed);
+  const groups = kinds.map((name) => ({ name, all: cards.filter((c) => c.kind === name && !c.printed) })).filter(({ all }) => all.length);
   const choose = (value: string) => (setKind(value), remember({ kind: value }));
 
   const point = (card: Card) => {
     clearTimeout(dwell.current);
     if (card.glb) dwell.current = window.setTimeout(() => setShown(card), 140);
   };
-  const options: [value: string, label: string, count: number][] = [['', 'All', cards.length], [PRINTED, PRINTED, cards.filter((c) => c.printed).length], ...kinds.map((k) => [k, k, cards.filter((c) => c.kind === k).length] as [string, string, number])];
+  const options: [value: string, label: string, count: number][] = [['', 'All', cards.length], [PRINTED, PRINTED, printed.length], ...kinds.map((k) => [k, k, cards.filter((c) => c.kind === k).length] as [string, string, number])];
 
   const list = 'mt-3 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4';
-  const tile = (card: Card, eager: boolean) => (
-    <a href={card.href} onPointerEnter={() => point(card)} onPointerLeave={() => clearTimeout(dwell.current)} onFocus={() => point(card)} className="group block">
-      <span data-tilt className={`block aspect-square rounded-lg p-[9%] transition-colors duration-150 ${wide && shown === card ? 'bg-steel' : 'bg-fog'}`}>
+  const link = (card: Card) => ({ href: card.href, onPointerEnter: () => point(card), onPointerLeave: () => clearTimeout(dwell.current), onFocus: () => point(card), className: 'group block' });
+  const tile = (card: Card) => (
+    <a {...link(card)}>
+      <span className={`block aspect-square overflow-hidden rounded-lg transition-colors duration-150 ${wide && shown === card ? 'bg-steel' : 'bg-fog'} ${card.photo ? '' : 'p-[9%]'}`}>
         <img
-          data-lift
           data-model={card.slug}
-          src={card.image.small}
-          srcSet={card.image.set}
+          src={card.photo?.small ?? card.image.small}
+          srcSet={card.photo ? undefined : card.image.set}
           sizes="(min-width: 1280px) 14vw, (min-width: 1024px) 18vw, (min-width: 640px) 28vw, 42vw"
-          width={card.image.w}
-          height={card.image.h}
+          width={card.photo?.w ?? card.image.w}
+          height={card.photo?.h ?? card.image.h}
           alt=""
-          loading={eager ? 'eager' : 'lazy'}
-          className="size-full object-contain"
+          loading="lazy"
+          className={`size-full ${card.photo ? 'object-cover' : 'object-contain'}`}
         />
       </span>
       <span className="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{card.name}</span>
@@ -97,8 +103,26 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
     </a>
   );
 
+  /** Every photo keeps its own shape. A row lines up because each one is as wide as its shape asks for. */
+  const photos = (
+    <ul className="mt-7 flex flex-wrap gap-x-3 gap-y-7 sm:gap-x-4">
+      {printed.map((card) => {
+        const { small, src, w, h, alt } = card.photo!;
+        return (
+          <li key={card.slug} style={{ flex: `${w / h} 1 ${(w / h) * 14}rem`, maxWidth: `${(w / h) * 21}rem` }}>
+            <a {...link(card)}>
+              <img data-model={card.slug} src={small} srcSet={`${small} 640w, ${src} ${w}w`} sizes={`${Math.round((w / h) * 19)}rem`} width={w} height={h} alt={alt} loading="lazy" className="h-auto w-full rounded-lg" />
+              <span className="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{card.name}</span>
+              {card.size && <span className="mt-0.5 block text-[0.9375rem] text-slate">{card.size}</span>}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+    <>
       <div className="grid grid-cols-1 gap-x-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="hidden lg:block">
           <div className="sticky top-[calc(var(--header)+0.5rem)] h-[min(46rem,calc(100svh-var(--header)-2rem))]">
@@ -126,50 +150,42 @@ export default function Library({ cards, kinds }: { cards: Card[]; kinds: readon
               Search
               <input type="search" value={text} onChange={(e) => (setText(e.target.value), remember({ find: e.target.value }))} className="field font-normal" />
             </label>
-            <label className="font-semibold">
+            {(all || !plain) && <label className="font-semibold">
               Sort
               <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="field w-44 font-normal">
                 {Object.entries(sorts).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}
               </select>
-            </label>
+            </label>}
           </div>
-          <div role="group" aria-label="Kind of model" className="mt-5 flex gap-2 max-lg:-mx-(--edge) max-lg:overflow-x-auto max-lg:px-(--edge) max-lg:pb-2 lg:flex-wrap">
+          {(all || !plain) && <div role="group" aria-label="Kind of model" className="mt-5 flex gap-2 max-lg:-mx-(--edge) max-lg:overflow-x-auto max-lg:px-(--edge) max-lg:pb-2 lg:flex-wrap">
             {options.map(([value, label, count]) => (
               <button key={value} type="button" aria-pressed={kind === value} onClick={() => choose(value)} className="min-h-11 shrink-0 rounded-lg bg-fog px-3.5 font-medium transition-colors duration-150 hover:bg-steel aria-pressed:bg-ink aria-pressed:text-white">
                 {label} <span className="tabular-nums opacity-75">{count}</span>
               </button>
             ))}
-          </div>
-          <p className="mt-5" role="status">{found.length} {found.length === 1 ? 'model' : 'models'}</p>
+          </div>}
+          <p className={plain ? 'sr-only' : 'mt-5'} role="status">{found.length} {found.length === 1 ? 'model' : 'models'}</p>
           {!found.length && (
             <p className="mt-6 text-lg">
               Nothing matches “{text}”. <button type="button" className="link" onClick={() => (setText(''), setKind(''), history.replaceState(history.state, '', location.pathname))}>Show all {cards.length} models</button>
             </p>
           )}
-          {groups.map(({ name, all }, g) => (
-            <section key={name} aria-label={name} className="mt-8 border-t border-steel pt-6 first-of-type:mt-4 first-of-type:border-0 first-of-type:pt-0">
+          {plain && photos}
+          {plain && !all && (
+            <button type="button" className="button button-quiet mt-10" onClick={() => (setAll(true), remember({ all: '1' }))}>Show the {cards.length - printed.length} that aren’t printed</button>
+          )}
+          {plain && all && groups.map(({ name, all }) => (
+            <section key={name} aria-label={name} className="mt-10 border-t border-steel pt-6">
               <div className="flex flex-wrap items-baseline justify-between gap-x-6">
                 <h2 className="text-head">{name}</h2>
-                {all.length > SHOWN && name !== PRINTED && <button type="button" className="link min-h-11" onClick={() => choose(name)}>Show all {cards.filter((c) => c.kind === name).length}</button>}
+                {all.length > SHOWN && <button type="button" className="link min-h-11" onClick={() => choose(name)}>Show all {cards.filter((c) => c.kind === name).length}</button>}
               </div>
-              <motion.ul className={list} initial="out" whileInView="in" viewport={{ once: true, amount: 0.15 }} transition={{ staggerChildren: 0.045 }}>
-                {all.slice(0, name === PRINTED ? undefined : SHOWN).map((card, i) => (
-                  <motion.li key={card.slug} variants={{ out: { y: 28 }, in: { y: 0 } }}>{tile(card, !g && i < 8)}</motion.li>
-                ))}
-              </motion.ul>
+              <ul className={list}>{all.slice(0, SHOWN).map((card) => <li key={card.slug}>{tile(card)}</li>)}</ul>
             </section>
           ))}
-          {!groups.length && (
-            <ul className={list}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                {found.map((card, i) => (
-                  <motion.li key={card.slug} layout="position" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>{tile(card, i < 8)}</motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
-          )}
+          {!plain && <ul className={list}>{found.map((card) => <li key={card.slug}>{tile(card)}</li>)}</ul>}
         </div>
       </div>
-    </MotionConfig>
+    </>
   );
 }

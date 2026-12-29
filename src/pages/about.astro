@@ -3,228 +3,82 @@ import Button from '../components/Button.astro';
 import Contact from '../components/Contact.astro';
 import Picture from '../components/Picture.astro';
 import Base from '../layouts/Base.astro';
+import { bySlug } from '../lib/models';
 import { resumeFile, url } from '../lib/site';
 
-const numbers = [
-  ['150+', 'volunteer hours, with Toastmasters, the Jain Society of Seattle and Scouts'],
-  ['4.0', 'GPA'],
-  ['49+', 'students taught at Code Ninjas in one year'],
-  ['15+', 'Scout outings and activities led as Patrol Leader'],
-  ['10+', 'new sixth graders helped into middle school with Knight Crew'],
-];
-// The place, and what it was for.
-const wins = [
-  ['Top 5', 'FIRST LEGO League', 'Crimson Comets, the team I mentor, also won the Best Innovation Project Award and advanced to semifinals.', '2026'],
-  ['Top 15', 'Science Olympiad', 'In Washington State, in two events: Machines and Circuit Lab.', '2025 to 2026'],
-  ['Top 20', 'VEX IQ', 'In Washington State. I was the team captain and wrote all of the code.', '2022 to 2024'],
-  ['2nd', 'Toastmasters speech contest', 'I also earned Competent Communicator and Advanced Communicator Bronze.', '2024 to 2026'],
-  ['7th', 'Original Oratory', 'At the Bear Creek Invitational, in Speech and Debate.', '2026'],
-];
-const floaters = [
-  { slug: 'spiral-fidget', x: 0.24, y: 0.27, z: 0.5, size: 0.24 },
-  { slug: 'flexi-octopus', x: 0.78, y: 0.42, z: 0.35, size: 0.2 },
-  { slug: 'planetary-gear-spinner', x: 0.73, y: 0.79, z: 0.5, size: 0.19 },
-  { slug: 'cable-winder', x: 0.23, y: 0.75, z: 0.25, size: 0.14 },
+const temple = bySlug('jss-temple').photos!.find(({ src }) => src === 'temple-print2')!;
+// The place, the event and the year.
+const awards = [
+  ['Top 5 and the Best Innovation Project Award', 'FIRST LEGO League, as mentor of Crimson Comets', '2026'],
+  ['7th place', 'Original Oratory at the Bear Creek Invitational', '2026'],
+  ['Top 15 in Washington State', 'Science Olympiad, in Machines and in Circuit Lab', '2025 to 2026'],
+  ['2nd place', 'Toastmasters club speech contest', '2024 to 2026'],
+  ['Top 20 in Washington State', 'VEX IQ, as team captain', '2022 to 2024'],
 ];
 ---
-<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School. 150+ volunteer hours, a 4.0 GPA, and placements in robotics, Science Olympiad and speech." image="media/ansh.webp" field="sky">
-  <section class="top">
-    <div class="wrap top-in">
+<Base title="About" description="Ansh Jain is a freshman at Tesla STEM High School who started with LEGO robots and now mostly makes things in CAD and on a 3D printer." image="media/ansh.webp" field="sky">
+  <section class="on-sky">
+    <div class="wrap top">
       <h1 class="text-page">About me</h1>
-      <div class="top-words max-w-prose space-y-4 text-lead" data-in-group="rise">
+      <div class="top-words max-w-prose space-y-4 text-lead">
         <p>I started with LEGO robots, then captained a VEX IQ team and wrote all of its code. Now most of what I make is CAD and 3D printing.</p>
         <p>Most of my projects start small: a messy desk or a cable that keeps tangling. The first thing I ever designed in Fusion 360 was <a href={url('models/spiral-fidget/')} class="link">a pair of spiral cones</a>.</p>
-        <p>I also like explaining things. I teach at Code Ninjas, and Toastmasters got me comfortable speaking up.</p>
+        <p>I also like explaining things. I taught about 50 students at Code Ninjas in one year, and Toastmasters got me comfortable speaking up.</p>
       </div>
-      <div class="top-photo">
-        <div data-tilt="9" class="h-full"><Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 34vw, 80vw" class="rounded-xl shadow-[0_2.5rem_4rem_-1.5rem_rgb(22_34_58/.45)]" eager /></div>
-        <canvas aria-hidden="true" data-floaters={JSON.stringify(floaters)}></canvas>
-      </div>
+      <Picture photo={{ src: 'ansh', alt: 'Ansh in a gray suit and sunglasses, standing on a patio' }} sizes="(min-width: 1024px) 34vw, 80vw" class="top-photo rounded-lg" eager />
     </div>
   </section>
 
-  <section class="numbers" aria-labelledby="numbers">
-    <div class="wrap">
-      <h2 id="numbers" class="text-title">In numbers</h2>
-      <dl class="number-grid" data-letters={url('3d/digits.glb')} data-sway="-0.3">
-        {numbers.map(([number, text]) => <div><dt data-solid class="big">{number}</dt><dd class="text-lead">{text}</dd></div>)}
-      </dl>
+  <section class="wrap grid items-center gap-x-16 gap-y-8 py-14 lg:grid-cols-12 lg:py-24">
+    <Picture photo={temple} sizes="(min-width: 1024px) 34vw, 100vw" class="aspect-4/5 h-auto! rounded-lg lg:col-span-5" />
+    <div class="max-w-prose lg:col-span-7">
+      <h2 class="text-title">The biggest thing I’ve printed</h2>
+      <p class="mt-5 text-lead">This temple is 79 cm tall. I made it for the Jain Society of Seattle, where I volunteer. With Scouts and Toastmasters, I’ve done more than 150 hours.</p>
+      <p class="mt-3 text-lead"><a href={url('models/jss-temple/story/')} class="link">How I made it in ten prints</a></p>
     </div>
   </section>
 
-  <section class="wrap wins" aria-labelledby="wins">
-    <h2 id="wins" class="text-title">Accomplishments</h2>
-    <ul data-letters={url('3d/digits.glb')} data-sway="0.28">
-      {wins.map(([place, name, text, when]) => (
-        <li>
-          <p data-solid class="place">{place}</p>
-          <div class="block" data-tilt="8">
-            <h3 class="text-head font-bold [font-stretch:112%]">{name}</h3>
-            <p class="mt-2 text-lg">{text}</p>
-            <p class="mt-3 font-semibold text-blue">{when}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-    <p class="mt-14 max-w-3xl text-lead">I also have the Hindi Seal of Biliteracy. Everything I did, year by year, is under <a href={url('experience/')} class="link">Experience</a>.</p>
-    <p class="mt-6"><Button href={url(resumeFile)}>Open my resume (PDF)</Button></p>
+  <section class="wrap grid gap-x-16 gap-y-6 pb-14 lg:grid-cols-12 lg:pb-20" aria-labelledby="awards">
+    <h2 id="awards" class="text-head lg:col-span-4">Awards</h2>
+    <div class="lg:col-span-8">
+      <ul class="space-y-4 text-lg">
+        {awards.map(([place, event, when]) => <li class="text-pretty"><strong>{place}</strong>, {event}, {when}</li>)}
+      </ul>
+      <p class="mt-8 max-w-prose text-lg">I have a 4.0 GPA and the Hindi Seal of Biliteracy. Everything I did, year by year, is under <a href={url('experience/')} class="link">Experience</a>.</p>
+      <p class="mt-6"><Button href={url(resumeFile)}>Open my resume (PDF)</Button></p>
+    </div>
   </section>
   <Contact />
 </Base>
 
-<script>
-  import { still, whenNear } from '../lib/idle';
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-floaters]')!;
-  if (!still()) {
-    whenNear(canvas, async () => (await import('../lib/floaters')).createFloaters(canvas));
-    for (const list of document.querySelectorAll<HTMLElement>('[data-letters]')) whenNear(list, async () => (await import('../lib/letters')).createLetters(list));
-  }
-</script>
 <style>
   .top {
-    overflow: clip;
-    background: linear-gradient(var(--color-sky), var(--color-white) 92%);
-  }
-  .top-in {
     display: grid;
     gap: 2rem 4rem;
     padding-block: 0.5rem 3rem;
   }
-  .top-photo {
-    position: relative;
+  .top > :global(.top-photo) {
     height: min(30rem, 110vw);
-    margin-inline: 2rem;
-  }
-  /* The models float past the edges of the picture. */
-  .top-photo canvas {
-    position: absolute;
-    inset: -20% -40%;
-    width: 180%;
-    height: 140%;
-    pointer-events: none;
-  }
-  .numbers {
-    background: linear-gradient(var(--color-white), var(--color-fog) 30% 70%, var(--color-white));
-    padding-block: 3rem 4rem;
-  }
-  .number-grid,
-  .wins ul {
-    position: relative;
-    display: grid;
-    gap: 2.5rem 3rem;
-    margin-top: 2.5rem;
-  }
-  /* The solid letters cover the plain ones, with room to turn. */
-  [data-letters] :global(canvas) {
-    position: absolute;
-    inset: -3rem calc(-1 * var(--edge));
-    width: calc(100% + 2 * var(--edge));
-    height: calc(100% + 6rem);
-    max-width: none;
-    pointer-events: none;
-  }
-  [data-letters]:global(.is-solid) [data-solid] {
-    color: transparent;
-  }
-  .big,
-  .place {
-    font-weight: 800;
-    font-stretch: 125%;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-  .big {
-    font-size: clamp(4.5rem, 9vw, 9rem);
-  }
-  .number-grid > :first-child .big {
-    font-size: clamp(6rem, 21vw, 20rem);
-    line-height: 0.95;
-  }
-  dd {
-    max-width: 24rem;
-    margin-top: 0.75rem;
-  }
-  .wins {
-    padding-block: 3rem 5rem;
-  }
-  .place {
-    font-size: clamp(3.5rem, 5.6vw, 5.5rem);
-  }
-  /* Every place stands on its own block. */
-  .block {
-    height: 100%;
-    margin-top: 0.6rem;
-    border-radius: 6px;
-    background: var(--color-fog);
-    padding: 1.5rem 1.5rem 1.75rem;
-    box-shadow: 0 14px 0 var(--color-blue), 0 40px 40px -18px rgb(22 34 58 / 0.35);
-  }
-  .wins li {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    padding-bottom: 14px;
   }
   @media (min-width: 640px) and (max-width: 1023px) {
-    .number-grid,
-    .wins ul {
-      grid-template-columns: 1fr 1fr;
-    }
-    .number-grid > :first-child,
-    .wins li:first-child {
-      grid-column: 1 / -1;
-    }
-    .top-photo {
+    .top > :global(.top-photo) {
       width: 24rem;
-      margin-inline: auto;
     }
   }
   @media (min-width: 1024px) {
-    .top-in {
-      grid-template: auto 1fr / 6fr 5fr;
-      min-height: min(calc(100svh - var(--header)), 54rem);
-      padding-block: 1rem 2rem;
-    }
-    h1 {
-      grid-area: 1 / 1 / 2 / 3;
+    .top {
+      grid-template: auto 1fr / 7fr 5fr;
+      min-height: min(calc(100svh - var(--header)), 50rem);
+      padding-block: 1rem 3.5rem;
     }
     .top-words {
       grid-area: 2 / 1;
-      align-self: center;
+      align-self: end;
     }
-    /* In front of the last letters of the title. */
-    .top-photo {
+    .top > :global(.top-photo) {
       grid-area: 1 / 2 / 3 / 3;
-      height: auto;
-      margin: 5.5rem 13% 3rem;
-    }
-    .numbers {
-      padding-block: 4rem 6rem;
-    }
-    .number-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-    .number-grid > :first-child {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: end;
-      gap: 3rem;
-    }
-    .number-grid > :first-child dd {
-      padding-bottom: 1.5rem;
-    }
-    .wins {
-      padding-block: 4rem 6rem;
-    }
-    .wins ul {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4rem 2.5rem;
-    }
-    .wins li {
-      grid-column: span 2;
-    }
-    .wins li:nth-child(n + 4) {
-      grid-column: span 3;
+      height: 100%;
+      max-height: 46rem;
     }
   }
 </style>

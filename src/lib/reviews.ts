@@ -1,8 +1,15 @@
-import { createClient } from '@supabase/supabase-js';
 import { supabaseKey, supabaseUrl } from './site';
 
-const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
-const photos = supabase.storage.from('review-photos');
+/** Asks the database or the photo store, as a visitor who is not signed in. */
+async function ask(path: string, { json, ...init }: RequestInit & { json?: unknown } = {}) {
+  const answer = await fetch(`${supabaseUrl}/${path}`, {
+    ...init,
+    ...(json !== undefined && { method: 'POST', body: JSON.stringify(json) }),
+    headers: { apikey: supabaseKey, ...(json !== undefined && { 'content-type': 'application/json' }), ...init.headers },
+  });
+  if (!answer.ok) throw new Error(`${answer.status} ${path}`);
+  return answer;
+}
 
 export interface Review {
   id: string;
@@ -16,12 +23,10 @@ export interface Review {
 /** Approved reviews, newest first. */
 export async function getReviews(): Promise<Review[]> {
   // shortcut: shows the latest 60, add paging when there are more
-  const { data, error } = await supabase.from('reviews').select('id,item,name,rating,comment,photo').order('created_at', { ascending: false }).limit(60);
-  if (error) throw error;
-  if (!data.length) return [];
-  const { data: signed, error: signError } = await photos.createSignedUrls(data.map((r) => r.photo), 3600);
-  if (signError) throw signError;
-  return data.map((r, i) => ({ ...r, photoUrl: signed[i].signedUrl || undefined }));
+  const rows: (Review & { photo: string })[] = await (await ask('rest/v1/reviews?select=id,item,name,rating,comment,photo&order=created_at.desc&limit=60')).json();
+  if (!rows.length) return [];
+  const signed: { signedURL: string | null }[] = await (await ask('storage/v1/object/sign/review-photos', { json: { expiresIn: 3600, paths: rows.map((r) => r.photo) } })).json();
+  return rows.map((r, i) => ({ ...r, photoUrl: signed[i].signedURL ? `${supabaseUrl}/storage/v1${signed[i].signedURL}` : undefined }));
 }
 
 /** Shrinks the photo and redraws it, which also drops the GPS location phones store in it. */
@@ -41,10 +46,13 @@ export async function cleanPhoto(file: File): Promise<Blob> {
   );
 }
 
-export async function sendReview(review: { item: string; name: string; rating: number; comment: string }, photo: Blob) {
-  const path = `${crypto.randomUUID()}.jpg`;
-  const upload = await photos.upload(path, photo, { contentType: 'image/jpeg' });
-  if (upload.error) throw upload.error;
-  const { error } = await supabase.from('reviews').insert({ ...review, photo: path });
-  if (error) throw error;
+/** Stores a photo and returns its name. */
+export async function sendPhoto(photo: Blob) {
+  const name = `${crypto.randomUUID()}.jpg`;
+  await ask(`storage/v1/object/review-photos/${name}`, { method: 'POST', body: photo, headers: { 'content-type': 'image/jpeg' } });
+  return name;
+}
+
+export async function sendReview(review: { item: string; name: string; rating: number; comment: string; photo: string }) {
+  await ask('rest/v1/reviews', { json: review, headers: { prefer: 'return=minimal' } });
 }

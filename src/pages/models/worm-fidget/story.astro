@@ -37,7 +37,7 @@ const r = render(m.slug)!;
 
   <section class="wrap grid items-start gap-x-5 gap-y-8 lg:grid-cols-12">
     <div class="lg:col-span-6">
-      <Viewer client:visible assemble name={m.name} src={r.glb} poster={r} lean={26} parts={r.parts} className="h-[min(26rem,60svh)] rounded-lg bg-fog lg:h-136" />
+      <Viewer client:visible name={m.name} src={r.glb} poster={r} lean={26} parts={r.parts} className="h-[min(26rem,60svh)] rounded-lg bg-fog lg:h-136" />
     </div>
     <div class="grid grid-cols-2 gap-3 lg:col-span-6 lg:h-136 lg:gap-5">
       {m.photos!.map((photo) => <Picture {photo} sizes="(min-width: 1024px) 24vw, 48vw" class="rounded-lg max-lg:aspect-3/4 lg:h-136!" />)}

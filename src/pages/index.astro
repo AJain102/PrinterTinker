@@ -17,17 +17,17 @@ const shows = ['jss-temple', 'cable-winder', 'spiral-fidget', 'desk-organizer'].
 });
 const picks = months.map(({ slug, why }) => ({ ...cards.find((c) => c.slug === slug)!, why }));
 const motions = { rover: teamBySlug('herc-rover').motion.parts, plane: teamBySlug('suas-aircraft').motion.parts };
-// One small scene and one button for every other page. The pictures are for browsers without 3D.
+// One small scene and one link for every other page. The pictures are for browsers without 3D.
 const doors = [
-  { id: 'team', name: 'Team projects', text: 'A rover that two people pedal, and an aircraft.', go: 'See the team projects', to: 'team/', image: 'render/herc-rover-s.webp' },
-  { id: 'experience', name: 'Experience', text: 'Robotics, teaching and competitions since 2019.', go: 'See my experience', to: 'experience/', image: 'render/spiral-fidget-s.webp' },
-  { id: 'about', name: 'About me', text: 'Who I am, and what I have done so far in numbers.', go: 'Read about me', to: 'about/', image: 'media/ansh-s.webp' },
+  { id: 'team', name: 'Team projects', text: 'A rover that two people pedal, and an aircraft.', to: 'team/', image: 'render/herc-rover-s.webp' },
+  { id: 'experience', name: 'Experience', text: 'Robotics, teaching and competitions since 2019.', to: 'experience/', image: 'render/spiral-fidget-s.webp' },
+  { id: 'about', name: 'About me', text: 'How I started, and what I’ve won so far.', to: 'about/', image: 'media/ansh-s.webp' },
 ];
 ---
 <Base field="fog" glb={[url('3d/letters.glb'), shows[0].src]} description="Ansh Jain is a freshman at Tesla STEM High School who leads the CAD for a two-seat rover, designs and prints his own models, and teaches robotics and coding.">
   <section class="hero bg-fog">
-    <h1 class="hero-name" data-letters={url('3d/letters.glb')} data-wait=".is-solid"><span>Ansh</span> <span>Jain</span></h1>
-    <div class="hero-show" data-wait=":has([data-ready])"><PrintShow client:load models={shows} /></div>
+    <h1 class="hero-name" data-letters={url('3d/letters.glb')}><span>Ansh</span> <span>Jain</span></h1>
+    <div class="hero-show"><PrintShow client:load models={shows} /></div>
     <div class="hero-words">
       <p class="text-head font-bold text-balance [font-stretch:112%]">I draw things in CAD, then print them.</p>
       <p class="mt-3 text-lead">I’m a freshman at Tesla STEM High School. I lead the CAD for our HERC rover, model aircraft parts, and teach robotics and coding.</p>
@@ -39,14 +39,15 @@ const doors = [
     <div class="wrap scale-top">
       <div>
         <h2 id="models" class="text-title">3D models</h2>
-        <p class="mt-4 mb-6 max-w-xl text-lead" data-in="rise">These are the ones I printed, all at the same scale. The temple is 79 cm tall and took six days.</p>
-        <Button href={url('models/')}>See all {cards.length} models</Button>
+        <p class="mt-4 mb-6 max-w-xl text-lead">These are the ones I printed, all at the same scale. The temple is 79 cm tall and took six days.</p>
+        <a href={url('models/')} class="link inline-block py-2 text-lead">See all {cards.length} models</a>
       </div>
     </div>
     <Lineup />
   </section>
 
-  <section class="on-sky" aria-label="Model of the month"><Month client:visible={{ rootMargin: '300px' }} {picks} /></section>
+  <noscript><style is:inline>.month{display:none}</style></noscript>
+  <section class="month on-sky" aria-label="Model of the month"><Month client:visible={{ rootMargin: '300px' }} {picks} /></section>
 
   <section class="doors" aria-label="The other pages" data-doors data-motions={JSON.stringify(motions)} data-picture={url('media/ansh.webp')}>
     <canvas aria-hidden="true"></canvas>
@@ -54,9 +55,8 @@ const doors = [
       {doors.map((d) => (
         <li data-door-of>
           <a href={url(d.to)} class="door-stage" data-door={d.id} tabindex="-1" aria-hidden="true"><img src={url(d.image)} alt="" loading="lazy" /></a>
-          <h2 class="door-name">{d.name}</h2>
-          <p class="mt-2 mb-5 max-w-xs text-lead">{d.text}</p>
-          <Button href={url(d.to)}>{d.go}</Button>
+          <h2 class="door-name"><a href={url(d.to)} class="link">{d.name}</a></h2>
+          <p class="mt-3 max-w-xs text-lead">{d.text}</p>
         </li>
       ))}
     </ul>

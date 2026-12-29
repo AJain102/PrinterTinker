@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { onPause, paused } from './idle';
-import { glyphMaterial, loadGlyphs, standOn } from './letters';
 import { createWorld, ease } from './world';
 
 /** The hot end of a printer: brass tip, heater block, cooling fins. The tip is at the origin and it points down the z axis. */
@@ -66,25 +65,6 @@ export function createFilament(trail: HTMLElement, canvas: HTMLCanvasElement) {
   head.scale.setScalar(size);
   scene.add(head);
 
-  // The years stand on the page as solid numbers.
-  const years: { el: HTMLElement; mesh: THREE.Group }[] = [];
-  loadGlyphs(`${import.meta.env.BASE_URL}3d/digits.glb`).then((glyphs) => {
-    const material = glyphMaterial();
-    for (const el of trail.querySelectorAll<HTMLElement>('[data-year]')) {
-      const mesh = new THREE.Group();
-      years.push({ el, mesh });
-      scene.add(mesh);
-    }
-    placeYears = () => {
-      const box = trail.getBoundingClientRect();
-      for (const { el, mesh } of years) standOn(el, mesh, glyphs, material, box.left + box.width / 2, box.top);
-    };
-    placeYears();
-    trail.classList.add('has-years');
-    world.wake();
-  }, console.error);
-  let placeYears = () => {};
-
   let path: THREE.CatmullRomCurve3 | undefined;
   let tall = 0;
   let rings = 1;
@@ -133,7 +113,6 @@ export function createFilament(trail: HTMLElement, canvas: HTMLCanvasElement) {
     at = spots.map(([, y]) => y);
     floor.scale.set(w * 1.5, tall * 1.2, 1);
     floor.position.y = -tall / 2;
-    placeYears();
     follow();
     if (first) now = goal * 0.4;
     first = false;
@@ -173,11 +152,6 @@ export function createFilament(trail: HTMLElement, canvas: HTMLCanvasElement) {
     path.getPointAt(Math.min(1, lo / rings), tip);
     head.position.copy(tip).setZ(tip.z + thick * 0.6);
     head.rotation.z = Math.sin(now * 0.012) * 0.1;
-    // They turn as they pass by.
-    for (const { mesh } of years) mesh.children.forEach((digit) => {
-      const from = (mesh.position.y + digit.position.y - camera.position.y) / view.height;
-      digit.rotation.set(from * 0.9 - 0.05, Math.max(-0.7, Math.min(0.7, (camera.position.x - digit.position.x) / view.width * 0.6 - 0.25)), 0);
-    });
     stops.forEach((stop, i) => stop.classList.toggle('on', now >= at[i] - 8));
     return now !== goal;
   });

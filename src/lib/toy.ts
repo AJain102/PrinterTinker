@@ -32,9 +32,9 @@ export async function loadToy(src: string, size: number) {
     group,
     span: span.multiplyScalar(scale),
     moves: !!track,
-    /** Moves the parts on. When it is told to stop, it finishes the round first, so nothing slips through anything. */
+    /** Moves the parts on. When it is told to stop, it finishes the round first, so nothing slips through anything. Returns whether something still moves. */
     play(on: boolean, dt: number) {
-      if (!track || (!on && !round && !run)) return;
+      if (!track || (!on && !round && !run)) return false;
       if (on || round) round += dt / track.seconds;
       if (round >= 1) round = on ? round % 1 : 0;
       run = ease(run, on || round ? 1 : 0, 5, dt);
@@ -47,6 +47,7 @@ export async function loadToy(src: string, size: number) {
         meshes[i].position.lerpVectors(home, to, run);
         meshes[i].quaternion.slerpQuaternions(none, turn, run);
       });
+      return true;
     },
     dispose() {
       for (const { geometry } of meshes) geometry.dispose();

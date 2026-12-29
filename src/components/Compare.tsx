@@ -7,7 +7,7 @@ export interface Choice extends Thing {
   image?: { src: string; w: number; h: number; left: number; bottom: number };
   href?: string;
 }
-const times = (n: number) => (n < 1.95 ? `${n.toFixed(1)} times` : n < 9.5 ? `${(Math.round(n * 2) / 2).toString()} times` : `${Math.round(n)} times`);
+const times = (n: number) => `${n < 9.95 ? n.toFixed(1).replace('.0', '') : Math.round(n)} times`;
 
 /** Two models of the visitor's choice, side by side at the same scale. */
 export default function Compare({ choices, first }: { choices: Choice[]; first: [string, string] }) {
@@ -58,7 +58,7 @@ export default function Compare({ choices, first }: { choices: Choice[]; first: 
           role="img"
           tabIndex={0}
           aria-label={`${pair[0].name} next to ${pair[1].name}, at the same scale. Turn them with the arrow keys.`}
-          data-cursor="Drag to turn"
+
           onKeyDown={(e) => {
             const by = { ArrowLeft: -0.3, ArrowRight: 0.3 }[e.key];
             if (by) (e.preventDefault(), scene.current?.turn(by));
@@ -73,10 +73,10 @@ export default function Compare({ choices, first }: { choices: Choice[]; first: 
             <select value={ids[i]} onChange={(e) => choose(i ? [ids[0], e.target.value] : [e.target.value, ids[1]])} className="field font-normal">
               {kinds.map((kind) => <optgroup key={kind} label={kind}>{choices.filter((c) => c.kind === kind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}
             </select>
-            <span className="mt-2 block font-normal tabular-nums">{pair[i].mm.map(Math.round).join(' × ')} mm</span>
+            <span className="mt-2 block font-normal tabular-nums">{pair[i].mm.map(Math.round).sort((a, b) => b - a).join(' × ')} mm</span>
           </label>
         ))}
-        <button type="button" className="button button-quiet fill button-small sm:order-2 sm:mb-8" data-magnetic onClick={() => choose([ids[1], ids[0]])}><span data-magnetic-label>Swap</span></button>
+        <button type="button" className="button button-quiet button-small sm:order-2 sm:mb-8" onClick={() => choose([ids[1], ids[0]])}>Swap</button>
         <p className="text-head font-bold sm:order-4 sm:col-span-3" aria-live="polite">
           {ratio < 1.05 ? 'They are about the same height.' : `${big.name} is ${times(ratio)} as tall as ${small.name.replace(/^A(?= )/, 'a')}.`}
         </p>

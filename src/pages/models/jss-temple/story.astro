@@ -18,7 +18,7 @@ const photo = (src: string) => m.photos!.find((p) => p.src === src)!;
         <p class="mt-5 max-w-prose text-lead">The Jain Society of Seattle uses it to hold a deity figurine at events. It is 79 cm tall, so it had to be cut up before it could be printed.</p>
         <p class="mt-4 max-w-prose text-lg">None of the ten pieces is taller than 25 cm. The base is in quarters. So is the roof. The dome and the finial on top are one print each.</p>
       </div>
-      <div class="lg:col-span-7"><Viewer client:load eager assemble name="The temple in ten pieces" src={url('3d/temple-pieces.glb')} poster={r} side={30} lean={12} parts={10} fill={0.95} className="h-[min(30rem,64svh)] lg:h-[min(46rem,calc(100svh-10rem))]" /></div>
+      <div class="lg:col-span-7"><Viewer client:load eager name="The temple in ten pieces" src={url('3d/temple-pieces.glb')} poster={r} side={30} lean={12} parts={10} fill={0.95} className="h-[min(30rem,64svh)] lg:h-[min(46rem,calc(100svh-10rem))]" /></div>
     </div>
   </section>
 

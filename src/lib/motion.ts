@@ -1,18 +1,14 @@
-import { onPause } from './idle';
-import { init as loops } from './loops';
+import { onPause, paused, setPaused } from './idle';
 import { init as night } from './night';
-import { init as opening } from './opening';
-import { init as pointer } from './pointer';
-import { init as reveal } from './reveal';
 import { init as trail } from './trail';
 
-opening();
-pointer();
-loops();
+document.documentElement.dataset.ready = '';
 night();
-reveal();
 trail();
-onPause((value) => document.documentElement.toggleAttribute('data-paused', value));
+// Stops everything that plays by itself, on every page.
+const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
+pause.addEventListener('click', () => setPaused(!paused()));
+onPause((value) => (pause.textContent = value ? 'Play animations' : 'Pause animations'));
 // Safari on iPhone only shows pressed (:active) styles when the page listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 

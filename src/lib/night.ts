@@ -1,6 +1,6 @@
-import { paused, still } from './idle';
+import { still } from './idle';
 
-/** Night workshop: the room lights go off, and a print head under the menu lights the page. The script in the head turns it on before anything is drawn. */
+/** Night mode. The script in the head turns it on before anything is drawn. */
 const KEY = 'night';
 const root = globalThis.document?.documentElement;
 
@@ -40,16 +40,7 @@ export function init() {
     try {
       localStorage.setItem(KEY, on ? '1' : '0');
     } catch {}
-    // The other version is printed over this one, like a page change.
     if (document.startViewTransition && !still()) document.startViewTransition(() => set(on));
     else set(on);
   });
-
-  // It runs along its rail with the pointer. Without a mouse it goes back and forth as the page is scrolled.
-  const move = (part: number) => night() && root.style.setProperty('--at', `${(part * 100).toFixed(1)}`);
-  addEventListener('pointermove', (e) => e.pointerType === 'mouse' && !paused() && move(e.clientX / innerWidth), { passive: true });
-  addEventListener('scroll', () => {
-    if (paused() || matchMedia('(hover: hover)').matches) return;
-    move(0.5 + 0.36 * Math.sin(scrollY / 420));
-  }, { passive: true });
 }

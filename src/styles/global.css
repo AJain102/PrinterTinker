@@ -1,9 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
-@import './pointer.css';
 @import './print.css';
-@import './reveal.css';
-@import './opening.css';
 @import './night.css';
 
 /* The colors come from the rover's own CAD: pale steel, navy and helmet blue. */
@@ -17,14 +14,10 @@
   --color-mint: #c4e6d6;
   --color-ink: #16223a;
   --color-blue: #1f5fc4;
-  --color-bad: #a3231a;
 
   --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 
   /* Page names: as wide as the typeface goes, like letters cut from plate. */
-  --text-display: clamp(3.5rem, 12.4vw, 13.5rem);
-  --text-display--line-height: 0.84;
-  --text-display--letter-spacing: -0.05em;
   --text-page: clamp(1.75rem, 9.6vw, 10.5rem);
   --text-page--line-height: 0.9;
   --text-page--letter-spacing: -0.045em;
@@ -72,7 +65,6 @@
     font-stretch: 116%;
     text-wrap: balance;
   }
-  .text-display,
   .text-page {
     font-weight: 800;
     font-stretch: 125%;
@@ -100,6 +92,38 @@
 }
 
 @layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    border-radius: 8px;
+    background: var(--color-blue);
+    padding: 0.7rem 1.4rem;
+    color: var(--color-white);
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color 150ms, color 150ms;
+    &:hover,
+    &:active {
+      background: var(--color-ink);
+    }
+  }
+  .button-small {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+  }
+  .button-quiet {
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+    &:hover,
+    &:active {
+      background: var(--color-ink);
+      color: var(--color-white);
+    }
+  }
   .wrap {
     width: 100%;
     max-width: 108rem;
@@ -162,12 +186,8 @@
       0 0 0 1px rgb(22 34 58 / 0.35),
       0 3px 5px rgb(22 34 58 / 0.22);
     outline-offset: 3px;
-    transition: transform 260ms var(--ease-out-expo);
     .group:hover > & {
-      transform: rotate(70deg) scale(1.08);
-    }
-    .group:active > & {
-      transform: scale(0.94);
+      outline: 2px solid var(--color-slate);
     }
     .group[aria-pressed='true'] > & {
       outline: 3px solid var(--color-blue);

@@ -2,8 +2,8 @@
 import { email, feedbackOpen, url } from '../lib/site';
 ---
 <section class="wrap pb-16 lg:pb-24">
-  <p class="max-w-3xl text-head font-bold [font-stretch:112%]">
-    Have a question about one of these? <a href={`mailto:${email}`} class="link">Email me</a>.{' '}
+  <p class="max-w-3xl text-lead">
+    Have a question? <a href={`mailto:${email}`} class="link">Email me</a>.{' '}
     {feedbackOpen && <>If I made you something, <a href={url('feedback/')} class="link">tell me how it’s holding up</a>.</>}
   </p>
 </section>

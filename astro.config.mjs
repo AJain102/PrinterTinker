@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+// Served from https://ajain102.github.io/PrinterTinker/. On a custom domain, set this to '/'.
+const base = '/PrinterTinker/';
+
 /** The 3D code sits behind two imports, so browsers find it late. This lists it in the head of every page that has something in 3D. */
 const early = {
   name: 'early-3d',
@@ -12,7 +15,7 @@ const early = {
       const out = fileURLToPath(dir);
       const files = readdirSync(`${out}_astro`).filter((file) => /^(three|parts|world|meshopt_decoder\.module)\..*js$/.test(file));
       if (!files.some((file) => file.startsWith('three.'))) throw new Error('early-3d: the 3D code has another name now');
-      const links = files.map((file) => `<link rel="modulepreload" href="/PrinterTinker/_astro/${file}">`).join('');
+      const links = files.map((file) => `<link rel="modulepreload" href="${base}_astro/${file}">`).join('');
       for (const { pathname } of pages) {
         if (pathname.startsWith('feedback')) continue;
         const page = `${out}${pathname}index.html`;
@@ -32,19 +35,18 @@ const moved = [
   'square-airloop-gyro', 'spinner-ring',
 ];
 
-// Served from https://ajain102.github.io/PrinterTinker/. On a custom domain, set base to '/'.
 export default defineConfig({
   site: 'https://ajain102.github.io',
-  base: '/PrinterTinker/',
+  base,
   trailingSlash: 'always',
   // Addresses from the first version of the site.
   redirects: {
-    '/work': '/PrinterTinker/models/',
-    ...Object.fromEntries(moved.map((slug) => [`/work/${slug}`, `/PrinterTinker/models/${slug}/`])),
-    '/work/herc-rover': '/PrinterTinker/team/herc-rover/',
-    '/work/suas-aircraft': '/PrinterTinker/team/suas-aircraft/',
-    '/work/vex-iq-robot': '/PrinterTinker/experience/#vex-iq',
-    '/work/fll-robot': '/PrinterTinker/experience/#fll',
+    '/work': `${base}models/`,
+    ...Object.fromEntries(moved.map((slug) => [`/work/${slug}`, `${base}models/${slug}/`])),
+    '/work/herc-rover': `${base}team/herc-rover/`,
+    '/work/suas-aircraft': `${base}team/suas-aircraft/`,
+    '/work/vex-iq-robot': `${base}experience/#vex-iq`,
+    '/work/fll-robot': `${base}experience/#fll`,
   },
   integrations: [react(), early],
   vite: {

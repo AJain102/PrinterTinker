@@ -169,7 +169,7 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
   }
 
   const want = { x: 0, y: 0, until: 0 };
-  const now = { steer: 0, climb: 0, yaw: 0, x: 4, z: 9, speed: 0, rolled: 0, time: 0, y: 0, tip: 0, lean: 0, in: 0 };
+  const now = { steer: 0, climb: 0, yaw: 0, x: 4, z: 9, speed: drives ? 1.7 : 4.6, rolled: 0, time: 0, y: 0, tip: 0, lean: 0 };
   const point = (e: PointerEvent) => {
     const box = canvas.getBoundingClientRect();
     want.x = ((e.clientX - box.left) / box.width) * 2 - 1;
@@ -181,16 +181,14 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
   const [spot, spin, size, up, one] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0), new THREE.Matrix4()];
 
   world.run((dt) => {
-    if (paused() && now.time > 2) return performance.now() < want.until; // the pause button stops it where it is
+    if (paused() && now.time > 0.3) return performance.now() < want.until; // the pause button stops it where it is
     now.time += dt;
     if (performance.now() > want.until) {
       want.x = Math.sin(now.time * 0.42) * 0.7;
       want.y = Math.sin(now.time * 0.67) * 0.5;
     }
-    now.in = ease(now.in, 1, 1.1, dt);
     now.steer = ease(now.steer, want.x, 1.8, dt);
     now.climb = ease(now.climb, want.y, 1.8, dt);
-    now.speed = ease(now.speed, drives ? 1.7 : 4.6, 1.2, dt);
     now.yaw = ease(now.yaw, now.steer * 0.45, 2, dt);
     now.rolled += now.speed * dt;
     // The world moves and the vehicle stays in view. The rover's nose points to +x, the aircraft's to -z.
@@ -200,15 +198,15 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
     uniforms.uAt.value.set(now.x, now.z);
 
     if (drives) {
-      const under = (along: number, across: number) => heightAt(now.x + rig.position.x + ahead[0] * along - ahead[1] * across, now.z + ahead[1] * along + ahead[0] * across);
+      const under = (along: number, across: number) => heightAt(now.x + ahead[0] * along - ahead[1] * across, now.z + ahead[1] * along + ahead[0] * across);
       const [a, b, c, d] = [under(0.7, -0.5), under(0.7, 0.5), under(-0.7, -0.5), under(-0.7, 0.5)];
       now.y = ease(now.y, (a + b + c + d) / 4 + 0.02, 14, dt);
       now.tip = ease(now.tip, Math.atan2((a + b - c - d) / 2, 1.4), 9, dt);
       now.lean = ease(now.lean, Math.atan2((b + d - a - c) / 2, 1.0), 9, dt);
-      rig.position.set((1 - now.in) * -1.6, now.y, 0);
+      rig.position.y = now.y;
       rig.rotation.set(-now.lean, -now.yaw, now.tip, 'YZX');
     } else {
-      rig.position.set((1 - now.in) * -3, now.climb * 0.34 + (1 - now.in) * 1.5, (1 - now.in) * 3);
+      rig.position.y = now.climb * 0.34;
       // It leans into the turn, like the real one.
       rig.rotation.set(now.climb * 0.24, -now.yaw * 0.9, -now.steer * 0.55, 'YXZ');
     }
@@ -244,7 +242,7 @@ export async function createRide(band: HTMLElement, canvas: HTMLCanvasElement, {
       if (puff.age > 1) {
         puff.age %= 1;
         const across = i % 2 ? 0.45 : -0.45;
-        puff.sprite.position.set(rig.position.x - ahead[0] * 0.85 - ahead[1] * across, now.y + 0.07, -ahead[1] * 0.85 + ahead[0] * across);
+        puff.sprite.position.set(-ahead[0] * 0.85 - ahead[1] * across, now.y + 0.07, -ahead[1] * 0.85 + ahead[0] * across);
       }
       puff.sprite.position.x -= ahead[0] * now.speed * dt * 0.75;
       puff.sprite.position.z -= ahead[1] * now.speed * dt * 0.75;

@@ -1,8 +1,7 @@
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
-import { onPause, paused } from './idle';
 import { loadToy, type Toy } from './toy';
-import { createWorld, ease } from './world';
+import { createWorld } from './world';
 
 export interface Pick {
   slug: string;
@@ -13,13 +12,7 @@ export interface Pick {
 interface Thing extends Pick {
   body: CANNON.Body;
   toy: Toy;
-  /** Its place in the air, from the left (0) to the right (1), and the moment it was last touched. */
-  slot: number;
-  touched: number;
-  spin: CANNON.Vec3;
 }
-/** Seconds they lie still, and seconds they float. */
-const [REST, FLOAT] = [4.5, 8];
 /** Half the depth of the box they lie in. The longest side of every model is about 1. */
 const DEEP = 1.15;
 const TILT = 0.34;
@@ -27,7 +20,7 @@ const TILT = 0.34;
 const STEP = 1 / 90;
 
 /** The model, and a simple solid of about the same shape for it to bump into things with. */
-async function load(pick: Pick, size: number, i: number): Promise<Thing> {
+async function load(pick: Pick, size: number): Promise<Thing> {
   const toy = await loadToy(pick.src, size);
   const [x, y, z] = toy.span.toArray();
   const body = new CANNON.Body({ mass: Math.max(0.25, x * y * z) * 2, linearDamping: 0.08, angularDamping: 0.2, allowSleep: true, sleepSpeedLimit: 0.18, sleepTimeLimit: 0.6 });
@@ -38,10 +31,10 @@ async function load(pick: Pick, size: number, i: number): Promise<Thing> {
   else if (alike(x, y)) body.addShape(new CANNON.Cylinder(x / 2, x / 2, z, 14), undefined, turn.setFromEuler(Math.PI / 2, 0, 0));
   else if (alike(y, z)) body.addShape(new CANNON.Cylinder(y / 2, y / 2, x, 14), undefined, turn.setFromEuler(0, 0, Math.PI / 2));
   else body.addShape(new CANNON.Box(new CANNON.Vec3(x / 2, y / 2, z / 2)));
-  return { ...pick, body, toy, slot: 0, touched: -9, spin: new CANNON.Vec3(((i % 3) - 1) * 0.5, i % 2 ? 0.7 : -0.7, ((i % 4) - 1.5) * 0.25) };
+  return { ...pick, body, toy };
 }
 
-/** Real models fall into the page and lie in a pile. After a while they float up, show how they move, and drop again. Grab one and throw it. A tap opens it. */
+/** Real models lie in a pile. Grab one and throw it. A tap opens it. */
 export async function createPile(stage: HTMLElement, picks: Pick[]) {
   const canvas = stage.querySelector('canvas')!;
   const label = stage.querySelector<HTMLElement>('[data-label]')!;
@@ -91,7 +84,7 @@ export async function createPile(stage: HTMLElement, picks: Pick[]) {
   ground.receiveShadow = true;
   world.scene.add(ground);
 
-  const loaded = await Promise.all(picks.slice(0, small ? 10 : picks.length).map((pick, i) => load(pick, small ? 1.05 : 1.3, i)));
+  const loaded = await Promise.all(picks.slice(0, small ? 10 : picks.length).map((pick) => load(pick, small ? 1.05 : 1.3)));
   loaded.forEach((thing, i) => {
     const { body, toy } = thing;
     const across = ((i * 0.618) % 1) * 2 - 1;
@@ -162,8 +155,6 @@ export async function createPile(stage: HTMLElement, picks: Pick[]) {
     const speed = held.body.velocity.length();
     if (speed > 14) held.body.velocity.scale(14 / speed, held.body.velocity);
     const { href } = held;
-    held.touched = time;
-    quiet = 0;
     held = grip = undefined;
     name();
     if (e.type === 'pointerup' && !moved && performance.now() - start.at < 350) location.href = href;
@@ -180,52 +171,15 @@ export async function createPile(stage: HTMLElement, picks: Pick[]) {
     world.wake();
   };
   stage.querySelector('[data-toss]')?.addEventListener('click', () => {
-    floating = quiet = 0;
     things.forEach((thing) => toss(thing, 6));
   });
 
-  // The loop has no seam: it is one long simulation in which gravity lets go and comes back, in a wave from left to right.
-  let time = 0;
-  let quiet = 0;
-  let floating = 0;
+  // They have already fallen when somebody sees them.
+  for (let i = 0; i < 900; i++) space.step(STEP);
   let settled = 0;
-  const lift = () => {
-    floating = FLOAT;
-    // Everybody goes to the nearest free place, so few of them cross.
-    [...things].sort((a, b) => a.body.position.x - b.body.position.x).forEach((thing, i) => {
-      thing.slot = (i + 0.5) / things.length;
-      thing.body.wakeUp();
-    });
-  };
-  const force = new CANNON.Vec3();
-  const airborne = (thing: Thing) => floating && thing !== held && FLOAT - floating > thing.slot * 1.1 && floating > (1 - thing.slot) * 1.1 && time - thing.touched > 1.4;
-  // Before every step of the simulation, a soft spring pulls each floating model to its place, and it keeps turning slowly.
-  space.addEventListener('preStep', () =>
-    things.forEach((thing, i) => {
-      if (!airborne(thing)) return;
-      const { body: { position: p, velocity: v, angularVelocity: w, mass }, slot, spin } = thing;
-      const x = (slot * 2 - 1) * (wide - 0.55);
-      const y = tall * (0.4 + 0.26 * (((i * 0.618) % 1) - 0.5) + (i % 2 ? 0.13 : -0.1)) + Math.sin(time * 0.9 + i * 1.9) * 0.09;
-      force.set((x - p.x) * 5 - v.x * 3.4, 11 + (y - p.y) * 5 - v.y * 3.4, ((i % 2 ? -0.45 : 0.45) - p.z) * 5 - v.z * 3.4).scale(mass, force);
-      thing.body.applyForce(force);
-      thing.body.wakeUp();
-      w.set(ease(w.x, spin.x, 1.6, STEP), ease(w.y, spin.y, 1.6, STEP), ease(w.z, spin.z, 1.6, STEP));
-    }),
-  );
-  // They fall when somebody can see it.
-  await new Promise<void>((go) => {
-    const seen = new IntersectionObserver(([entry]) => entry.isIntersecting && (seen.disconnect(), go()), { threshold: 0.3 });
-    seen.observe(canvas);
-  });
   world.run((dt) => {
-    const calm = paused();
-    time += dt;
-    if (held) quiet = 0;
-    else if (!floating) quiet += dt;
-    if (!calm && !floating && quiet > REST) lift();
-    if (floating && (calm || (floating -= dt) <= 0)) (floating = 0), (quiet = -1.5);
-
-    for (const thing of things) thing.toy.play(thing === held || (!!airborne(thing) && FLOAT - floating > thing.slot * 1.1 + 0.9 && floating > 2.6), dt);
+    let busy = false;
+    for (const thing of things) if (thing.toy.play(thing === held, dt)) busy = true;
     space.step(STEP, dt, 5);
     for (const { body, toy } of things) {
       // Whatever slips out through a corner comes back from above.
@@ -236,11 +190,8 @@ export async function createPile(stage: HTMLElement, picks: Pick[]) {
       toy.group.position.copy(body.interpolatedPosition as unknown as THREE.Vector3);
       toy.group.quaternion.copy(body.interpolatedQuaternion as unknown as THREE.Quaternion);
     }
-    const asleep = calm && !held && things.every(({ body }) => body.sleepState === CANNON.Body.SLEEPING);
+    const asleep = !busy && !held && things.every(({ body }) => body.sleepState === CANNON.Body.SLEEPING);
     settled = asleep ? settled + 1 : 0;
     return settled < 3;
   });
-  onPause(world.wake);
-  stage.dataset.live = '';
-  return world;
 }

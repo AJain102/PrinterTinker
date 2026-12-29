@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { onPause, opened, paused, setPaused, still } from '../lib/idle';
+import { onPause, paused, setPaused, still } from '../lib/idle';
 import type { ModelOptions, Stage } from '../lib/stage';
 
 export interface Model extends ModelOptions {
@@ -126,13 +126,10 @@ export default function PrintShow({ models }: { models: Model[] }) {
         swing.kill();
         stage.dispose();
       };
-      frame.current!.dataset.ready = '';
-      await opened();
       if (!gone) await show(0);
     })().catch((error) => {
       if (gone) return;
       console.error(error);
-      if (frame.current) frame.current.dataset.ready = '';
       setState('failed');
     });
     return () => {
@@ -153,7 +150,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
         <div
           ref={frame}
           role="img"
-          data-cursor="Drag me"
+
           aria-label={`3D model of the ${model.name}, printing itself layer by layer. Drag to turn it.`}
           onPointerDown={(e) => (press.current = [e.clientX, e.clientY])}
           onClick={(e) => Math.hypot(e.clientX - press.current[0], e.clientY - press.current[1]) < 6 && play.current(current)}

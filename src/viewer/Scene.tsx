@@ -50,11 +50,7 @@ export interface SceneProps {
   motions?: Motion[];
   linkage?: Linkage;
   apart: boolean;
-  /** Starts in pieces and comes together the first time it is shown. */
-  assemble?: boolean;
   moving: boolean;
-  /** Turns slowly by itself. */
-  turning: boolean;
   /** Nothing moves by itself, and changes are instant. */
   still: boolean;
   /** Only this system stays solid. */
@@ -72,7 +68,7 @@ export interface SceneProps {
   onPick?(color: string): void;
 }
 
-function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, assemble, moving, turning, still, only, colors, nudge, onReady, onPart, onColors, onPick }: SceneProps) {
+function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, moving, still, only, colors, nudge, onReady, onPart, onColors, onPick }: SceneProps) {
   const { scene } = useGLTF(src, false, true);
   const model = useMemo<Prepared>(() => prepare(scene, motions), [scene]);
   const line = useRef({ value: Infinity });
@@ -89,12 +85,10 @@ function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, assemble
     return made;
   }, [model]);
 
-  const turntable = useRef<THREE.Group>(null);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const controls = useRef<Controls>(null);
-  /** `open` is 0 when whole and 1 when apart. `speed` eases the turning in and out. */
-  const pose = useRef({ open: assemble && !still ? 1 : 0, speed: 0, run: 0, ran: 0, round: 0, step: linkage?.step ?? 0 });
-  const arriving = useRef(assemble && !still);
+  /** `open` is 0 when whole and 1 when apart. `run` eases the motion in and out. */
+  const pose = useRef({ open: 0, run: 0, ran: 0, round: 0, step: linkage?.step ?? 0 });
   const { size, invalidate } = useThree();
   const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
   const aspect = size.width / size.height;
@@ -191,18 +185,11 @@ function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, assemble
   }, { dependencies: [materials, colors] });
 
   useGSAP(() => {
-    const delay = arriving.current ? 0.25 : 0;
-    arriving.current = false;
-    gsap.to(pose.current, { open: apart ? 1 : 0, duration: still ? 0 : 1.3, delay, ease: 'expo.inOut', overwrite: 'auto', onUpdate: () => (place(), invalidate()) });
+    gsap.to(pose.current, { open: apart ? 1 : 0, duration: still ? 0 : 1.3, ease: 'expo.inOut', overwrite: 'auto', onUpdate: () => (place(), invalidate()) });
   }, { dependencies: [apart, model] });
   useGSAP(() => {
     if (linkage) gsap.to(pose.current, { step: linkage.step, duration: still ? 0 : 0.35 + Math.abs(linkage.step - pose.current.step) * 0.2, ease: 'power1.inOut', overwrite: 'auto', onUpdate: () => (place(), invalidate()), onComplete: () => (place(), invalidate()) });
   }, { dependencies: [linkage?.step, model] });
-  useGSAP(() => {
-    const { current } = pose;
-    gsap.to(current, { speed: turning && !still ? 1 : 0, duration: 0.8, overwrite: 'auto' });
-    invalidate();
-  }, { dependencies: [turning, still] });
   useGSAP(() => {
     const { current } = pose;
     const onUpdate = () => (place(), invalidate());
@@ -215,7 +202,6 @@ function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, assemble
   useFrame((_, seconds) => {
     const { current } = pose;
     const step = Math.min(seconds, 0.05);
-    turntable.current!.rotation.y += current.speed * step * 0.22;
     current.ran += current.run * step;
     if (motions && (current.run > 0.001 || moving))
       model.parts.forEach(({ motion }, i) => {
@@ -227,7 +213,7 @@ function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, assemble
       current.round = (current.round + (current.run * step) / model.track.seconds) % 1;
       place();
     }
-    if (current.speed > 0.001 || current.run > 0.001 || turning || moving) invalidate();
+    if (current.run > 0.001 || moving) invalidate();
   });
 
   const dark = useNight();
@@ -256,7 +242,7 @@ function Model({ src, side, lean, fill = 0.86, motions, linkage, apart, assemble
           shadow-camera-far={span * 5}
         />
       ))}
-      <group ref={turntable}>
+      <group>
         {model.parts.map((part, i) => (
           <mesh
             key={i}

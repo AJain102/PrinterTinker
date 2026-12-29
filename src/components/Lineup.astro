@@ -19,7 +19,7 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
   <ul>
     {things.map(({ slug, name, r, w, h }) => (
       <li data-src={r.glb} data-wide={w.toFixed(1)} data-long={Math.max(...r.mm)} style={`width:calc(var(--mm)*${w.toFixed(1)});height:calc(var(--mm)*${h.toFixed(1)})`}>
-        <a href={url(`models/${slug}/`)} data-cursor={name} class="group block size-full">
+        <a href={url(`models/${slug}/`)} class="group block size-full">
           <img
             data-model={slug}
             src={r.small}
@@ -50,7 +50,7 @@ const wide = things.reduce((sum, { w }) => sum + w + GAP, -GAP);
     padding: 3rem var(--edge) 7rem;
     scrollbar-width: thin;
     display: grid;
-    justify-content: start;
+    justify-content: safe center;
   }
   canvas,
   ul {

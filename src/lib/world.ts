@@ -26,7 +26,7 @@ export function createWorld(canvas: HTMLCanvasElement, { fov = 24, shadow = 0, o
   const room = studio.fromScene(new RoomEnvironment(), 0.04);
   studio.dispose();
   scene.environment = room.texture;
-  // At night only the lamp above the page is on.
+  // At night there is one light, from above.
   const light = () => {
     const dark = night();
     sun.color.set(dark ? '#d5e5ff' : '#ffffff');

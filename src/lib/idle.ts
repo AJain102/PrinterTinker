@@ -32,9 +32,6 @@ export function setPaused(value: boolean) {
   document.dispatchEvent(new Event('motionpause'));
 }
 
-/** Waits until the loading screen is gone, so nobody misses the start of an animation. */
-export const opened = () => new Promise<void>((done) => (document.documentElement.classList.contains('is-opening') ? addEventListener('opened', () => done(), { once: true }) : done()));
-
 /** The page has loaded and had a moment for its own 3D files, or somebody started to scroll. */
 const loaded = () => new Promise<void>((done) => {
   addEventListener('scroll', () => done(), { once: true, passive: true });
@@ -49,10 +46,7 @@ export function whenNear(el: HTMLElement, build: () => Promise<unknown>) {
     near.disconnect();
     // What is further down waits until the first screen has its files, or until somebody scrolls.
     const first = entry.boundingClientRect.top < innerHeight * 0.95 ? undefined : loaded();
-    Promise.resolve(first).then(build).catch((error) => {
-      delete el.dataset.wait; // the loading screen should not wait for something that failed
-      console.error(error);
-    });
+    Promise.resolve(first).then(build).catch(console.error);
   }, { rootMargin: '40% 0px' });
   near.observe(el);
 }

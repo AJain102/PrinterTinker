@@ -5,7 +5,6 @@ import Button from '../../components/Button.astro';
 import Clip from '../../components/Clip.astro';
 import Picture from '../../components/Picture.astro';
 import RealSize from '../../components/RealSize.astro';
-import Surprise from '../../components/Surprise.astro';
 import Base from '../../layouts/Base.astro';
 import Viewer from '../../viewer/Viewer';
 import shop from '../../data/shop.json';
@@ -42,14 +41,15 @@ const photos = await Promise.all(
     return { photo, ratio: width / height };
   }),
 );
-const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos];
+const cardsBelow = await Promise.all(more.map(card));
+const rows = photos.reduce((sum, { ratio }) => sum + ratio, 0) > 4.5 ? [photos.slice(0, 2), photos.slice(2)] : [photos];
 ---
 <Base title={m.name} description={`${m.line} ${m.body[0]}`} image={r ? `render/${m.slug}.webp` : `media/${m.photos![0].src}.webp`} glb={r?.glb}>
   <article class="wrap pt-3 pb-16 lg:pt-6 lg:pb-24">
     <div class="grid gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div class="max-lg:order-2">
         {r ? (
-          <Viewer client:load eager assemble name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} motion={r.moves ? plays : undefined} filaments className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-15rem))]" />
+          <Viewer client:load eager name={m.name} src={r.glb} poster={r} lean={r.lean} parts={r.parts} motion={r.moves ? plays : undefined} filaments className="h-[min(26rem,60svh)] rounded-lg bg-fog max-lg:-mx-(--edge) lg:h-[min(44rem,calc(100svh-15rem))]" />
         ) : (
           <Picture photo={m.photos![0]} sizes="(min-width: 1024px) 55vw, 100vw" class="h-auto!" eager />
         )}
@@ -57,7 +57,7 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
       <div class="lg:self-center">
         <p><a href={`${url('models/')}?kind=${encodeURIComponent(m.kind)}#list`} class="link inline-block py-2">{m.kind}</a></p>
         <h1 class="mt-1 text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-[-0.03em]">{m.name}</h1>
-        <p class="mt-4 text-lead font-semibold">{m.line}</p>
+        {m.photos && <p class="mt-4 text-lead font-semibold">{m.line}</p>}
         <div class="mt-4 max-w-prose space-y-4 text-lg">{m.body.map((text) => <p>{text}</p>)}</div>
         <p class="mt-4">{m.facts}{r && <> It measures {size(r.real)}. <a href={`${url('models/compare/')}?a=${m.slug}&b=phone`} class="link">Compare its size</a></>}</p>
         {story && <p class="mt-4"><a href={url(`models/${story.slug}/story/`)} class="link">Read the story: {story.title}</a></p>}
@@ -71,13 +71,13 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
     {(r || photos.length > 0) && rows.map((row, i) => row.length > 0 && (
       <div class:list={['flex gap-3 max-sm:flex-wrap lg:gap-5', i ? 'mt-3 lg:mt-5' : 'mt-14 lg:mt-20']}>
         {row.map(({ photo, ratio }) => (
-          <div data-in="print" style={`flex:${ratio} 1 0%;max-width:${ratio * 38}rem`} class="max-sm:min-w-[45%]"><div class="stand"><div data-tilt="6"><Picture {photo} sizes="(min-width: 1024px) 45vw, 50vw" class="h-auto!" /></div></div></div>
+          <div style={`flex:${ratio} 1 0%;max-width:${ratio * 38}rem`} class="max-sm:min-w-[45%]"><Picture {photo} sizes="(min-width: 1024px) 45vw, 50vw" class="h-auto!" /></div>
         ))}
       </div>
     ))}
 
-    {r && (
-      <div class="stand mt-14 grid gap-3 lg:mt-20 lg:grid-cols-2 lg:gap-5">
+    {r && (m.photos ? (
+      <div class="mt-14 grid gap-3 lg:mt-20 lg:grid-cols-2 lg:gap-5">
         {m.video ? (
           <Clip {...m.video} class="aspect-4/3 w-full rounded-lg bg-fog object-cover" />
         ) : (
@@ -85,14 +85,16 @@ const rows = photos.length > 3 ? [photos.slice(0, 2), photos.slice(2)] : [photos
         )}
         <RealSize {r} name={m.name} />
       </div>
-    )}
+    ) : (
+      <RealSize {r} name={m.name} class="mt-14 lg:mt-20 lg:w-1/2" />
+    ))}
 
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-4 lg:mt-24"><h2 class="text-head">More under “{m.kind}”</h2><Surprise quiet /></div>
-    <ul class="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4" data-in-group="drop">
-      {more.map(card).map((c) => (
+    <h2 class="mt-16 text-head lg:mt-24">More under “{m.kind}”</h2>
+    <ul class="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">
+      {cardsBelow.map((c) => (
         <li>
           <a href={c.href} class="group block">
-            <span data-tilt class="block aspect-square rounded-lg bg-fog p-[9%]"><img data-lift data-model={c.slug} src={c.image.small} srcset={c.image.set} sizes="(min-width: 1024px) 19vw, 40vw" width={c.image.w} height={c.image.h} alt="" loading="lazy" class="size-full object-contain" /></span>
+            <span class:list={['block aspect-square overflow-hidden rounded-lg bg-fog', !c.photo && 'p-[9%]']}><img data-model={c.slug} src={c.photo?.small ?? c.image.small} srcset={c.photo ? undefined : c.image.set} sizes="(min-width: 1024px) 19vw, 40vw" width={c.photo?.w ?? c.image.w} height={c.photo?.h ?? c.image.h} alt="" loading="lazy" class:list={['size-full', c.photo ? 'object-cover' : 'object-contain']} /></span>
             <span class="mt-2.5 block leading-tight font-semibold underline-offset-4 group-hover:underline">{c.name}</span>
           </a>
         </li>

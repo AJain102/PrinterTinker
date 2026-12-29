@@ -23,8 +23,8 @@ interface Props {
   shade?: number;
   /** How many parts it is made of. One part cannot be taken apart. */
   parts?: number;
-  /** Names the motion button, for example "Drive it" and "Stop driving". Without `parts`, the file says how they move. `auto` starts by itself. */
-  motion?: { start: string; stop: string; parts?: Motion[]; auto?: boolean };
+  /** Names the motion button, for example "Drive it" and "Stop driving". Without `parts`, the file says how they move. */
+  motion?: { start: string; stop: string; parts?: Motion[] };
   /** Lets the visitor print it in other filaments. */
   filaments?: boolean;
   only?: string;
@@ -32,8 +32,6 @@ interface Props {
   /** Shows the name of the part under the cursor or finger. */
   names?: boolean;
   eager?: boolean;
-  /** Arrives in pieces and puts itself together. */
-  assemble?: boolean;
   /** Sets the size and the color of the stage. */
   className?: string;
   /** Extra controls, in the same row as the buttons. */
@@ -41,28 +39,24 @@ interface Props {
 }
 
 /** A model that can be turned, taken apart, printed in other colors and set in motion. Shows its picture until the 3D has loaded. */
-export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, shade, parts = 2, motion, filaments, only, linkage, names, eager, assemble, className = '', children }: Props) {
+export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, shade, parts = 2, motion, filaments, only, linkage, names, eager, className = '', children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const nudge = useRef<(sideways: number, up: number) => void>(undefined);
   const [near, setNear] = useState(false);
   const [seen, setSeen] = useState(false);
   const [ready, setReady] = useState(false);
   const [broken, setBroken] = useState(false);
-  const [paused, setPaused] = useState(true);
   const [still, setStill] = useState(true);
   const [apart, setApart] = useState(false);
-  const [moving, setMoving] = useState(!!motion?.auto);
-  /** The visitor used the motion button, so it no longer follows the page. */
-  const [asked, setAsked] = useState(false);
-  const [turning, setTurning] = useState(true);
+  const [moving, setMoving] = useState(false);
   /** The colors in the file, the ones chosen instead, and the one that is being changed. */
   const [own, setOwn] = useState<string[]>([]);
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [which, setWhich] = useState('');
   const [part, setPart] = useState<string>();
 
-  useEffect(() => () => (setReady(false), setApart(false), setMoving(!!motion?.auto), setAsked(false), setChosen({})), [src]);
-  useEffect(() => onPause((value) => (setPaused(value), setStill(calm()))), []);
+  useEffect(() => () => (setReady(false), setApart(false), setMoving(false), setChosen({})), [src]);
+  useEffect(() => onPause(() => setStill(calm())), []);
   useEffect(() => void (eager && load()), []);
   useEffect(() => {
     try {
@@ -77,13 +71,10 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
     return () => (close.disconnect(), visible.disconnect());
   }, []);
 
-  const runs = moving && (asked || !paused);
   const props: SceneProps = {
     src, side, lean, fill, shade, only, linkage, still, nudge, apart,
-    assemble: assemble && parts > 1,
     motions: motion?.parts,
-    moving: runs && seen && !apart,
-    turning: turning && !paused && seen && !part,
+    moving: moving && seen && !apart,
     onReady: () => setReady(true),
     onPart: names ? setPart : undefined,
     colors: chosen,
@@ -98,13 +89,10 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
         aria-roledescription="3D view"
         aria-label={ready ? `${name} in 3D. Turn it with the arrow keys.` : name}
         tabIndex={ready ? 0 : undefined}
-        data-cursor={ready ? 'Drag to turn' : undefined}
-        onPointerDown={() => setTurning(false)}
         onKeyDown={(e) => {
           const by = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key];
           if (!by || e.target !== e.currentTarget) return;
           e.preventDefault();
-          setTurning(false);
           nudge.current?.(by[0], by[1]);
         }}
         className={`relative touch-pan-y ${ready ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
@@ -131,18 +119,14 @@ export default function Viewer({ name, src, poster, side = 28, lean = 24, fill, 
       {!broken && (
         <div className="viewer-buttons flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
           {parts > 1 && (
-            <button type="button" className="button fill button-small" data-magnetic onClick={() => setApart(!apart)}>
-              <span data-magnetic-label>{apart ? 'Put it together' : 'Take it apart'}</span>
+            <button type="button" className="button button-small" onClick={() => setApart(!apart)}>
+              {apart ? 'Put it together' : 'Take it apart'}
             </button>
           )}
           {motion && (
-            <button type="button" className="button button-quiet fill button-small" data-magnetic onClick={() => (setAsked(true), setMoving(!runs || apart), setApart(false))}>
-              <span data-magnetic-label>{runs && !apart ? motion.stop : motion.start}</span>
-            </button>
+            <button type="button" className="link min-h-11 px-1" onClick={() => (setMoving(!moving || apart), setApart(false))}>{moving && !apart ? motion.stop : motion.start}</button>
           )}
-          {!paused && (
-            <button type="button" className="link min-h-11 px-1" onClick={() => setTurning(!turning)}>{turning ? 'Stop turning' : 'Turn slowly'}</button>
-          )}
+          {ready && <span>Drag to turn it.</span>}
           {children}
         </div>
       )}

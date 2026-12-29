@@ -46,7 +46,7 @@ export const projects: Model[] = [
       'They use it to hold a deity figurine at community events. I modeled all of it from scratch: the dome and its stacked finial, the columns, the scalloped arch, the stepped base and the four corner spires.',
       'After printing, it was dressed up with gold trim, strings of pearls and flowers.',
     ],
-    facts: 'Fusion 360, nine CAD files, white PLA. 5 days to design and 6 days to print.',
+    facts: 'Fusion 360, nine files and ten prints, white PLA. 5 days to design and 6 days to print.',
     photos: [
       { src: 'temple-print1', alt: 'White printed temple with a domed roof, four columns and a stepped base', pos: '50% 25%' },
       { src: 'temple-print2', alt: 'The finished temple at an event, decorated with gold trim and flowers, holding a small deity figurine', pos: '50% 60%' },
@@ -269,7 +269,6 @@ export const projects: Model[] = [
     facts: 'TinkerCAD, blue and yellow PLA. 5 hours to design, 2 hours to print.',
     photos: [
       { src: 'sign-print1', alt: 'Blue sign with a scalloped edge that reads Welcome to Vidhi’s Kitchen in yellow letters' },
-      { src: 'sign-cad1', alt: 'CAD model of the sign with its raised letters' },
     ],
   },
   {
@@ -321,7 +320,7 @@ export const projects: Model[] = [
 const drawn = library.map(({ time, grams, ...model }): Model => ({
   ...model,
   kind: model.kind as Kind,
-  facts: `Made in Fusion 360 and shown as a render. The slicer estimates ${time} and ${grams} g.`,
+  facts: `Not printed. Bambu Studio estimates ${time} and ${grams} g.`,
 }));
 
 /** Everything on the 3D models page, printed ones first. */

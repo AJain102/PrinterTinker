@@ -9,6 +9,8 @@ export interface ResumeEntry {
   text?: string;
   /** A model on this site to show next to it: the slug of a team project or a 3D model. */
   see?: string;
+  /** One of the few that get more room. Everything with a model gets it too. */
+  main?: true;
   /** Other pages link to it as experience/#id */
   id?: string;
 }
@@ -34,6 +36,7 @@ const entries: ResumeEntry[] = [
     role: 'Team Captain, Lead Programmer and Builder',
     when: '2022 to 2024',
     id: 'vex-iq',
+    main: true,
     result: 'Top 20 in Washington State.',
     text: 'I wrote all of the code and built most of the robot. As captain I also ran our strategy and decided who did what.',
   },

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { createBed, matchPage, shadePage, trackPointer } from './bed';
-import { onPause, paused } from './idle';
+import { createBed, drop, matchPage, shadePage } from './bed';
 import { loadToy, type Toy } from './toy';
 import { createWorld, ease } from './world';
 
@@ -9,15 +8,11 @@ interface Thing {
   item: HTMLElement;
   x: number;
   size: number;
-  /** Height above the bed, and how fast it falls. */
-  y: number;
-  speed: number;
-  wait: number;
   up: number;
   turn: number;
 }
 
-/** The to-scale row in real 3D. Every model stands exactly where its picture was, on one long bed with a ruler along the front. They drop in, sway, and lift and turn under the pointer. */
+/** The to-scale row in real 3D. Every model stands exactly where its picture was, on one long bed with a ruler along the front. They stand still, and the one under the pointer lifts and turns. */
 export async function createLineup(row: HTMLElement) {
   const list = row.querySelector('ul')!;
   const canvas = row.querySelector('canvas')!;
@@ -27,7 +22,7 @@ export async function createLineup(row: HTMLElement) {
   let mm = 1;
   let bed: THREE.Group | undefined;
   const root = new THREE.Group();
-  const things: Thing[] = toys.map((toy, i) => ({ toy, item: items[i], x: 0, size: 1, y: 420, speed: 0, wait: i * 0.07, up: 0, turn: 0 }));
+  const things: Thing[] = toys.map((toy, i) => ({ toy, item: items[i], x: 0, size: 1, up: 0, turn: 0 }));
 
   const world = createWorld(canvas, {
     fov: 22,
@@ -44,7 +39,7 @@ export async function createLineup(row: HTMLElement) {
         thing.size = +thing.item.dataset.long! * mm;
       }
       shadePage(sun, w, h);
-      if (bed) root.remove(bed);
+      if (bed) drop(bed);
       const long = line.width + 2 * Math.min(34, (w - line.width) / 2 - 4);
       const deep = 400 * mm;
       bed = createBed(long, 18, deep);
@@ -63,45 +58,27 @@ export async function createLineup(row: HTMLElement) {
     over = things.find(({ item }) => item.contains(e.target as Node));
     world.wake();
   });
-  list.addEventListener('pointerleave', () => (over = undefined));
+  list.addEventListener('pointerleave', () => ((over = undefined), world.wake()));
   list.addEventListener('focusin', (e) => ((over = things.find(({ item }) => item.contains(e.target as Node))), world.wake()));
-  list.addEventListener('focusout', () => (over = undefined));
+  list.addEventListener('focusout', () => ((over = undefined), world.wake()));
 
-  const mouse = trackPointer(world.wake);
-  const lean = { x: 0, y: 0 };
-  let time = 0;
-  let calm = 0;
+  root.rotation.x = 0.24;
   world.run((dt) => {
-    const stop = paused();
-    if (!stop) time += dt;
-    lean.x = ease(lean.x, mouse.x, 4, dt);
-    lean.y = ease(lean.y, mouse.y, 4, dt);
-    root.rotation.set(0.24 + lean.y * 0.07, lean.x * 0.045, 0);
-    let moving = Math.abs(lean.x - mouse.x) + Math.abs(lean.y - mouse.y) > 0.002;
-    things.forEach((thing, i) => {
+    let moving = false;
+    for (const thing of things) {
       const { toy, x, size } = thing;
-      if ((thing.wait -= dt) > 0) moving = true;
-      else if (thing.y || thing.speed) {
-        // It falls, bounces a little and stays.
-        thing.speed -= 2600 * dt;
-        thing.y += thing.speed * dt;
-        if (thing.y <= 0) [thing.y, thing.speed] = [0, thing.speed < -160 ? thing.speed * -0.28 : 0];
-        moving = true;
-      }
       const lifted = thing === over ? 1 : 0;
       thing.up = ease(thing.up, lifted, 9, dt);
-      thing.turn = lifted ? thing.turn + dt * 1.5 : ease(thing.turn, Math.round(thing.turn / (Math.PI * 2)) * Math.PI * 2, 4, dt);
-      if (Math.abs(thing.up - lifted) > 0.004 || lifted) moving = true;
-      toy.group.visible = thing.wait <= 0;
+      const rest = Math.round(thing.turn / (Math.PI * 2)) * Math.PI * 2;
+      thing.turn = lifted ? thing.turn + dt * 1.5 : ease(thing.turn, rest, 4, dt);
+      if (lifted || thing.up > 0.004 || Math.abs(thing.turn - rest) > 0.004) moving = true;
       toy.group.scale.setScalar(size * (1 + thing.up * 0.05));
-      toy.group.position.set(x, (toy.span.y * size) / 2 + thing.y + thing.up * 26, 0);
-      toy.group.rotation.y = thing.turn + Math.sin(time * 0.55 + i * 0.7) * 0.32 * (1 - thing.up);
-      toy.play(!!lifted && !stop, dt);
-    });
-    calm = stop && !moving ? calm + 1 : 0;
-    return calm < 60;
+      toy.group.position.set(x, (toy.span.y * size) / 2 + thing.up * 26, 0);
+      toy.group.rotation.y = thing.turn;
+      if (toy.play(!!lifted, dt)) moving = true;
+    }
+    return moving;
   });
-  onPause(world.wake);
   row.classList.add('is-solid');
 }
 

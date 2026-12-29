@@ -214,14 +214,6 @@ function build({ geometry, size }: Loaded, color: string) {
       }
       nozzle.position.y = y;
     },
-    /** Tips the finished print over, still resting on the plate. The angle is in radians. */
-    tip(angle: number) {
-      body.rotation.x = angle;
-      const middle = new THREE.Vector3(0, size.y / 2, 0).applyEuler(body.rotation);
-      const box = new THREE.Box3(new THREE.Vector3(-size.x / 2, 0, -size.z / 2), new THREE.Vector3(size.x / 2, size.y, size.z / 2));
-      const low = box.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(body.rotation)).min.y;
-      body.position.set(-middle.x, -low, -middle.z);
-    },
     /** How far the finished print is held above the plate, as a share of its height. */
     lift(amount: number) {
       body.position.y = size.y * amount;
@@ -345,10 +337,6 @@ export async function createStage(canvas: HTMLCanvasElement, options: StageOptio
     },
     setTurn(radians: number) {
       model.root.rotation.y = radians;
-      render();
-    },
-    setTip(angle: number) {
-      model.tip(angle);
       render();
     },
     setLift(amount: number) {

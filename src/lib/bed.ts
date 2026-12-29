@@ -30,13 +30,13 @@ export function shadePage(sun: THREE.DirectionalLight, w: number, h: number) {
   sun.shadow.camera.updateProjectionMatrix();
 }
 
-/** Where the pointer is, from -1 to 1. Fingers do not count. */
-export function trackPointer(wake: () => void) {
-  const mouse = { x: 0, y: 0 };
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
-    [mouse.x, mouse.y] = [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1];
-    wake();
-  }, { passive: true });
-  return mouse;
+/** Takes something off the page and frees its memory. */
+export function drop(thing: THREE.Object3D) {
+  thing.removeFromParent();
+  thing.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    o.material.map?.dispose();
+    o.material.dispose();
+  });
 }

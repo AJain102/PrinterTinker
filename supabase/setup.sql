@@ -20,13 +20,23 @@ revoke all on public.reviews from anon, authenticated;
 grant insert (item, name, rating, comment, photo) on public.reviews to anon;
 grant select on public.reviews to anon;
 
-create policy "Anyone can send a review" on public.reviews for insert to anon with check (approved = false);
+-- At most 30 reviews and 60 photos in any 24 hours, so nobody can fill the free storage. It lives outside "public", so visitors cannot call it.
+create schema private;
+grant usage on schema private to anon;
+create function private.room_for_feedback() returns boolean language sql stable security definer set search_path = '' as $$
+  select (select count(*) from public.reviews where created_at > now() - interval '24 hours') < 30
+     and (select count(*) from storage.objects where bucket_id = 'review-photos' and created_at > now() - interval '24 hours') < 60;
+$$;
+revoke all on function private.room_for_feedback() from public;
+grant execute on function private.room_for_feedback() to anon;
+
+create policy "Anyone can send a review" on public.reviews for insert to anon with check (approved = false and (select private.room_for_feedback()));
 create policy "Anyone can read approved reviews" on public.reviews for select to anon using (approved);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('review-photos', 'review-photos', false, 3145728, array['image/jpeg']);
 
 create policy "Anyone can send a review photo" on storage.objects for insert to anon
-  with check (bucket_id = 'review-photos' and name ~ '^[0-9a-f-]{36}\.jpg$');
+  with check (bucket_id = 'review-photos' and name ~ '^[0-9a-f-]{36}\.jpg$' and (select private.room_for_feedback()));
 create policy "Anyone can see photos of approved reviews" on storage.objects for select to anon
   using (bucket_id = 'review-photos' and exists (select 1 from public.reviews r where r.photo = objects.name and r.approved));

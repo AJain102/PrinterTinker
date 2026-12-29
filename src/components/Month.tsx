@@ -15,14 +15,14 @@ export default function Month({ picks }: { picks: Pick[] }) {
       {pick && (
         <>
           <div className="lg:col-span-7">
-            <Viewer name={pick.name} src={pick.glb!} poster={pick.image} lean={pick.lean} parts={pick.parts} motion={pick.moves ? plays : undefined} assemble className="h-[min(26rem,56svh)] lg:h-[34rem]" />
+            <Viewer name={pick.name} src={pick.glb!} poster={pick.image} lean={pick.lean} parts={pick.parts} motion={pick.moves ? plays : undefined} className="h-[min(26rem,56svh)] lg:h-[34rem]" />
           </div>
           <div className="max-lg:order-first lg:col-span-5">
             <h2 className="text-title">{new Date(2027, month!).toLocaleString('en-US', { month: 'long' })}’s model</h2>
             <p className="mt-6 text-head font-bold [font-stretch:112%]">{pick.name}</p>
             <p className="mt-2 max-w-md text-lead">{pick.why} {pick.line}</p>
             <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <a href={pick.href} className="button fill" data-magnetic><span data-magnetic-label>Open it</span></a>
+              <a href={pick.href} className="link py-2 text-lead">Open the {pick.name}</a>
               <span>A new one comes on the first of every month.</span>
             </p>
           </div>

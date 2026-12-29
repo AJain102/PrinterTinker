@@ -38,7 +38,7 @@ export default function CaseStudy({ steps, ...view }: Props) {
       </div>
       <ol ref={list} className="lg:col-span-5 lg:pt-[18svh] lg:pb-[30svh]">
         {steps.map((step, i) => (
-          <li key={step.title} className={`border-t-2 py-8 transition-colors duration-200 lg:py-12 ${at === i ? 'border-blue' : 'border-steel'}`}>
+          <li key={step.title} className={`border-t-2 py-8 transition-colors duration-200 lg:py-12 ${at === i ? 'border-ink' : 'border-steel'}`}>
             <h2 className="text-head">{step.title}</h2>
             {step.need && <p className="mt-3 max-w-prose rounded-lg bg-mint px-4 py-3 text-lg leading-snug">{step.need}</p>}
             <p className="mt-3 max-w-prose text-lg">{step.text}</p>

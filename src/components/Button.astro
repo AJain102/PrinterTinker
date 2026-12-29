@@ -8,4 +8,4 @@ interface Props {
 }
 const { href, quiet, download, class: className } = Astro.props;
 ---
-<a href={href} download={download} class:list={['button fill', quiet && 'button-quiet', className]} data-magnetic><span data-magnetic-label><slot /></span></a>
+<a href={href} download={download} class:list={['button', quiet && 'button-quiet', className]}><slot /></a>
