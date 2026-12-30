@@ -5,6 +5,8 @@ import { init as trail } from './trail';
 document.documentElement.dataset.ready = '';
 night();
 trail();
+const screen = document.documentElement.classList;
+if (screen.contains('is-opening')) import('./opening').then(({ open }) => open()).catch(() => screen.remove('is-opening', 'is-landing'));
 // Stops everything that plays by itself, on every page.
 const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
 pause.addEventListener('click', () => setPaused(!paused()));

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import name from '../data/name.json';
 import { email, feedbackOpen, resumeFile, siteName, siteTagline, updated, url } from '../lib/site';
 interface Props {
   title?: string;
@@ -45,6 +46,14 @@ const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experienc
         const root = document.documentElement;
         root.classList.add('anim');
         setTimeout(() => 'ready' in root.dataset || root.classList.remove('anim'), 4000);
+        // The loading screen, once per visit. It goes away by itself if its script never comes.
+        try {
+          if (!sessionStorage.getItem('opened') && localStorage.getItem('motion-paused') !== '1') {
+            sessionStorage.setItem('opened', '1');
+            root.classList.add('is-opening');
+            setTimeout(() => 'printing' in root.dataset || root.classList.remove('is-opening'), 5000);
+          }
+        } catch {}
       }
     </script>
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
@@ -52,6 +61,16 @@ const links = [['team/', 'Team projects'], ['models/', '3D models'], ['experienc
   </head>
   <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-ink focus:p-4 focus:text-white">Skip to content</a>
+    <div class="opening" data-opening role="status">
+      <span class="sr-only">Loading</span>
+      <div class="opening-room"></div>
+      <div class="opening-bed" aria-hidden="true">
+        <div class="opening-plate"><p class="opening-text">First layer, <span data-percent>0%</span></p></div>
+        {name.words.map((w) => <div class="opening-word" style={`--w:${w.width / 1000};--h:${name.height / 1000}`}><canvas></canvas><span>{w.word}</span></div>)}
+        <div class="opening-nozzle"><svg viewBox="0 0 60 74"><path fill="#8b97a6" d="M20 0h20v30H20z" /><path fill="#6e7a8c" d="M14 4h32v4H14zM14 12h32v4H14zM14 20h32v4H14z" /><path fill="#c5d5e0" d="M6 30h48v24H6z" /><path fill="#8b97a6" d="M40 30h14v24H40z" /><path fill="#e8684a" d="M18 54h24v7l-9 13h-6l-9-13z" /></svg></div>
+      </div>
+      <div class="opening-strand"></div>
+    </div>
     <header class:list={['site-header sticky top-0 z-30', field ? `on-${field}` : 'bg-white']}>
       <div class="wrap grid h-(--header) grid-cols-[1fr_auto_1fr] items-center gap-x-4 max-md:h-auto max-md:grid-cols-[1fr_auto] max-md:pt-1.5">
         <a href={url()} aria-current={here === url() ? 'page' : undefined} class="justify-self-start py-2.5 text-xl font-bold whitespace-nowrap underline-offset-4 [font-stretch:116%] hover:underline">{siteName}</a>

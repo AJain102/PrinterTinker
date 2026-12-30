@@ -27,6 +27,7 @@ To see it on your own computer: `npm install`, then `npm run dev`. Needs Node 22
 | Change the model of the month | `src/lib/months.ts` |
 | Change the colors or fonts | `@theme` at the top of `src/styles/global.css` |
 | Move the site to its own domain | `base` and `site` in `astro.config.mjs` |
+| Change the name on the loading screen | `WORDS` in `tools/name.py`, then run it (its first lines say how) |
 | Change the date in the footer | `updated` in `src/lib/site.ts` |
 
 ## The files of a model

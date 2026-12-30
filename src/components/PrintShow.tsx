@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { onPause, paused, setPaused, still } from '../lib/idle';
+import { onPause, opened, paused, setPaused, still } from '../lib/idle';
 import type { ModelOptions, Stage } from '../lib/stage';
 
 export interface Model extends ModelOptions {
@@ -126,6 +126,7 @@ export default function PrintShow({ models }: { models: Model[] }) {
         swing.kill();
         stage.dispose();
       };
+      await opened(); // its print would run behind the loading screen
       if (!gone) await show(0);
     })().catch((error) => {
       if (gone) return;

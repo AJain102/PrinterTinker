@@ -2,6 +2,7 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import './print.css';
 @import './night.css';
+@import './opening.css';
 
 /* The colors come from the rover's own CAD: pale steel, navy and helmet blue. */
 @theme {

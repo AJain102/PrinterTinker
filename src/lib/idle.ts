@@ -32,6 +32,9 @@ export function setPaused(value: boolean) {
   document.dispatchEvent(new Event('motionpause'));
 }
 
+/** The loading screen is gone, or was never there. */
+export const opened = () => new Promise<void>((done) => (document.documentElement.classList.contains('is-opening') ? addEventListener('opened', () => done(), { once: true }) : done()));
+
 /** The page has loaded and had a moment for its own 3D files, or somebody started to scroll. */
 const loaded = () => new Promise<void>((done) => {
   addEventListener('scroll', () => done(), { once: true, passive: true });

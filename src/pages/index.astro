@@ -26,7 +26,7 @@ const doors = [
 ---
 <Base field="fog" glb={[url('3d/letters.glb'), shows[0].src]} description="Ansh Jain is a freshman at Tesla STEM High School who leads the CAD for a two-seat rover, designs and prints his own models, and teaches robotics and coding.">
   <section class="hero bg-fog">
-    <h1 class="hero-name" data-letters={url('3d/letters.glb')}><span>Ansh</span> <span>Jain</span></h1>
+    <h1 class="hero-name" data-letters={url('3d/letters.glb')} data-wait=".is-solid"><span>Ansh</span> <span>Jain</span></h1>
     <div class="hero-show"><PrintShow client:load models={shows} /></div>
     <div class="hero-words">
       <p class="text-head font-bold text-balance [font-stretch:112%]">I draw things in CAD, then print them.</p>
